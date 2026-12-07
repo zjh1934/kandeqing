@@ -12,7 +12,7 @@
   verify_clipboard.py —— 双球独立 / 无双击 / 焦点读剪贴板 / 复制事件驱动 / 隐私
   verify_ui.py       —— 3.9.25 FluxDown 风格 UI 重做 / 开关胶囊 / 配色 / 拼音命名
   verify_aoci.py     —— 认知资产 / Entry 覆盖 / SHA-256 Baseline 漂移 / 不进 APK
-  verify_pages.py    —— 对外页面是否与当前版本一致（防 GitHub 页面原地踏步）
+  verify_pages.py    —— 对外页面是否符合 docs/SITE.md 的站点契约（含反向注入）
 
 跑三遍，全绿才准提交。
 

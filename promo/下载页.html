@@ -3,82 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="看得清下载页 — 两个小球：按住放大、点字朗读、点绿球念刚复制的内容。不联网、不上传、免费。">
+<meta name="description" content="看得清下载页 — 两个小球：按住放大、点字朗读、点绿球念刚复制的内容。不联网、不上传。">
 <title>看得清 · 下载</title>
 <style>
+  :root{--bg:#F7F9FC;--card:#FFF;--ink:#12161C;--ink-2:#475161;--line:#E3E8F0;--accent:#2F5BEA}
+  @media (prefers-color-scheme:dark){:root{--bg:#0E1218;--card:#161C26;--ink:#F2F5FA;--ink-2:#B6C0D0;--line:#28313F;--accent:#7EA1FF}}
   *{box-sizing:border-box}
-  body{margin:0;padding:26px 18px 64px;background:#F6F5F2;color:#1A1A1A;
-       font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
-       line-height:1.8;-webkit-font-smoothing:antialiased}
+  body{margin:0;padding:32px 16px 80px;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.8;-webkit-font-smoothing:antialiased}
   .wrap{max-width:620px;margin:0 auto}
-  .top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-  .orb{width:46px;height:46px;flex:none}
-  h1{font-size:42px;margin:0;letter-spacing:.02em}
-  .sub{font-size:22px;color:#5A5A5A;margin:6px 0 30px}
-  .card{background:#fff;border:1px solid #E4E2DD;border-radius:20px;padding:28px 24px;margin-bottom:20px}
-  .row{font-size:25px;line-height:1.85;margin:0 0 12px}
-  .row b{color:#2F6BFF}
-  .btn{display:block;text-align:center;background:#2F6BFF;color:#fff;text-decoration:none;
-       font-size:30px;font-weight:700;padding:22px 10px;border-radius:16px;margin:26px 0 12px}
-  .alt{display:block;text-align:center;font-size:21px;color:#2F6BFF;margin-top:16px;word-break:break-all}
-  img.qr{display:block;width:min(100%,300px);margin:14px auto 8px}
-  .cap{text-align:center;font-size:21px;color:#5A5A5A;margin:0}
-  .step{font-size:23px;line-height:1.95;margin:0;padding-left:26px}
-  .note{font-size:20px;color:#5A5A5A;line-height:1.8;margin-top:20px}
-  .priv{background:#121212;color:#F2F2F2;border-radius:20px;padding:26px 24px;font-size:22px;line-height:1.85}
-  .priv b{color:#7FB0FF}
-  footer{text-align:center;font-size:18px;color:#8A8A8A;margin-top:28px}
-  footer a{color:#2F6BFF}
+  h1{font-size:40px;line-height:1.25;margin:0 0 8px}
+  .sub{font-size:20px;color:var(--ink-2);margin:0 0 32px}
+  h2{font-size:20px;margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;
+    padding:28px 24px;margin-bottom:20px}
+  .row{font-size:18px;margin:0 0 12px}
+  .row b{color:var(--accent)}
+  .btn{display:block;text-align:center;min-height:64px;line-height:64px;
+    background:var(--accent);color:#fff;border-radius:16px;font-size:22px;font-weight:750;
+    text-decoration:none;margin-top:8px}
+  a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px;overflow-x:auto;font-size:13px;color:var(--ink-2)}
+  p{color:var(--ink-2);font-size:16px}
+  .links a{color:var(--ink-2)}
+  @media (max-width:480px){h1{font-size:32px}.sub{font-size:18px}.btn{font-size:19px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-
-  <div class="top">
-    <svg class="orb" viewBox="0 0 46 46" aria-hidden="true">
-      <circle cx="23" cy="23" r="16" fill="none" stroke="#2F6BFF" stroke-width="5" opacity=".18"/>
-      <circle cx="23" cy="23" r="16" fill="none" stroke="#2F6BFF" stroke-width="2"/>
-      <circle cx="23" cy="23" r="2.4" fill="#2F6BFF"/>
-    </svg>
-    <h1>看得清</h1>
-  </div>
-  <p class="sub">手机上的字看不清？按住白球放大，点一下字就念给你听；复制了东西，点绿球直接念。</p>
+  <h1>看得清</h1>
+  <p class="sub">字太小，就放大；不想看，就念给你听。</p>
 
   <div class="card">
-    <p class="row"><b>按住白球</b>　→　画面放大，手指挪到哪看到哪</p>
-    <p class="row"><b>点一下白球</b>，再<b>点屏幕上的字</b>　→　从这句开始念</p>
-    <p class="row">再点一下白球　→　马上停</p>
-    <p class="row"><b>点一下绿喇叭球</b>　→　念刚复制的内容，朗读中再点就停</p>
-    <a class="btn" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">点这里下载安装包</a>
-    <a class="alt" href="https://github.com/zjh1934/kandeqing">或先看看这个项目是干什么的</a>
-    <p class="note" style="margin-top:22px">这个按钮永远指向最新版，叫 <b>kandeqing-v版本号.apk</b>，不用换链接。也可以打开 <a href="https://github.com/zjh1934/kandeqing/releases/latest">Releases 页面</a> 自己挑版本。</p>
+    <h2>记住三句话</h2>
+    <p class="row"><b>按住白球</b> —— 手指挪到哪儿，哪儿就放大</p>
+    <p class="row"><b>点一下字</b> —— 它从那儿往下念</p>
+    <p class="row"><b>复制完点绿球</b> —— 把刚复制的念出来</p>
+    <p>两个球各管各的。右下角绿球写「开」，点一下变红就是关了。</p>
   </div>
 
   <div class="card">
-    <img class="qr" src="二维码-下载页.png" alt="用微信扫一扫打开下载页">
-    <p class="cap">微信扫一扫，把这个页面转到手机上</p>
+    <h2>下载安装</h2>
+    <p>点下面的按钮，下载完打开安装。系统问「未知来源」时允许这一次就行。</p>
+    <a class="btn" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包</a>
+    <p style="margin-top:16px">想让下载器自动盯着新版本，把这条填进「订阅链接」框：</p>
+    <pre>https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom</pre>
   </div>
 
   <div class="card">
-    <p class="step">① 点上面按钮下载，或扫码<br>
-      ② 提示「未知来源」时选「允许 / 继续」<br>
-      ③ 装完打开，按提示开一次「无障碍」<br>
-      ④ 屏幕边上出现两个小球（白球 + 绿喇叭球），就能用了</p>
-    <p class="note">不会弄的话，把页面转给家人帮忙装一下。安装不用登录、不用注册，也不联网。<br>
-      各品牌手机开无障碍的路径，在 <a href="https://github.com/zjh1934/kandeqing/blob/main/使用说明.md">给长辈的图文说明</a> 里都写了。</p>
+    <h2>装好之后</h2>
+    <p>打开「看得清」，点里面那条「无障碍权限」，在系统设置里把它打开，再退回来。只要做这一次。</p>
+    <p>找不到球、没声音、念太快怎么办，看<a href="https://github.com/zjh1934/kandeqing/blob/main/%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md">图文说明</a>。</p>
   </div>
 
-  <div class="priv">
-    <b>不联网 · 不上传 · 不收费</b><br>
-    这个软件连「上网」的权限都没申请，屏幕上读到的字、你复制的内容，一步都不会离开手机。日志只记状态不记正文。没有广告、没有账号、没有统计。
+  <div class="card">
+    <h2>会不会传出去</h2>
+    <p>不会。这个 App 连上网的权限都没有申请，手机系统根本不让它联网。读到的字只在手机里念出来，不存、不记、不上传；它自己的日志只记「念了多少字」。</p>
   </div>
 
-  <footer>
+  <div class="card links">
     <a href="https://zjh1934.github.io/kandeqing/">项目主页</a> ·
     <a href="https://github.com/zjh1934/kandeqing">GitHub</a> ·
-    <a href="https://github.com/zjh1934/kandeqing/issues/new/choose">出问题点这里</a><br>
-    免费开源 · MIT 协议
-  </footer>
+    <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/privacy.md">隐私说明</a>
+  </div>
 </div>
 </body>
 </html>

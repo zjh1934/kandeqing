@@ -3,755 +3,343 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#FBFAF7">
-<meta name="description" content="看得清 — 两个独立小球：按住白球放大、点字朗读、点绿球念刚复制的内容。Android 无障碍 / 低视力辅助，零联网权限、不用 OCR、不用学手势。">
-<meta name="keywords" content="看得清,无障碍,低视力,老花,放大镜,屏幕放大,点读,朗读,剪贴板朗读,复制朗读,悬浮球,android accessibility service,screen magnifier,select to speak,tap to read,clipboard reader,no OCR">
-<meta property="og:title" content="看得清 · 字太小？按住放大。不想看？点一下，念给你听。">
-<meta property="og:description" content="两个独立小球，零联网权限，不用 OCR，不用学手势。给还看得见、但看得很吃力的人。">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://zjh1934.github.io/kandeqing/preview/ball-before-after-323.png">
-<title>看得清 · 字太小？按住放大。不想看？点一下，念给你听。</title>
-<!--
-  设计说明见 docs/design.md。
-  约束：单文件、零外部依赖（不引字体 / CSS 框架 / JS），网络再差也能打开；
-  所有示意图代码自绘 SVG；可读性与对比度按 WCAG AA 自查。
--->
+<meta name="description" content="看得清 KanDeQing — 给看小字费劲的人做的 Android 辅助工具。两个独立悬浮球：按住放大、点一下念屏幕上的字、复制完点绿球念。零网络权限，不用 OCR。">
+<meta name="color-scheme" content="light dark">
+<title>看得清 · 字太小，就放大；不想看，就念给你听</title>
 <style>
   :root{
-    --bg:#FBFAF7; --surface:#FFFFFF; --surface-2:#F2F5F9;
-    --ink:#12161C; --ink-2:#475161; --ink-3:#6B7686;
-    --line:#E3E7ED; --blue:#1E6BFF; --blue-ink:#0F4FD1;
-    --blue-soft:#EAF1FF; --green:#00A86B; --green-soft:#E5F7EF;
-    --btn-bg:#1E6BFF; --btn-fg:#FFFFFF;
-    --radius:18px;
-    --shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px rgba(16,24,40,.05);
-    --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --bg:#F7F9FC; --surface:#FFFFFF; --ink:#12161C; --ink-2:#475161; --ink-3:#6B7686;
+    --line:#E3E8F0; --accent:#2F5BEA; --accent-soft:#EAF0FF; --on-accent:#FFFFFF;
+    --warn-bg:#FFF8EC; --warn-line:#F0D9AC; --ok:#127A55;
+    --r:20px; --shadow:0 8px 32px rgba(18,22,28,.06);
   }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0E1116; --surface:#151A21; --surface-2:#1C232D;
-      --ink:#F5F7FA; --ink-2:#C3CCD8; --ink-3:#98A4B4;
-      --line:#2B3441; --blue:#6BA0FF; --blue-ink:#9CC0FF;
-      --blue-soft:#17263E; --green:#3ED9A0; --green-soft:#142B23;
-      --btn-bg:#2F6BFF; --btn-fg:#FFFFFF;
-      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);
-    }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0E1218; --surface:#161C26; --ink:#F2F5FA; --ink-2:#B6C0D0;
+      --ink-3:#8A97A9; --line:#28313F; --accent:#7EA1FF; --accent-soft:#1D2A47;
+      --on-accent:#0E1218; --warn-bg:#241E14; --warn-line:#4A3A20; --ok:#5FD3A5;
+      --shadow:0 8px 32px rgba(0,0,0,.35)}
   }
-  @media (prefers-contrast: more){
-    :root{--ink:#000;--ink-2:#222;--ink-3:#333;--line:#000;--blue-ink:#0033AA}
-  }
+  @media (prefers-contrast:more){:root{--line:var(--ink-3); --ink-2:var(--ink)}}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
-       font-size:17px;line-height:1.8;-webkit-font-smoothing:antialiased}
-  a{color:inherit;text-decoration:none}
-  img{max-width:100%}
-  :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
-  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
-           clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  .skip{position:absolute;left:16px;top:-60px;z-index:99;background:var(--btn-bg);
-        color:var(--btn-fg);padding:10px 18px;border-radius:10px;font-weight:700}
-  .skip:focus{top:14px}
-  .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
-  section{scroll-margin-top:86px}
-  h1,h2,h3{letter-spacing:-.02em;line-height:1.2}
-  h1{font-size:clamp(34px,4.7vw,60px);font-weight:800;margin:0 0 24px}
-  h1 em{font-style:normal;color:var(--blue)}
-  h1 .ln{display:block;white-space:nowrap}
-  h2{font-size:clamp(28px,3.8vw,44px);font-weight:780;margin:0 0 16px}
-  h3{font-size:20px;font-weight:750;margin:0 0 8px}
-  p{max-width:68ch}
-  .note,.small,.download-hero p,.dbody p,.result,.two .card p{max-width:none}
-  .final p{max-width:52ch}
-  .muted{color:var(--ink-2)}
-  .small{font-size:14px;color:var(--ink-3)}
-
-  /* ── 顶栏 ── */
-  .site-head{position:sticky;top:0;z-index:20;background:var(--bg);
-             background:color-mix(in srgb,var(--bg) 88%,transparent);
-             backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
-  .head-in{display:flex;align-items:center;justify-content:space-between;gap:20px;
-           min-height:70px;flex-wrap:wrap;padding:10px 28px}
-  .brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:.02em}
-  .brand svg{flex:none}
-  .brand small{font-weight:500;font-size:13px;color:var(--ink-3);letter-spacing:.06em}
-  .navlinks{display:flex;gap:24px;font-size:15px;color:var(--ink-2);flex-wrap:wrap;align-items:center}
-  .navlinks a:hover{color:var(--blue)}
-  .head-cta{background:var(--btn-bg);color:var(--btn-fg);padding:9px 18px;border-radius:10px;
-            font-weight:700;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
-
-  /* ── 按钮 ── */
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
-       min-height:56px;padding:14px 28px;border-radius:14px;font-size:17px;font-weight:750;
-       transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
-  .btn:hover{transform:translateY(-2px)}
-  .btn-p{background:var(--btn-bg);color:var(--btn-fg);box-shadow:0 8px 22px rgba(30,107,255,.22)}
-  .btn-s{border:1.5px solid var(--line);color:var(--ink);background:var(--surface)}
-  .btn-s:hover{border-color:var(--blue)}
-  .btns{display:flex;gap:14px;flex-wrap:wrap;margin:32px 0 22px}
-
-  /* ── 首屏 ── */
-  .hero{position:relative;padding:84px 0 72px}
-  .hero::before{content:"";position:absolute;right:0;top:-14%;width:600px;height:600px;
-                background:radial-gradient(circle,var(--blue-soft) 0%,transparent 66%);
-                opacity:.75;pointer-events:none;z-index:-1}
-  .hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:56px;align-items:center}
-  .eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:750;
-           letter-spacing:.02em;color:var(--blue-ink);
-           background:var(--blue-soft);border-radius:99px;padding:7px 16px;margin-bottom:26px}
-  .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--blue);display:block}
-  .lead{font-size:20px;line-height:1.75;color:var(--ink-2);margin:0;max-width:34ch}
-  .trust{display:flex;gap:8px 12px;flex-wrap:wrap;font-size:14px;color:var(--ink-3);
-         margin-top:22px;align-items:center}
-  .trust b{color:var(--ink);font-weight:750}
-  .trust span+span::before{content:"·";margin-right:10px;color:var(--line)}
-  .hero-visual{position:relative}
-  .phone{width:100%;max-width:460px;display:block;margin:0 auto;height:auto}
-  .phone text{font-family:var(--font)}
-  .legend{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center;
-          font-size:14px;color:var(--ink-2);margin-top:10px}
-  .legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
-  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-  .legend .b{background:var(--blue)} .legend .g{background:var(--green)}
-
-  /* ── 数字条 ── */
-  .proof{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-         background:var(--surface);padding:40px 0}
-  .proof-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px;text-align:center}
-  .proof b{display:block;font-size:clamp(28px,3vw,40px);font-weight:800;
-           letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums}
-  .proof span{font-size:14px;color:var(--ink-3)}
-  .proof-note{text-align:center;font-size:13px;color:var(--ink-3);margin:22px 0 0}
-
-  /* ── 通用区块 ── */
-  .block{padding:92px 0}
-  .block-head{max-width:760px;margin-bottom:48px}
-  .block-head p{font-size:18px;color:var(--ink-2);margin:0}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-        padding:30px 28px;box-shadow:var(--shadow)}
-  .step-num{font:800 14px/1 var(--mono);color:var(--blue);letter-spacing:.1em;
-            display:block;margin-bottom:20px}
-  .step-ico{width:64px;height:64px;border-radius:16px;background:var(--blue-soft);
-            display:grid;place-items:center;margin-bottom:20px}
-  .step-ico svg{width:36px;height:36px}
-  .card p{color:var(--ink-2);font-size:16px;margin:0 0 18px}
-  .result{border-top:1px solid var(--line);padding-top:14px;font-size:14px;
-          color:var(--ink-3);margin:0}
-  .result b{color:var(--blue-ink)}
-  .note{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;
-        padding:20px 24px;margin-top:28px;font-size:15px;color:var(--ink-2)}
-  .note b{color:var(--ink)}
-  .note code{font-family:var(--mono);font-size:13px;background:var(--surface);
-             padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
-
-  /* ── 对比表 ── */
-  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);
-              background:var(--surface);box-shadow:var(--shadow)}
-  table{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
-  th,td{padding:16px 14px;text-align:center;border-bottom:1px solid var(--line)}
-  th{color:var(--ink-3);font-weight:700;font-size:14px;background:var(--surface-2)}
-  th[scope="row"]{text-align:left;color:var(--ink);font-weight:700;background:transparent}
-  td:first-child{text-align:left;font-weight:650}
-  tbody tr:last-child td{border-bottom:0}
-  .yes{color:var(--green);font-weight:800}.no{color:var(--ink-3)}
-  tr.me td{background:var(--blue-soft);color:var(--ink);font-weight:750}
-
-  /* ── 3.9.23 ── */
-  .chg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:34px}
-  .chg div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
-  .chg b{display:block;font-size:16px;margin-bottom:6px}
-  .chg p{margin:0;font-size:14px;color:var(--ink-2)}
-  .shots{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  figure{margin:0}
-  figure img{width:100%;border-radius:14px;display:block;border:1px solid var(--line);
-             background:var(--surface)}
-  figcaption{font-size:13px;color:var(--ink-3);margin-top:8px}
-  .states{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;align-items:center}
-  .states span{display:inline-flex;align-items:center;gap:9px;font-size:14px;
-               color:var(--ink-2);background:var(--surface);border:1px solid var(--line);
-               border-radius:99px;padding:8px 16px 8px 9px}
-  .states svg{width:30px;height:30px}
-
-  /* ── 隐私 ── */
-  .split{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center}
-  .split ul{padding-left:22px;color:var(--ink-2);font-size:16px;margin:0 0 28px}
-  .split li{margin-bottom:10px}
-  .manifest{background:#0E1520;color:#C8E6D4;border-radius:16px;padding:26px 28px;
-            font-family:var(--mono);font-size:14px;line-height:2;overflow-x:auto;margin:0}
-  .manifest .c{color:#7C8BA0}
-  .manifest .k{color:#7FC0FF}
-
-  /* ── 两列受众 ── */
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  .two .card p{margin:0}
-
-  /* ── 下载 / 折叠 ── */
-  .download-hero{background:var(--blue-soft);border:1px solid var(--line);
-                 border-radius:22px;padding:40px 38px;margin-bottom:24px}
-  .download-hero h2{margin-bottom:10px}
-  .download-hero p{color:var(--ink-2);margin:0 0 26px}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+  .skip{position:absolute;left:-9999px;top:8px;background:var(--surface);padding:12px 20px;border-radius:10px;z-index:20}
+  .skip:focus{left:16px}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:24px;min-height:64px;flex-wrap:wrap}
+  .brand{font-size:20px;font-weight:750;letter-spacing:.02em;color:var(--ink);text-decoration:none}
+  .brand small{font-size:12px;font-weight:500;color:var(--ink-3);margin-left:8px;letter-spacing:.08em}
+  .nav .links{display:flex;gap:24px;margin-left:auto;flex-wrap:wrap}
+  .nav .links a{font-size:14px;color:var(--ink-2);text-decoration:none}
+  .nav .links a:hover{color:var(--accent);text-decoration:underline}
+  main{display:block}
+  section{padding:80px 0;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:0}
+  h1{font-size:56px;line-height:1.18;letter-spacing:-.02em;margin:0 0 24px;font-weight:800}
+  h1 em{font-style:normal;color:var(--accent)}
+  h2{font-size:28px;line-height:1.35;margin:0 0 16px;font-weight:750;letter-spacing:-.01em}
+  h3{font-size:20px;margin:0 0 8px;font-weight:700}
+  p{margin:0 0 16px;color:var(--ink-2);max-width:68ch}
+  .lead{font-size:20px;color:var(--ink-2);max-width:52ch}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:96px 0 88px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;
+    padding:14px 28px;border-radius:14px;background:var(--accent);color:var(--on-accent);
+    font-size:17px;font-weight:750;text-decoration:none;border:1px solid transparent}
+  .btn:hover{filter:brightness(1.08)}
+  .sub{display:block;margin-top:16px;font-size:14px;color:var(--ink-3)}
+  .sub a{color:var(--ink-2)}
+  .facts{display:flex;gap:8px 20px;flex-wrap:wrap;margin:0 0 28px;padding:0;list-style:none;
+    font-size:14px;color:var(--ink-3)}
+  .facts b{color:var(--ink);font-weight:700}
+  .hero-art{width:100%;height:auto;display:block}
+  .proof{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;list-style:none;margin:0;padding:0}
+  .proof li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:24px 20px;box-shadow:var(--shadow)}
+  .proof b{display:block;font-size:28px;font-weight:800;color:var(--accent);line-height:1.2}
+  .proof span{font-size:12px;color:var(--ink-3)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:step}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px}
+  .step::before{counter-increment:step;content:counter(step);display:inline-flex;
+    width:40px;height:40px;align-items:center;justify-content:center;border-radius:12px;
+    background:var(--accent-soft);color:var(--accent);font-weight:800;margin-bottom:16px}
+  .step p{font-size:14px;margin-bottom:8px}
+  .step .result{font-size:14px;color:var(--ok);margin:0}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px}
+  .card .tag{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.08em}
+  .card p{font-size:14px;margin:0}
+  .note{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--r);padding:28px}
+  .note ul{margin:8px 0 0;padding-left:20px;color:var(--ink-2)}
+  .note li{margin-bottom:8px}
+  .note li:last-child{margin-bottom:0}
+  .trust{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+    padding:32px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+  .trust p{margin:0;flex:1;min-width:260px}
+  .dl{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .dl .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px}
+  code{background:var(--accent-soft);color:var(--ink);padding:2px 6px;border-radius:6px;
+    font-size:13px;word-break:break-all}
+  pre{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:16px;overflow-x:auto;font-size:13px;color:var(--ink-2)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--ink-3);font-weight:650;font-size:12px;letter-spacing:.06em}
+  td a{text-decoration:none}
+  td a:hover{text-decoration:underline}
   details{background:var(--surface);border:1px solid var(--line);border-radius:14px;
-          margin:12px 0;padding:0 24px}
-  summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;
-          align-items:center;gap:16px;min-height:60px;font-weight:750;font-size:17px}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";font-size:26px;line-height:1;color:var(--blue);font-weight:400;flex:none}
-  details[open] summary::after{content:"−"}
-  .dbody{padding:4px 0 24px;font-size:15px;color:var(--ink-2)}
-  .dbody h4{font-size:15px;color:var(--ink);margin:22px 0 8px}
-  .dbody p{margin:8px 0}
-  .code{font-family:var(--mono);font-size:13px;background:var(--surface-2);
-        border:1px solid var(--line);border-radius:10px;padding:12px 16px;
-        word-break:break-all;color:var(--ink);display:block;margin:8px 0}
-  .warn{color:var(--ink);background:var(--green-soft);border-radius:10px;padding:12px 16px;
-        font-size:14px;margin-top:16px}
-
-  /* ── 收尾 CTA ── */
-  .final{text-align:center;padding:88px 0 96px;border-top:1px solid var(--line)}
-  .final h2{margin-bottom:14px}
-  .final p{color:var(--ink-2);font-size:18px;margin:0 auto 30px}
-
-  /* ── 页脚 ── */
-  footer{border-top:1px solid var(--line);background:var(--surface);padding:52px 0 40px}
-  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
-  .foot-grid h4{font-size:14px;margin:0 0 14px;color:var(--ink)}
-  .foot-grid a,.foot-grid p{display:block;font-size:14px;color:var(--ink-3);margin:0 0 9px}
-  .foot-grid a:hover{color:var(--blue)}
-  .foot-bottom{border-top:1px solid var(--line);margin-top:36px;padding-top:24px;
-               font-size:13px;color:var(--ink-3);display:flex;justify-content:space-between;
-               gap:16px;flex-wrap:wrap}
-
-  @media (max-width:900px){
-    .hero-grid,.split{grid-template-columns:1fr;gap:40px}
-    .hero{padding:56px 0 48px}
-    .hero::before{display:none}
-    .grid3,.chg{grid-template-columns:1fr 1fr}
-    .proof-grid{grid-template-columns:repeat(3,1fr)}
-    .block{padding:64px 0}
-    .foot-grid{grid-template-columns:1fr 1fr}
+    padding:16px 20px;margin-bottom:12px}
+  summary{cursor:pointer;font-weight:650;font-size:16px}
+  details p{font-size:14px;margin:12px 0 0}
+  .final{text-align:center;padding:96px 0}
+  .final h2{margin-bottom:16px}
+  .final .btn{margin-top:8px}
+  footer{border-top:1px solid var(--line);padding:40px 0 64px;font-size:14px;color:var(--ink-3)}
+  footer .links{display:flex;gap:24px;flex-wrap:wrap;margin-top:12px}
+  footer a{color:var(--ink-2);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;gap:40px;padding:64px 0}
+    h1{font-size:40px}
+    .proof{grid-template-columns:repeat(2,1fr)}
+    .steps,.cards,.dl{grid-template-columns:1fr}
+    section{padding:56px 0}
   }
-  @media (max-width:600px){
-    body{font-size:16px}
-    .wrap{padding:0 18px}
-    .head-in{padding:10px 18px;gap:12px}
-    .navlinks{gap:14px;font-size:14px}
-    .navlinks .hide-sm{display:none}
-    .grid3,.chg,.shots,.two,.proof-grid{grid-template-columns:1fr}
-    .proof-grid{gap:16px}
-    .proof b{font-size:30px}
-    .lead{font-size:18px}
-    h1{font-size:clamp(28px,8.2vw,40px)}
-    h1 .ln{white-space:normal}
-    .eyebrow{font-size:12px;padding:6px 12px}
-    .btn{width:100%}
-    .download-hero{padding:28px 22px}
-    .trust span+span::before{margin-right:10px}
-    .foot-grid{grid-template-columns:1fr 1fr}
-  }
-  @media (prefers-reduced-motion: reduce){
-    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  }
+  @media (max-width:480px){.proof{grid-template-columns:1fr 1fr}h1{font-size:32px}.wrap{padding:0 16px}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover{filter:none}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">跳到正文</a>
 
-<a class="skip" href="#main">跳到主要内容</a>
-
-<header class="site-head">
-  <div class="head-in">
-    <a class="brand" href="#main" aria-label="看得清 KanDeQing，回到页首">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
-        <circle cx="14" cy="14" r="11" fill="none" stroke="#1E6BFF" stroke-width="3.5"/>
-        <circle cx="14" cy="14" r="3" fill="#1E6BFF"/>
-      </svg>
-      看得清 <small>KanDeQing</small>
-    </a>
-    <nav class="navlinks" aria-label="主导航">
-      <a href="#how">怎么用</a>
-      <a href="#why">为什么不一样</a>
-      <a href="#whatsnew">更新</a>
-      <a href="#subscribe">下载</a>
-      <a href="https://github.com/zjh1934/kandeqing" class="hide-sm">GitHub</a>
-      <a href="https://github.com/zjh1934/kandeqing/blob/main/README.en.md" class="hide-sm">English</a>
-      <a class="head-cta" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载 APK</a>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#main">看得清 <small>KANDEQING</small></a>
+    <nav class="links" aria-label="页内导航">
+      <a href="#start">三步上手</a>
+      <a href="#what">能做什么</a>
+      <a href="#limits">先说边界</a>
+      <a href="#download">下载</a>
+      <a href="https://github.com/zjh1934/kandeqing">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
+  <!-- 1 · Identity + Evidence -->
+  <section class="hero wrap" aria-labelledby="hero-title">
     <div>
-      <span class="eyebrow"><i></i>两个独立小球 · Android 无障碍 · 免费开源</span>
-      <h1 id="hero-title"><span class="ln">字太小？<em>按住放大</em>。</span><span class="ln">不想看？点一下，</span><span class="ln"><em>念给你听</em>。</span></h1>
-      <p class="lead">屏幕边上两颗球，各管各的、都能单独拖到顺手的位置。白球管放大和点字朗读，绿喇叭球念你刚复制的内容。给还看得见、但看得很吃力的人。</p>
-      <div class="btns">
-        <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
-        <a class="btn btn-s" href="#how">60 秒看懂怎么用 →</a>
+      <ul class="facts">
+        <li><b>版本 3.9.29</b></li><li>MIT</li><li>Android 7.0+</li>
+        <li><b>零网络权限</b></li><li>CI 真编译通过</li>
+      </ul>
+      <h1 id="hero-title">字太小？<em>按住放大</em>。<br>不想看？点一下，<br><em>念给你听</em>。</h1>
+      <p class="lead">给看小字费劲的人做的 Android 辅助工具。两个独立悬浮球：白球管屏幕上的字，绿球管你刚复制的字。</p>
+      <p>文字从 Android 官方无障碍树读取，只在本机交给系统语音引擎。<code>INTERNET</code> 权限根本没有申请，不是承诺不上传，是系统层面没有这个能力。</p>
+      <a class="btn" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
+      <span class="sub">链接永不变，内容随发版更新 · <a href="#download">订阅全部历史版本</a> · <a href="https://github.com/zjh1934/kandeqing">看源码</a></span>
+    </div>
+
+    <svg class="hero-art" viewBox="0 0 440 460" role="img" aria-labelledby="art-title art-desc">
+      <title id="art-title">看得清的两个悬浮球与三个动作示意</title>
+      <desc id="art-desc">手机屏幕上有一张药品说明，放大镜里放大了「一次 1 片，一日 3 次」；白球贴在放大镜旁，右侧有一个绿球，三个标注分别写着按住、点一下、复制完点它。</desc>
+      <defs>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#EAF0FF"/><stop offset="1" stop-color="#FFFFFF"/>
+        </linearGradient>
+        <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+          <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#2F5BEA" flood-opacity="0.16"/>
+        </filter>
+      </defs>
+      <rect x="92" y="18" width="256" height="424" rx="38" fill="#FFFFFF" stroke="#D8E0EE" stroke-width="2"/>
+      <rect x="176" y="30" width="88" height="12" rx="6" fill="#12161C" opacity=".85"/>
+      <rect x="112" y="62" width="216" height="132" rx="14" fill="#F7F9FC"/>
+      <text x="128" y="92" font-size="13" fill="#6B7686">用药说明</text>
+      <text x="128" y="128" font-size="15" fill="#12161C">一次 1 片，一日 3 次</text>
+      <text x="128" y="154" font-size="12" fill="#6B7686">饭后服用 · 请遵医嘱</text>
+      <rect x="112" y="212" width="216" height="10" rx="5" fill="#E3E8F0"/>
+      <rect x="112" y="234" width="188" height="10" rx="5" fill="#E3E8F0"/>
+      <rect x="112" y="256" width="204" height="10" rx="5" fill="#E3E8F0"/>
+      <rect x="112" y="292" width="216" height="10" rx="5" fill="#E3E8F0"/>
+      <rect x="112" y="314" width="164" height="10" rx="5" fill="#E3E8F0"/>
+      <circle cx="196" cy="150" r="82" fill="url(#glass)" stroke="#2F5BEA" stroke-width="3" filter="url(#soft)"/>
+      <text x="150" y="156" font-size="23" font-weight="700" fill="#12161C">一次 1 片</text>
+      <circle cx="268" cy="196" r="17" fill="#FFFFFF" stroke="#2F5BEA" stroke-width="3"/>
+      <text x="268" y="202" font-size="11" font-weight="700" fill="#2F5BEA" text-anchor="middle">白</text>
+      <circle cx="374" cy="330" r="27" fill="#1E8A68"/>
+      <text x="374" y="337" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">开</text>
+      <line x1="20" y1="112" x2="112" y2="132" stroke="#2F5BEA" stroke-width="2"/>
+      <text x="16" y="104" font-size="13" font-weight="700" fill="#2F5BEA">按住放大</text>
+      <line x1="20" y1="238" x2="112" y2="256" stroke="#2F5BEA" stroke-width="2"/>
+      <text x="16" y="230" font-size="13" font-weight="700" fill="#2F5BEA">点一下念</text>
+      <line x1="404" y1="378" x2="392" y2="356" stroke="#1E8A68" stroke-width="2"/>
+      <text x="330" y="396" font-size="13" font-weight="700" fill="#1E8A68">复制完点它</text>
+    </svg>
+  </section>
+
+  <!-- 2 · 活数据 -->
+  <section aria-label="项目事实">
+    <div class="wrap">
+      <ul class="proof">
+        <li><b id="n-versions">46</b><span>个历史版本，全部可订阅</span></li>
+        <li><b id="n-checks">10</b><span>套自检，每轮跑三遍</span></li>
+        <li><b>0</b><span>个联网权限</span></li>
+        <li><b id="n-managed">77</b><span>个受管文件有认知索引</span></li>
+        <li><b>MIT</b><span>开源许可</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 · Quickstart -->
+  <section id="start" aria-labelledby="start-h">
+    <div class="wrap">
+      <h2 id="start-h">三步用起来</h2>
+      <p>装一次，开一次无障碍，之后只要记住三句话。</p>
+      <div class="steps">
+        <div class="step">
+          <h3>装包</h3>
+          <p>下载 APK 后打开安装。系统问「未知来源」时允许这一次。</p>
+          <p class="result">→ 桌面出现「看得清」，右下角一个绿球写着「开」。</p>
+        </div>
+        <div class="step">
+          <h3>开一次无障碍</h3>
+          <p>打开 App，点唯一那条「无障碍权限」，在系统设置里把它打开。</p>
+          <p class="result">→ 绿球保持「开」，白球出现。这一步只做一次。</p>
+        </div>
+        <div class="step">
+          <h3>记三句话</h3>
+          <p>按住白球放大；点一下字念出来；复制完点绿球念刚复制的。</p>
+          <p class="result">→ 右下角绿「开」/ 红「关」是总开关，点一下切换。</p>
+        </div>
       </div>
-      <p class="trust"><span>当前版本 <b>3.9.29</b></span><span>Android 7.0+</span>
-        <span>零 INTERNET 权限</span><span>MIT</span></p>
+      <p style="margin-top:24px"><a href="https://github.com/zjh1934/kandeqing/blob/main/使用说明.md">给长辈的图文说明 →</a></p>
     </div>
+  </section>
 
-    <div class="hero-visual">
-      <svg class="phone" viewBox="0 0 480 540" role="img"
-           aria-label="产品示意：手机屏幕上一段用药说明，圆形放大镜片把文字放大；右边贴着一颗电蓝白球和一颗亮绿喇叭球，分别对应按住放大、点字朗读和念剪贴板">
-        <defs>
-          <clipPath id="screenClip"><rect x="116" y="36" width="228" height="468" rx="28"/></clipPath>
-          <clipPath id="lensClip"><circle cx="230" cy="200" r="74"/></clipPath>
-          <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3F7FD"/>
-          </linearGradient>
-          <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
-            <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0B1B3A" flood-opacity=".16"/>
-          </filter>
-          <filter id="ballShadow" x="-60%" y="-60%" width="220%" height="220%">
-            <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0B1B3A" flood-opacity=".28"/>
-          </filter>
-        </defs>
-
-        <circle cx="250" cy="258" r="226" fill="var(--blue-soft)" opacity=".6"/>
-        <circle cx="250" cy="258" r="226" fill="none" stroke="var(--line)" stroke-width="1" opacity=".7"/>
-
-        <rect x="104" y="24" width="252" height="492" rx="38" fill="var(--surface)"
-              stroke="var(--line)" stroke-width="3" filter="url(#shadow)"/>
-        <rect x="116" y="36" width="228" height="468" rx="28" fill="url(#screen)"/>
-
-        <g clip-path="url(#screenClip)">
-          <rect x="116" y="36" width="228" height="28" fill="#E9EFF7"/>
-          <circle cx="132" cy="50" r="3" fill="#9AAAC0"/><circle cx="143" cy="50" r="3" fill="#9AAAC0"/>
-          <rect x="296" y="46" width="30" height="8" rx="4" fill="#C6D2E2"/>
-
-          <text x="136" y="100" font-family="var(--font)" font-size="18" font-weight="700" fill="#1B2431">用药说明</text>
-          <rect x="136" y="112" width="188" height="2" fill="#DEE6F0"/>
-          <g fill="#C7D3E3">
-            <rect x="136" y="132" width="182" height="9" rx="4.5"/>
-            <rect x="136" y="152" width="160" height="9" rx="4.5"/>
-            <rect x="136" y="172" width="174" height="9" rx="4.5"/>
-            <rect x="136" y="192" width="128" height="9" rx="4.5"/>
-          </g>
-
-          <!-- 放大镜：按住白球时画面跟手放大 -->
-          <g clip-path="url(#lensClip)">
-            <rect x="150" y="120" width="160" height="160" fill="#FFFFFF"/>
-            <text x="158" y="184" font-family="var(--font)" font-size="25" font-weight="750" fill="#16202E">一次 1 片，</text>
-            <text x="158" y="220" font-family="var(--font)" font-size="25" font-weight="750" fill="#16202E">一日 3 次</text>
-            <rect x="158" y="238" width="120" height="6" rx="3" fill="#D8E2EF"/>
-          </g>
-          <circle cx="230" cy="200" r="74" fill="none" stroke="#FFFFFF" stroke-width="9" filter="url(#shadow)"/>
-          <circle cx="230" cy="200" r="74" fill="none" stroke="#1E6BFF" stroke-width="3"/>
-          <circle cx="230" cy="200" r="4" fill="#1E6BFF"/>
-
-          <!-- 屏幕下半部的正文条 -->
-          <g fill="#C7D3E3">
-            <rect x="136" y="296" width="182" height="9" rx="4.5"/>
-            <rect x="136" y="316" width="150" height="9" rx="4.5"/>
-            <rect x="136" y="336" width="178" height="9" rx="4.5"/>
-            <rect x="136" y="356" width="112" height="9" rx="4.5"/>
-            <rect x="136" y="396" width="182" height="9" rx="4.5"/>
-            <rect x="136" y="416" width="164" height="9" rx="4.5"/>
-            <rect x="136" y="436" width="130" height="9" rx="4.5"/>
-          </g>
-          <!-- 朗读命中的那一句，高亮 -->
-          <rect x="130" y="310" width="192" height="22" rx="6" fill="#DCEBFF"/>
-          <rect x="136" y="316" width="150" height="9" rx="4.5" fill="#1E6BFF" opacity=".55"/>
-        </g>
-
-        <!-- 白球：朗动态的环 + 两竖 -->
-        <g filter="url(#ballShadow)">
-          <circle cx="336" cy="272" r="35" fill="#FFFFFF"/>
-          <circle cx="336" cy="272" r="31" fill="#1E6BFF" stroke="#FFFFFF" stroke-width="3"/>
-          <circle cx="336" cy="272" r="21" fill="none" stroke="#FFFFFF" stroke-width="4"/>
-          <rect x="330" y="260" width="5" height="24" rx="2.5" fill="#FFFFFF"/>
-          <rect x="338" y="260" width="5" height="24" rx="2.5" fill="#FFFFFF"/>
-        </g>
-
-        <!-- 绿喇叭球 -->
-        <g filter="url(#ballShadow)">
-          <circle cx="328" cy="406" r="28" fill="#FFFFFF"/>
-          <circle cx="328" cy="406" r="25" fill="#00B578"/>
-          <path d="M317 398 L323 398 L330 391 L330 421 L323 414 L317 414 Z" fill="#FFFFFF"/>
-          <path d="M335 399 Q344 406 335 413" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-          <path d="M340 394 Q352 406 340 418" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-        </g>
-
-        <!-- 三个动作的小标记 -->
-        <g font-family="var(--font)" font-size="13" font-weight="700" fill="var(--ink-2)">
-          <path d="M156 200 H84" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="4 4"/>
-          <circle cx="84" cy="200" r="4" fill="var(--blue)"/>
-          <text x="18" y="188">按住</text><text x="18" y="207">放大跟手</text>
-          <path d="M370 272 H408" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="4 4"/>
-          <circle cx="408" cy="272" r="4" fill="var(--blue)"/>
-          <text x="414" y="262">点字</text><text x="414" y="281">就念</text>
-          <path d="M356 406 H408" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="4 4"/>
-          <circle cx="408" cy="406" r="4" fill="var(--green)"/>
-          <text x="414" y="396">点绿球</text><text x="414" y="415">念剪贴板</text>
-        </g>
-      </svg>
-      <p class="legend" aria-label="三个动作图例">
-        <span><i class="b"></i>按住白球 → 放大</span>
-        <span><i class="b"></i>点白球再点字 → 朗读</span>
-        <span><i class="g"></i>点绿球 → 念刚复制的</span>
-      </p>
+  <!-- 4 · Capabilities -->
+  <section id="what" aria-labelledby="what-h">
+    <div class="wrap">
+      <h2 id="what-h">三个动作，各管各的</h2>
+      <p>两个球完全独立，能各自拖到屏幕任意位置，互不干扰。</p>
+      <div class="cards">
+        <div class="card"><span class="tag">HOLD · 白球</span><h3>按住放大</h3>
+          <p>手指挪到哪儿放大到哪儿，球心始终贴着触点。倍率、触发时长、球是否跟着变大都可调。</p></div>
+        <div class="card"><span class="tag">TAP · 白球</span><h3>点一下念</h3>
+          <p>从那个字往下念，读到屏底或只读一句。语速、音调、音色、语音引擎在「朗读」页。</p></div>
+        <div class="card"><span class="tag">COPY · 绿球</span><h3>复制完点它</h3>
+          <p>把刚复制的文字念出来。「复制朗读」默认开，「复制后自动朗读」默认关，都在「朗读」页。</p></div>
+      </div>
+      <p style="margin-top:24px">不透明度调到最高就是真不透明，明朗七色任选；「更多」页有诊断日志，只记状态和字数，不记你读过的正文。</p>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="proof" aria-label="项目事实">
-  <div class="wrap">
-    <div class="proof-grid">
-      <div><b>2.0</b><span>起逐版留档，一条不少</span></div>
-      <div><b>10</b><span>套自检 × 3 轮才准提交</span></div>
-      <div><b>0</b><span>项联网权限</span></div>
-      <div><b>75</b><span>个受管文件有认知索引</span></div>
-      <div><b>MIT</b><span>源码随便审、随便改</span></div>
+  <!-- 5 · Boundaries -->
+  <section id="limits" aria-labelledby="limits-h">
+    <div class="wrap">
+      <h2 id="limits-h">先说清楚它不做什么</h2>
+      <div class="note">
+        <ul>
+          <li><b>读不到图片里的字。</b>只走无障碍树，没有 OCR，这是刻意取舍，不是待修 bug。</li>
+          <li><b>没有上架应用商店。</b>只从本仓库下载，固定签名，可直接覆盖升级。</li>
+          <li><b>自动读剪贴板不是万能的。</b>Android 10 起系统限制后台读剪贴板；复制完点一下绿球最稳。Android 13 起系统自己会弹「已读取剪贴板」。</li>
+          <li><b>不适合</b>需要整页图文识别、云端语音或跨设备同步的人。</li>
+        </ul>
+      </div>
     </div>
-    <p class="proof-note">这些数字都能在仓库里一条条数出来，不是形容词。</p>
-  </div>
-</section>
+  </section>
 
-<section id="how" class="block" aria-labelledby="how-title">
-  <div class="wrap">
-    <div class="block-head">
-      <h2 id="how-title">装好之后，只要记住三句话</h2>
-      <p>不用学手势、不用注册、不用联网。球会用自己的样子告诉你它在干什么。</p>
+  <!-- 6 · Trust -->
+  <section aria-labelledby="trust-h">
+    <div class="wrap">
+      <h2 id="trust-h">隐私，从系统层面就传不出去</h2>
+      <div class="trust">
+        <p>读到的字不写文件、不进数据库、不进日志、不发网络请求；验证码、过短文本、纯数字会被跳过。权限清单就在 <code>AndroidManifest.xml</code> 里，不用信任任何人。</p>
+        <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/privacy.md">读完整隐私说明 →</a>
+      </div>
     </div>
-    <div class="grid3">
-      <article class="card">
-        <span class="step-num">01 / 放大</span>
-        <div class="step-ico"><svg viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="18" cy="18" r="11" fill="none" stroke="#1E6BFF" stroke-width="3"/>
-          <path d="M26 26 L35 35" stroke="#1E6BFF" stroke-width="3" stroke-linecap="round"/>
-          <path d="M13 18 H23 M18 13 V23" stroke="#1E6BFF" stroke-width="2.5" stroke-linecap="round"/>
-        </svg></div>
-        <h3>按住白球</h3>
-        <p>画面立刻放大，手指挪到哪看到哪，松手还原。球心始终贴着触点，不会飘。</p>
-        <p class="result">结果 → <b>药盒小字、快递单号，不用再找老花镜</b></p>
-      </article>
-      <article class="card">
-        <span class="step-num">02 / 朗读</span>
-        <div class="step-ico"><svg viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="14" fill="none" stroke="#1E6BFF" stroke-width="3.5"/>
-          <path d="M15 12 V28 M25 12 V28" stroke="#1E6BFF" stroke-width="3.5" stroke-linecap="round"/>
-        </svg></div>
-        <h3>点白球，再点字</h3>
-        <p>白球变实心，再点屏幕上想听的那段字，就从这句开始念。再点一下球就停。</p>
-        <p class="result">结果 → <b>微信里一大段话，可以闭着眼睛听完</b></p>
-      </article>
-      <article class="card">
-        <span class="step-num">03 / 剪贴板</span>
-        <div class="step-ico"><svg viewBox="0 0 40 40" aria-hidden="true">
-          <circle cx="20" cy="20" r="14" fill="#00A86B"/>
-          <path d="M14 17 H18 L23 12 V28 L18 23 H14 Z" fill="#FFFFFF"/>
-          <path d="M27 15 Q32 20 27 25" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-        </svg></div>
-        <h3>点绿喇叭球</h3>
-        <p>刚复制的一段话，点一下就念；朗读中再点就停。两颗球各管各的，不抢手势。</p>
-        <p class="result">结果 → <b>复制完不用切 App，也不必再装第二个工具</b></p>
-      </article>
-    </div>
-    <div class="note">
-      <b>两个开关在「朗读」页：</b>「复制朗读」默认开（关掉绿球就收起），
-      「复制后自动朗读」默认关。Android 10 起系统限制后台读剪贴板，自动读属尽力而为，
-      <b>点一下绿球最稳</b>；验证码、过短文本、纯数字会被跳过。
-      不透明度拉到 100% 现在是真的不透明；「更多」页有<b>诊断与日志</b>，
-      可查看 / 复制 / 导出 / 清空，只记状态和字数、不记正文。
-    </div>
-  </div>
-</section>
+  </section>
 
-<section id="why" class="block" aria-labelledby="why-title" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
-  <div class="wrap">
-    <div class="block-head">
-      <h2 id="why-title">为什么找不到第二个</h2>
-      <p>把「实时放大」「点哪读哪」和「复制完就能听」做进同一个无障碍服务、两颗独立球里，我们目前没有找到同类开源项目。</p>
+  <!-- 7 · Download -->
+  <section id="download" aria-labelledby="dl-h">
+    <div class="wrap">
+      <h2 id="dl-h">下载，或者让下载器帮你盯着新版本</h2>
+      <p>这是全站唯一的主按钮。订阅和直链是两件事，别填混。</p>
+      <div class="dl">
+        <div class="box">
+          <h3>直接下载最新版</h3>
+          <p>链接永不变，每次发版内容自动更新。粘进「新建下载任务」框即可。</p>
+          <pre>https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk</pre>
+          <a class="btn" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
+        </div>
+        <div class="box">
+          <h3>订阅全部历史版本</h3>
+          <p>一份 Atom feed，最新版本在最前，<b>每条只有一个 APK 附件</b>，不会多下莫名其妙的东西。填进「订阅链接（RSS / Atom / JSON Feed）」框。</p>
+          <pre>https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom</pre>
+          <p style="font-size:14px">JSON Feed 版把 <code>.atom</code> 换成 <code>.json</code>；无缓存备用：<code>raw.githubusercontent.com/.../docs/feed.atom</code>。</p>
+        </div>
+      </div>
+      <details style="margin-top:24px">
+        <summary>为什么不能填 Release 网页或 releases.atom？</summary>
+        <p>Release 页和 <code>releases.atom</code> 里的条目指向网页（HTML），不是 APK 文件。下载器把它当文件下，就会报「server returned HTML page」，文件名还会变成 <code>v3.9.29</code>。仓库首页同理。要指定某个历史版本，最稳的是从订阅 feed 里选那一条，它直接指向该版本的 APK 文件。</p>
+      </details>
     </div>
-    <div class="table-wrap">
+  </section>
+
+  <!-- 8 · Docs -->
+  <section aria-labelledby="docs-h">
+    <div class="wrap">
+      <h2 id="docs-h">按你是谁来，找对应的文档</h2>
       <table>
-        <caption class="sr-only">看得清与常见方案的能力对比</caption>
-        <thead><tr><th scope="col">方案</th><th scope="col">放大</th><th scope="col">点哪读哪</th>
-          <th scope="col">复制朗读</th><th scope="col">要学手势</th><th scope="col">联网 / OCR</th></tr></thead>
+        <thead><tr><th scope="col">我是</th><th scope="col">看这个</th></tr></thead>
         <tbody>
-          <tr><th scope="row">系统放大 / 放大镜 App</th><td class="yes">✅</td><td class="no">❌</td><td class="no">❌</td><td>部分</td><td>否</td></tr>
-          <tr><th scope="row">Select to Speak / TalkBack</th><td class="no">❌</td><td>部分</td><td class="no">❌</td><td>要学</td><td>否</td></tr>
-          <tr><th scope="row">OCR 选区朗读类</th><td class="no">❌</td><td class="yes">✅</td><td class="no">❌</td><td>要框选</td><td>截图 + OCR</td></tr>
-          <tr><th scope="row">剪贴板朗读类</th><td class="no">❌</td><td class="no">❌</td><td class="yes">✅</td><td>否</td><td>否</td></tr>
-          <tr class="me"><th scope="row">看得清</th><td>✅</td><td>✅</td><td>✅</td><td>点 / 按住 / 点绿球</td><td>都不需要</td></tr>
+          <tr><td>帮长辈装 / 自己用</td><td><a href="https://github.com/zjh1934/kandeqing/blob/main/使用说明.md">图文使用说明</a> · <a href="#faq">常见问题</a></td></tr>
+          <tr><td>在意数据去哪了</td><td><a href="https://github.com/zjh1934/kandeqing/blob/main/docs/privacy.md">隐私说明</a> · <a href="https://github.com/zjh1934/kandeqing/blob/main/SECURITY.md">安全与漏洞报告</a></td></tr>
+          <tr><td>想反馈问题</td><td><a href="https://github.com/zjh1934/kandeqing/issues/new/choose">提 Issue</a> · <a href="https://github.com/zjh1934/kandeqing/discussions">Discussions</a></td></tr>
+          <tr><td>想改代码</td><td><a href="https://github.com/zjh1934/kandeqing/blob/main/CONTRIBUTING.md">贡献指南</a> · <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/%E5%BC%80%E5%8F%91%E8%80%85.md">开发者文档</a></td></tr>
+          <tr><td>想知道页面为什么这样写</td><td><a href="https://github.com/zjh1934/kandeqing/blob/main/docs/SITE.md">站点契约</a> · <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/design.md">主页设计</a> · <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/app-ui.md">App 界面设计</a></td></tr>
+          <tr><td>找某个版本改了什么</td><td><a href="https://github.com/zjh1934/kandeqing/blob/main/CHANGELOG.md">CHANGELOG</a> · <a href="https://github.com/zjh1934/kandeqing/releases/latest">Release 页</a></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="note"><b>刻意只走 Android 官方无障碍树和 ClipboardManager：</b>不截图、不做 OCR、不引入模型。
-      换来点一下就出声、零网络权限；代价是图片里和游戏自绘的字读不到。这是选的路，不是没修完。</p>
-  </div>
-</section>
+  </section>
 
-<section id="whatsnew" class="block" aria-labelledby="new-title">
-  <div class="wrap">
-    <div class="block-head">
-      <h2 id="new-title">3.9.23 → 3.9.29 · 看得见的改动</h2>
-      <div class="note"><b>3.9.29 · 五处按反馈清理</b>：朗读页删掉「<b>调节</b>」两个字，
-      <b>语速、音调上移到「读多少」下面</b>，和语音引擎、音色、试听同在一张卡片；
-      剪贴板下面那行「复制后点绿球最稳…」长说明删掉；更多页删掉「<b>设置</b>」两字，
-      顶部「两个独立小球 / 已连接」整块状态卡也删掉，只剩无障碍权限与主题一条。
-      <b>倍率、触发时长、语速、音调、无障碍校验、复制朗读两个开关全部照旧能调、能存值、能刷新</b>。
-      改前 / 改后对照就在下面。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3929_tidy_before_after.png"
-      alt="3.9.28 改前有调节组与状态卡，3.9.29 改后语速音调并进声音组、状态卡整块删除" loading="lazy">
-      <figcaption>朗读页 / 更多页 · 五处清理前后（代码自绘，非真机截图）</figcaption></figure>
-
-      <div class="note"><b>3.9.28 · 放大页「实时预览」整块删掉</b>：那块示例文字
-      「清晨的阳光落在书页上」加一个蓝色小圈，拖倍率只是把这一行字缩放，对调设置没有帮助，
-      还白占一整块。现在放大页直接从「参数」开始，<b>倍率、触发时长、行为开关一个没动</b>，
-      连带把只服务它的 <code>ZoomPreview</code> 类、<code>previewRow</code> 组件和死常量一起清掉。
-      改前 / 改后对照就在下面。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3929_zoom_before_after.png"
-      alt="放大页改前有实时预览块，3.9.28 改后直接从参数开始" loading="lazy">
-      <figcaption>放大页 · 实时预览删前 / 删后（代码自绘，非真机截图）</figcaption></figure>
-
-      <div class="note"><b>3.9.27 · 更正并按开源源码把弹层做对</b>：参照的 FluxDown
-      <b>完全开源</b>（<a href="https://github.com/zerx-lab/FluxDown" style="color:var(--blue)">zerx-lab/FluxDown</a>，AGPL-3.0），
-      上一版说它闭源是错的。这次真读了 <code>FluxSheet.kt</code> / <code>AddHostSheet.kt</code>：
-      弹层改回 <code>detent=Wrap</code>，<b>卡片按内容量高度</b>，3 个选项就 3 个选项高，
-      删掉写死高度和多余的「取消」；顶部灰色小条连标题行整体<b>可往下扒收起</b>，
-      过 90dp 或快速一甩收起、没到就回弹，遮罩随手指渐隐，底层页面一直看得见。
-      参数对应源码 <code>dismissPx=90.dp</code> / <code>flingPx=600.dp/s</code>。
-      <b>28 条控件→回调→存值→生效链路仍逐条核对，一条没断</b>。</div>
-    <div class="shots" style="margin:0 0 20px">
-      <figure><img src="preview/ui_3929_sheet.png" alt="Wrap 矮卡：3 个选项只占下方一小块，半透明遮罩能看到底层页面" loading="lazy">
-        <figcaption>弹层 · Wrap 按内容量高度，不再半屏糊着</figcaption></figure>
-      <figure><img src="preview/ui_3929_sheet_drag.png" alt="按住灰色小条往下扒，卡片下移、遮罩变淡、底层页面露出" loading="lazy">
-        <figcaption>按住小灰条往下扒 → 收起；没到 90dp 会回弹</figcaption></figure>
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <h2 id="faq-h">常见问题</h2>
+      <details><summary>球找不到了？</summary><p>把不透明度拉到最高、换一个高饱和颜色；白球立刻就好找。绿球只在「复制朗读」开着时出现，去「朗读」页看一眼。</p></details>
+      <details><summary>点了没声音？</summary><p>先在「朗读」页点「试听一句」。手机里得装好能说中文的语音引擎；换一个引擎或音色再试。</p></details>
+      <details><summary>自动读没反应？</summary><p>多数机型的复制动作不发无障碍事件，且 Android 10 起后台读剪贴板受限。复制完点一下绿球最稳。</p></details>
+      <details><summary>会念出验证码吗？</summary><p>验证码、过短文本、纯数字会被跳过。不放心就把「复制后自动朗读」关掉，只保留点绿球。</p></details>
+      <details><summary>诊断日志在哪？会记我读的内容吗？</summary><p>「更多」页 → 关于 → 查看诊断日志，可复制、导出、清空。只记手势、状态、错误和字数，不记正文。</p></details>
     </div>
+  </section>
 
-      <div class="note"><b>3.9.26 · 把没用的大字和常驻卡片收掉，补上真正的切页交互</b>：
-      四个页面删掉 32sp 超大标题，<b>悬浮球状态与无障碍权限不再每页顶部常驻</b>，收进
-      「更多 → 设置」；更多页重排成「设置 / 关于 / 分享 / 其他」四个模块。状态卡里不再重复摆开关，
-      右下角红绿球仍是唯一开关。新增<b>左右滑动切换选项卡</b>：落在滑块上不抢手势、
-      折叠弹层打开时不切页、竖向滚动优先、到边界不越界，每次切换一次轻震动（受「震动反馈」开关控制），
-      切走再切回保留该页滚动位置。<b>28 条控件→回调→存值→生效链路逐条核对，一条没断</b>。
-      顺手删掉已无调用的三个图标方法，代码继续做减法。改前/改后对照与滑动示意都在下面。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3929_before_after.png"
-      alt="3.9.25 有大字和每页常驻状态卡，3.9.26 收紧后的对照" loading="lazy">
-      <figcaption>改前 / 改后 · 32sp 大字与尚方宝剑卡片已清掉（代码自绘，非真机截图）</figcaption></figure>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3929_swipe.png"
-      alt="左右滑动切换选项卡示意：滑块避让、弹层避让、竖向滚动优先、切换轻震动" loading="lazy">
-      <figcaption>新增交互 · 左右滑切页 + 轻震动 + 三道防误触保险</figcaption></figure>
-
-      <p>从球的配色到设置页开关，都是「看得见」的改动。功能逻辑一直没动：抓字、放大、球心对齐、TTS、诊断日志全是原样。</p>
-    </div>
-    <div class="chg">
-      <div><b>① 100% 真的不透明</b><p>旧实心球是径向渐变，中心最多 90%、边缘一路透明，调满也发虚。现在内圈用完整 alpha，只留最外一圈柔边抗锯齿。</p></div>
-      <div><b>② 明朗七色</b><p>早期那套低饱和配色已被高饱和明朗七色取代：雪白 / 电蓝 / 翠绿 / 琥珀 / 珊瑚 / 亮紫 / 青碧，按亮度自动配深或白对比描边。</p></div>
-      <div><b>③ 拼音版本号</b><p>安装包统一 <code>kandeqing-v&lt;版本&gt;.apk</code>，40 个历史包同步改名（字节不变），订阅里每条一眼分得清谁是谁。</p></div>
-    </div>
-    <div class="note"><b>3.9.25 · 设置界面整套重做</b>：对齐一套你喜欢的下载器界面语言 ——
-      浅冷灰底 + 纯白大圆角卡片、卡片外灰色分组小标题、超大页面标题、主副标题层级、
-      蓝色胶囊按钮、大留白。<b>图标只在状态卡留一个</b>，参数行 / 开关行 / 状态行全部纯文字 ——
-      第一版给每行都塞图标，还把好几个滑块映成同一个图标，一屏堆着三四个一模一样的，已经砍掉。
-      底部结构是精髓：<b>四个选项卡在一条白胶囊里，右下角独立浮起的红绿球和胶囊不相连</b>，
-      它就是悬浮球总开关 —— <b>绿台白字「开」＝运行中，红台白字「关」＝已关闭</b>，点一下切换。
-      <b>无障碍权限只占一行</b>：左边标题 + 灰副标题，右边「✓ 已开启」绿胶囊 /「去开启」蓝胶囊，
-      不再是一个占满整行的大按钮。折叠菜单也按截图改成<b>底部弹层</b>：灰遮罩、drag handle、
-      大标题 + X、选中项浅蓝底蓝色对勾、底部描边「取消」胶囊。
-      <b>业务电路一行没动</b>：开关回调、Prefs、无障碍校验、服务刷新、抓字、放大、球心对齐、
-      剪贴板链路、TTS、诊断日志全原样。设计依据、token 表与渲染器见
-      <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/app-ui.md" style="color:var(--blue)">docs/app-ui.md</a>。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3929_all.png" alt="重做后的四个设置页：朗读、放大、悬浮球、更多" loading="lazy">
-      <figcaption>3.9.25 · 四个页面一览：无重复图标、无障碍一行、红绿开 / 关球（代码自绘，非真机截图）</figcaption></figure>
-    <div class="shots" style="margin:0 0 20px">
-      <figure><img src="preview/ui_3929_before_after.png" alt="改前密排小字贴底导航与改后大标题白卡片无重复图标悬浮导航的对照" loading="lazy">
-        <figcaption>改前 / 改后对照 · 大标题、白卡片、悬浮胶囊导航</figcaption></figure>
-      <figure><img src="preview/ui_3929_themes.png" alt="同一朗读页在浅色与深色主题下的对照" loading="lazy">
-        <figcaption>浅色 / 深色两套主题都逐页画过，深色不崩</figcaption></figure>
-    </div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3929_fab.png"
-      alt="四个选项卡在白胶囊里，右下角独立红绿球是悬浮球开关，含绿台开与红台关两态" loading="lazy">
-      <figcaption>精髓：红绿球与四 tab 胶囊分离，独立浮起，是悬浮球唯一开关</figcaption></figure>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3929_sheet.png"
-      alt="折叠菜单改成底部弹层：灰色遮罩、圆角白卡、选中项浅蓝底蓝色对勾、取消胶囊" loading="lazy">
-      <figcaption>折叠菜单 · 灰遮罩 + 底部白卡 + 浅蓝选中项 + 蓝色对勾 + 取消胶囊</figcaption></figure>
-    <div class="note"><b>3.9.24 · 开关终于有椭圆底了</b>：旧版开关靠系统 tint 染色，轨道淡到几乎透明，
-      截图里就只剩一个灰 / 蓝圆点，看不出开还是关。现在轨道与圆钮全部代码自绘 ——
-      <b>关 = 灰色胶囊 + 白钮在左，开 = 实心蓝胶囊 + 白钮在右</b>，关掉 splitTrack、显式清空 tint，
-      浅色深色主题都一眼分得清；整行也能点。所有开关的回调电路一行没动。</div>
-    <figure style="margin:0 0 28px"><img src="preview/switch-track-before-after.png"
-      alt="开关改前改后对照：改前只有圆点没有椭圆底，改后是明显的胶囊轨道加白色圆钮" loading="lazy">
-      <figcaption>3.9.24 · 浅色 / 深色主题下，开与关的改前改后对照（代码自绘，非真机截图）</figcaption></figure>
-    <div class="shots">
-      <figure><img src="preview/ball-before-after-323.png" alt="改前与 3.9.23 定稿对比：低饱和七色换成高饱和明朗七色，实心球不再发虚" loading="lazy">
-        <figcaption>定稿 · 明朗七色 / 真不透明 / 对比描边 / 朗读底环（代码自绘，非真机截图）</figcaption></figure>
-      <figure><img src="preview/ball-palette-candidates.png" alt="改前加三套配色候选并排对比，最终选 A 明朗" loading="lazy">
-        <figcaption>改前 + 三套候选 · 逐张在浅色与深色壁纸上比对后定稿</figcaption></figure>
-    </div>
-    <div class="states" aria-label="悬浮球的四种形态">
-      <span><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#1E6BFF" stroke-width="2.5"/></svg>空心环 · 待命</span>
-      <span><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="#1E6BFF"/></svg>实心 · 准备选字</span>
-      <span><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#1E6BFF" stroke-width="2.5"/><path d="M12 10 V20 M18 10 V20" stroke="#1E6BFF" stroke-width="2.5"/></svg>环 + 两竖 · 朗读中</span>
-      <span><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#1E6BFF" stroke-width="2.5"/><circle cx="15" cy="4" r="2" fill="#1E6BFF"/><circle cx="25" cy="9" r="1.6" fill="#1E6BFF" opacity=".7"/><circle cx="27" cy="18" r="1.3" fill="#1E6BFF" opacity=".5"/></svg>转圈 · 正在准备</span>
-    </div>
-    <p class="note">仓库还接入了一份随 Git 受管的 AOCI 认知索引，源码改动由 SHA-256 基线检测漂移；
-      更早版本的配色预览已不再展示，免得被误认为是当前方案。两张预览图都是代码自绘，不是生图模型出的。</p>
-  </div>
-</section>
-
-<section id="privacy" class="block" aria-labelledby="priv-title" style="background:var(--surface);border-top:1px solid var(--line)">
-  <div class="wrap split">
-    <div>
-      <h2 id="priv-title">从系统层面就传不出去</h2>
-      <p class="muted">不是「我们承诺不上传」，是这个 App 根本没申请上网权限。可以直接翻 Manifest 核对，不需要信任任何人。</p>
-      <ul>
-        <li>屏幕读到的字、你复制的内容，只在内存里活几秒</li>
-        <li>日志只记状态和字数，不记任何读到的文字</li>
-        <li>验证码、过短文本、纯数字会被剪贴板朗读跳过</li>
-        <li>没有第三方 SDK、统计、广告、账号</li>
-        <li>源码全开，MIT 协议，随便审</li>
-      </ul>
-      <a class="btn btn-s" href="https://github.com/zjh1934/kandeqing/blob/main/docs/privacy.md">看完整隐私说明 →</a>
-    </div>
-    <pre class="manifest"><code><span class="c">&lt;!-- AndroidManifest.xml --&gt;</span>
-&lt;uses-permission <span class="k">android:name</span>=
-    "android.permission.VIBRATE" /&gt;
-
-<span class="c">&lt;!-- 没有 INTERNET 这一项 --&gt;
-&lt;!-- 不是我们克制，是系统不给 --&gt;</span></code></pre>
-  </div>
-</section>
-
-<section id="who" class="block" aria-labelledby="who-title">
-  <div class="wrap">
-    <div class="block-head">
-      <h2 id="who-title">给谁用，也说不谁不适合</h2>
-      <p>把边界写清楚，比把功能吹满更让人放心。</p>
-    </div>
-    <div class="two">
-      <div class="card"><h3>✅ 很适合</h3>
-        <p>老花、低视力、弱视、术后恢复、看一会儿就眼酸的人；帮爸妈装手机的儿女；想「少看多听」让眼睛歇一会儿的人。看得见，只是看得很吃力。</p></div>
-      <div class="card"><h3>➖ 请换工具</h3>
-        <p>完全看不见的朋友，系统自带的 <b>TalkBack</b> 更合适。图片里的字、游戏和 Canvas 自绘的字，本工具读不到 —— 只走无障碍树，不做 OCR，需要读图请找 OCR 类工具。</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="aoci" class="block" aria-labelledby="aoci-title" style="padding:56px 0;border-top:1px solid var(--line)">
-  <div class="wrap split" style="gap:36px">
-    <div>
-      <h2 id="aoci-title" style="font-size:clamp(24px,3vw,32px)">代码也是受管的 · AOCI</h2>
-      <p class="muted" style="margin:0">仓库里有一份随 Git 受管、<b>不进 APK</b> 的认知索引
-        （<code>aoci.txt</code> / <code>aoci.meta.txt</code> / <code>aoci.code.txt</code> /
-        <code>AGENTS.md</code> / <code>.aoci/</code>）：每个源码文件的职责、强关系，以及
-        「推不出、删了就会改错」的硬约束都在里面。SHA-256 基线会在自检里检测漂移，
-        改了源码没更新认知会被挡在提交前。</p>
-    </div>
-    <div style="text-align:left">
-      <a class="btn btn-s" href="aoci.md">读 docs/aoci.md →</a>
-      <p class="small" style="margin:14px 0 0">这一页的设计决策同样写在 <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/design.md" style="color:var(--blue)">docs/design.md</a>，并受 <code>verify_pages.py</code> 校验。</p>
-    </div>
-  </div>
-</section>
-
-<section id="subscribe" class="block" aria-labelledby="dl-title">
-  <div class="wrap">
-    <div class="download-hero">
-      <h2 id="dl-title">下载，或者让下载器帮你盯着新版本</h2>
-      <p>固定直链永远指向最新版，不重定向、不用换链接；新版可直接覆盖安装，不用卸载。</p>
-      <div class="btns" style="margin:0">
-        <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">直接下载最新版 · APK</a>
-        <a class="btn btn-s" href="https://github.com/zjh1934/kandeqing/releases/latest">去 Releases 挑版本</a>
-      </div>
-      <p class="small" style="margin:16px 0 0">当前版本 3.9.29 · 文件名 <code>kandeqing-v3.9.29.apk</code> · 固定签名，覆盖安装不丢设置</p>
-    </div>
-
-    <details>
-      <summary>给 Obtainium / 下载器用的两条链接（点开看）</summary>
-      <div class="dbody">
-        <h4>① 订阅源 —— 填进「新建订阅 / Atom / RSS / JSON Feed」框</h4>
-        <span class="code">https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom</span>
-        <span class="code">https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.json</span>
-        <p>实测返回 <code>application/atom+xml</code> / <code>application/json</code>。
-          里面是<b>全部历史版本</b>（球球 2.0 → 当前版本，逐版一条），最新在最前，
-          每条附件直指该版本真 APK，带大小与 SHA256，文件名是
-          <code>kandeqing-vX.Y.Z.apk</code>。CI 每次发版追加一条，旧版本不删。</p>
-        <p><b>已经配好的订阅继续用上面这条，不用改</b>。jsDelivr 同名文件有几小时缓存，
-          新版本条目会自动出现；CI 发版会尝试主动清缓存。想立刻看到新条目，用无缓存的
-          <span class="code" style="display:inline;padding:2px 6px">https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom</span>
-          （raw 返回 <code>text/plain</code>，个别下载器需手动指定 Atom 格式），或直接用上面的固定直链下安装包。
-          Pages 备用
-          <span class="code" style="display:inline;padding:2px 6px">https://zjh1934.github.io/kandeqing/feed.atom</span>。
-          旧路径 <code>docs/subscribe.atom</code> 内容相同，订阅请一律用 <code>docs/feed.atom</code>。</p>
-
-        <h4>② 文件直链 —— 填进「新建下载任务」框</h4>
-        <span class="code">https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk</span>
-        <p>实测已是 3.9.29，不重定向、链接永不变。要指定历史版本，从上面订阅里选对应条目最稳
-          （版本化路径不受同名 CDN 缓存影响）。备用：
-          <code>https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk</code>、
-          <code>https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk</code>。
-          Obtainium 类 App 填仓库 <code>https://github.com/zjh1934/kandeqing</code> 让它自己解析资产。</p>
-        <p class="warn"><b>别填</b> GitHub 自带的 <code>releases.atom</code>：条目链接是 Release 网页（text/html），
-          下载器会报「server returned HTML page」。订阅框和下载框要的不是同一个东西。</p>
-      </div>
-    </details>
-
-    <details>
-      <summary>常见问题：绿球不见 / 自动读不触发 / 球找不到</summary>
-      <div class="dbody">
-        <p><b>绿球不见了？</b>「朗读」页「复制朗读」开关默认开，关掉它绿球就收起，白球照常用。</p>
-        <p><b>复制完没自动念？</b>「复制后自动朗读」默认关，要手动打开；Android 10 起系统限制后台读剪贴板，自动读属尽力而为，<b>点一下绿球最稳</b>。</p>
-        <p><b>球太透明、找不到？</b>「悬浮球」页把不透明度拉到最右（3.9.23 起 100% 真不透明），再换成电蓝 / 翠绿 / 这些鲜亮颜色；两个球都能单独拖到顺手的位置。</p>
-        <p><b>球过一会儿消失？</b>部分国产 ROM 的省电策略会自动关掉无障碍服务，到「电池 / 省电」把「看得清」设成不限制即可。</p>
-        <p><b>放大后字发毛？</b>放大是拉开屏幕像素，不会重新排版，这是系统放大的固有代价；想又大又清楚，用朗读。</p>
-        <p>照着做还不行，看 <a href="https://github.com/zjh1934/kandeqing/blob/main/使用说明.md" style="color:var(--blue)">给长辈的图文说明</a>，或提 <a href="https://github.com/zjh1934/kandeqing/issues/new/choose" style="color:var(--blue)">Issue</a>（附上机型和 Android 版本就够）。</p>
-      </div>
-    </details>
-  </div>
-</section>
-
-<section class="final" aria-labelledby="final-title">
-  <div class="wrap">
-    <h2 id="final-title">装一次，开一次无障碍，就能用</h2>
-    <p>不用注册，不用联网，不用学手势。给家里看小字费劲的人也发一份。</p>
-    <div class="btns" style="justify-content:center">
-      <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
-      <a class="btn btn-s" href="https://github.com/zjh1934/kandeqing/blob/main/使用说明.md">给长辈的图文说明</a>
-    </div>
-    <p class="small" style="margin:18px auto 0">当前版本 3.9.29 · Android 7.0+ · MIT · 固定签名，可直接覆盖安装</p>
-  </div>
-</section>
+  <!-- 9 · Final CTA -->
+  <section class="final wrap">
+    <h2>装一次，开一次无障碍，就能用</h2>
+    <p style="margin:0 auto 8px">不用注册、不用联网、不用 OCR。MIT 开源。</p>
+    <a class="btn" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
+  </section>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <h4>看得清 · KanDeQing</h4>
-        <p>两个独立小球：按住放大、点字朗读、点绿球念剪贴板。零网络权限，不用 OCR，给还看得见但看得很吃力的人。</p>
-        <p>MIT License · 免费开源</p>
-      </div>
-      <div><h4>上手</h4>
-        <a href="https://github.com/zjh1934/kandeqing/releases/latest">下载安装包</a>
-        <a href="https://github.com/zjh1934/kandeqing/blob/main/使用说明.md">给长辈的说明</a>
-        <a href="#subscribe">订阅与固定直链</a>
-        <a href="#privacy">隐私说明</a></div>
-      <div><h4>仓库</h4>
-        <a href="https://github.com/zjh1934/kandeqing">GitHub</a>
-        <a href="https://github.com/zjh1934/kandeqing/blob/main/README.en.md">English README</a>
-        <a href="https://github.com/zjh1934/kandeqing/blob/main/CHANGELOG.md">更新记录</a>
-        <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/design.md">主页设计说明</a></div>
-      <div><h4>参与</h4>
-        <a href="https://github.com/zjh1934/kandeqing/issues/new/choose">报问题</a>
-        <a href="https://github.com/zjh1934/kandeqing/blob/main/CONTRIBUTING.md">贡献指南</a>
-        <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/privacy.md">隐私说明</a>
-        <a href="https://github.com/zjh1934/kandeqing/blob/main/SECURITY.md">安全与反馈</a></div>
-    </div>
-    <div class="foot-bottom">
-      <span>如果它帮到了你，去 GitHub 点个 ⭐ Star —— 没有推广预算，这是它唯一能被更多需要的人看见的方式。</span>
-      <span>当前版本 3.9.29 · Android 7.0+</span>
+    <div>看得清 KanDeQing · 给看小字费劲的人 · MIT © 2026 zjh1934</div>
+    <div class="links">
+      <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/privacy.md">隐私</a>
+      <a href="https://github.com/zjh1934/kandeqing/blob/main/SECURITY.md">安全</a>
+      <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/SITE.md">站点契约</a>
+      <a href="https://github.com/zjh1934/kandeqing/blob/main/LICENSE">许可</a>
+      <a href="https://github.com/zjh1934/kandeqing/issues/new/choose">反馈</a>
     </div>
   </div>
 </footer>
-
 </body>
 </html>

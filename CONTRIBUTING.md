@@ -1,59 +1,51 @@
 # 贡献指南
 
-谢谢你愿意帮这个忙。这是个很小的项目，**不需要任何流程也能贡献**。
-
----
+欢迎。这是个很小的项目，**不需要走流程也能帮上忙**，最有用的贡献往往不是代码。
 
 ## 最有用的三件事
 
-### 1. 报一个「抓不到字」的真实现场
+1. **报一个「抓不到字」的真实现场** —— 机型 + Android 版本、哪个 App 的哪一页、
+   点的是字上还是行间、球是转圈后出声 / 提示读不到 / 没反应。截图请先遮掉个人信息。
+   这类反馈比 PR 更有价值。
+2. **帮长辈装一次，告诉我们卡在哪** —— 哪一步看不懂、哪个牌子的手机路径不一样，
+   我们改[图文说明](使用说明.md)。
+3. **校对或翻译** —— [英文 README](README.en.md) 需要校对；其他语言放 `README.<lang>.md`
+   并在中文 README 顶部挂链接。
 
-这是目前最缺的。提 [Issue](https://github.com/zjh1934/kandeqing/issues/new/choose) 时请给：
+## 开发前
 
-- 手机型号 + Android 版本
-- 哪个 App、哪个页面（截图最好，**注意先把个人信息遮掉**）
-- 点的位置大概在哪（字上 / 行间距 / 留白 / 弹窗里）
-- 球的反应：转圈后出声 / 提示读不到 / 没反应
+```bash
+git clone https://github.com/zjh1934/kandeqing.git
+cd kandeqing
+python3 verify_all.py          # 10 套自检，三轮
+```
 
-不需要你会写代码，也不需要你懂无障碍。这类反馈比 PR 更有价值。
+纯 Java，无第三方运行时依赖；`compileSdk 30 / minSdk 24 / targetSdk 29`。
+沙盒通常没有 Android SDK，**以 GitHub Actions 的真编译为准**。
 
-### 2. 帮长辈装一次，然后告诉我们卡在哪
+## 三条不能碰的红线
 
-安装说明里哪一步看不懂、哪个牌子的手机路径不对，直接说，我们改文档。
+1. **不申请 `INTERNET` 权限**，不引联网、OCR、截图、统计、广告相关依赖。
+2. **只走 Android 官方无障碍树**。读不到图片里的字是已知取舍，不是待修 bug。
+3. **抓字链路只做减法**。改 `TextGrabber.java` / `TextLayout.java` 要同步改
+   `verify_grabber.py` / `verify_textlayout.py` 的镜像用例。
 
-### 3. 翻译
+其余设计约束（两个独立球、球心对齐触点、不透明度 100% 真不透明、诊断日志不记正文、
+订阅源每条只有一个 APK 附件）写在 [AOCI 认知卷](docs/aoci.md) 里，改之前先看一眼。
 
-[README.en.md](README.en.md) 需要校对；也欢迎任何语言版本，放 `README.<lang>.md` 并在 [README.md](README.md) 顶部挂链接即可。
+## 提 PR
 
----
-
-## 提代码
-
-- 纯 Java，无第三方运行时依赖；`compileSdk 30 / minSdk 24 / targetSdk 29`
-- **不要引入联网、OCR、截图、统计、广告相关依赖** —— 零网络权限是这个项目的底线
-- 改 `TextGrabber.java` / `TextLayout.java` 的抓字逻辑，要同步改 `verify_grabber.py` / `verify_textlayout.py` 里的镜像用例，并跑 `python3 verify_all.py` 三遍（共 10 套）
-- **改了任何受管源码，收尾跑 `python3 tools/aoci_sync.py --refresh`** 重建认知 Baseline；改了对外页面，`verify_pages.py` 会按当前版本逐页校验
-- 新增 / 修改对外页面（README、落地页、使用说明、隐私、安全、推广素材）时，同步把当前版本号、双球、明朗七色、订阅链接写对 —— 页面不能原地踏步
-- 沙盒没有 JDK 时以 GitHub Actions 真编译为准；提交后 CI 会自动出包
 - 一个 PR 只做一件事，说明「改之前是什么现象、改之后是什么现象」
+- 改了受管源码，收尾跑 `python3 tools/aoci_sync.py --refresh` 重建认知 Baseline
+- 改了对外页面，先读 [站点契约](docs/SITE.md)：页面按三层受众登记，章节顺序不许自创，
+  版本号不写死，`verify_pages.py` 会逐页校验
+- 定稿前把改动用代码画出来看一眼，不合适先改再交
 
-工程结构与抓字链路见 [docs/开发者.md](docs/%E5%BC%80%E5%8F%91%E8%80%85.md)。
+## 反馈去哪
 
----
-
-## 设计上的三条不改
-
-1. **只走官方无障碍树**，不加 OCR / 截图兜底。读不到图片里的字是已知取舍，不是待修 bug。
-2. **不申请 `INTERNET` 权限**，不引第三方 SDK。
-3. **白球就两个动作**（按住 / 点一下）；绿球是第二个独立球，点一下读剪贴板。
-   不增加要学的新手势、不引入双击 —— 双击会和单击抢手势，这套已经踩过坑。
-
-想加的能力如果和这三条冲突，先开 Issue 聊，别直接写。
-
----
-
-## 行为准则
-
-参与本项目即表示同意 [行为准则](CODE_OF_CONDUCT.md)。简单说：好好说话，别嘲讽，别贴别人隐私。
-
-**MIT License** —— 你贡献的代码同样以 MIT 授权。
+| 类型 | 去哪 |
+|---|---|
+| 装不上 / 点不动 | [给长辈的说明](使用说明.md) → 还不行就 [提 Issue](https://github.com/zjh1934/kandeqing/issues/new/choose) |
+| 聊聊用法、机型经验 | [Discussions](https://github.com/zjh1934/kandeqing/discussions) |
+| 隐私或安全 | [SECURITY.md](SECURITY.md) 里的私下渠道 |
+| 社区相处方式 | [行为准则](CODE_OF_CONDUCT.md) |

@@ -58,13 +58,19 @@ E["docs/aoci.md"] = ("S", "S", 7, "说明 AOCI 认知层在本仓库的位置、
                      "-", "-", "本仓库已带索引；clone 后只运行 init --agent 补机器侧配置，禁止再跑 scan，否则 Baseline 冲突")
 E["docs/app-ui.md"] = ("S", "S", 8, "记录 App 内 UI 对齐 FluxDown 的设计依据、token 表、组件清单与渲染器用法",
                        "code:app/src/main/java/com/floating/combo/Theme.java,code:app/src/main/java/com/floating/combo/Ui.java,code:app/src/main/java/com/floating/combo/MainActivity.java,code:tools/render_ui.py",
-                       "-", "3.9.29 五处清理已定稿，禁止复活：朗读页不得再出现「调节」分组标题，语速/音调两个 sliderRow 必须在「声音」组里紧跟 spScope（顺序 spEngine/spVoice/spScope/rate/pitch/btnTry）；不得复活 clipHint 或「复制后点绿球最稳」长说明；更多页不得出现「设置」标题（Ui.group 传 null）、不得复活 ballStateRow/tvConn/「已连接」/「两个独立小球」状态卡；accessRow 与主题分段保留。倍率/触发时长/语速/音调/无障碍校验/复制朗读开关的存值与刷新一条不能少。Ui.group 的 title 空判断必须保留。3.9.28 已删掉放大页「实时预览」整块：禁止复活 ZoomPreview.java / Ui.previewRow / Theme.ROW_PREVIEW / 实时预览分组 / 示例文字「清晨的阳光落在书页上」；放大页必须从「参数」组开始，倍率 prefs.setScale(s)、触发时长 prefs.setHoldMs(v)、行为开关一条不能少。3.9.27 已核实参照项目 FluxDown 是开源的：github.com/zerx-lab/FluxDown，AGPL-3.0，Android 端是 Kotlin/Compose；已读 mobile/Android/fluxui/src/main/java/com/fluxdown/fluxui/overlay/FluxSheet.kt 与 feature/devices/AddHostSheet.kt，禁止再说它闭源或没看代码。底部弹层必须按 FluxSheet.kt 的 detent=Wrap：卡片按内容量高度、禁止 visible*56 写死、禁止多余取消 footer、长列表才封顶屏高 60%；24dp 把手容器+标题行整体可垂直拖动，向下 1:1 跟手、向上 5 倍阻尼，松手 >90dp 或速度 >600dp/s 收起，否则 animate 回 0；遮罩随拖动渐隐，打开与收起各一次轻触感；X 与点遮罩走同一个 dismiss 入口。3.9.26 新增：禁止复活 Ui.pageTitle/32sp 大字页标题；禁止把状态卡 masterControl 挂回 onCreate 每页顶部；悬浮球状态与无障碍权限只能在 pageMore 的设置模块里，且不得重复摆开关（右下角红绿球是唯一开关）；更多页必须保持 设置/关于/分享/其他 四模块；左右滑切页必须保留 SeekBar hit-test 避让、SelectRow.isAnyOpen 弹层避让、边界保护、统一 Haptics.tap 与每页滚动位置；切 tab 与滑动共用 switchTab 入口。3.9.25 起 App 设置界面走这套设计语言；精髓有四条：① 底部四个 tab 在一条白胶囊里、右下角红绿球是独立浮起且不与胶囊相连的第二个按钮，绿台白字开/红台白字关，是悬浮球唯一开关，把 tab 全塞进全宽胶囊或把开关当第五个 tab 都是抹平结构；② 图标只在状态卡留一个，参数/开关/状态行纯文字，禁止每行塞同一个 glyphFor 映射导致一屏堆三四个相同图标；③ 无障碍权限只占一条行，右侧小胶囊状态，禁止复活占满整行的大蓝按钮 bAcc；④ 折叠菜单必须走挂 decor 的底部弹层（灰遮罩+drag handle+X+浅蓝选中蓝对勾+取消胶囊），禁止退回内联下拉；改 UI 必须同步本文与 verify_ui.py 断言；预览图是 PIL 代码自绘且从 Theme.java 读回浅深色值，禁止用生图模型代替；业务电路零改动是硬约束")
+                       "-", "本次全部对外页面已按 docs/SITE.md 从零重写：禁止复活版本流水账、对比表营销段、并排多个主按钮、外部字体/CSS/JS/图片；L1 页面必须按九段骨架、唯一主 CTA 指向 raw 直链；新增页面先登记契约清单；verify_pages.py 按新契约校验并做反向注入。3.9.29 五处清理已定稿，禁止复活：朗读页不得再出现「调节」分组标题，语速/音调两个 sliderRow 必须在「声音」组里紧跟 spScope（顺序 spEngine/spVoice/spScope/rate/pitch/btnTry）；不得复活 clipHint 或「复制后点绿球最稳」长说明；更多页不得出现「设置」标题（Ui.group 传 null）、不得复活 ballStateRow/tvConn/「已连接」/「两个独立小球」状态卡；accessRow 与主题分段保留。倍率/触发时长/语速/音调/无障碍校验/复制朗读开关的存值与刷新一条不能少。Ui.group 的 title 空判断必须保留。3.9.28 已删掉放大页「实时预览」整块：禁止复活 ZoomPreview.java / Ui.previewRow / Theme.ROW_PREVIEW / 实时预览分组 / 示例文字「清晨的阳光落在书页上」；放大页必须从「参数」组开始，倍率 prefs.setScale(s)、触发时长 prefs.setHoldMs(v)、行为开关一条不能少。3.9.27 已核实参照项目 FluxDown 是开源的：github.com/zerx-lab/FluxDown，AGPL-3.0，Android 端是 Kotlin/Compose；已读 mobile/Android/fluxui/src/main/java/com/fluxdown/fluxui/overlay/FluxSheet.kt 与 feature/devices/AddHostSheet.kt，禁止再说它闭源或没看代码。底部弹层必须按 FluxSheet.kt 的 detent=Wrap：卡片按内容量高度、禁止 visible*56 写死、禁止多余取消 footer、长列表才封顶屏高 60%；24dp 把手容器+标题行整体可垂直拖动，向下 1:1 跟手、向上 5 倍阻尼，松手 >90dp 或速度 >600dp/s 收起，否则 animate 回 0；遮罩随拖动渐隐，打开与收起各一次轻触感；X 与点遮罩走同一个 dismiss 入口。3.9.26 新增：禁止复活 Ui.pageTitle/32sp 大字页标题；禁止把状态卡 masterControl 挂回 onCreate 每页顶部；悬浮球状态与无障碍权限只能在 pageMore 的设置模块里，且不得重复摆开关（右下角红绿球是唯一开关）；更多页必须保持 设置/关于/分享/其他 四模块；左右滑切页必须保留 SeekBar hit-test 避让、SelectRow.isAnyOpen 弹层避让、边界保护、统一 Haptics.tap 与每页滚动位置；切 tab 与滑动共用 switchTab 入口。3.9.25 起 App 设置界面走这套设计语言；精髓有四条：① 底部四个 tab 在一条白胶囊里、右下角红绿球是独立浮起且不与胶囊相连的第二个按钮，绿台白字开/红台白字关，是悬浮球唯一开关，把 tab 全塞进全宽胶囊或把开关当第五个 tab 都是抹平结构；② 图标只在状态卡留一个，参数/开关/状态行纯文字，禁止每行塞同一个 glyphFor 映射导致一屏堆三四个相同图标；③ 无障碍权限只占一条行，右侧小胶囊状态，禁止复活占满整行的大蓝按钮 bAcc；④ 折叠菜单必须走挂 decor 的底部弹层（灰遮罩+drag handle+X+浅蓝选中蓝对勾+取消胶囊），禁止退回内联下拉；改 UI 必须同步本文与 verify_ui.py 断言；预览图是 PIL 代码自绘且从 Theme.java 读回浅深色值，禁止用生图模型代替；业务电路零改动是硬约束")
 E["tools/render_ui.py"] = ("S", "S", 7, "用 PIL 从 Theme.java 色值自绘四个设置页与改前改后对照预览",
                            "code:app/src/main/java/com/floating/combo/Theme.java,code:docs/app-ui.md", "-",
                            "check_tokens() 必须校验色值与 Theme.java 一致；改色板后要重跑本渲染器并人眼看图，绿色自检不证明好看")
 E["docs/design.md"] = ("S", "S", 8, "记录主页参考了哪些优秀开源项目、信息架构决策与可访问性基线",
                        "code:docs/index.html,code:verify_pages.py", "-",
                        "改页面必须同步改本文与 verify_pages 断言；设计约束同样写进本卷 S 字段，绿色只证明结构对齐不证明好看，视觉改动仍要人眼在桌面和手机各看一遍")
+E["docs/SITE.md"] = ("S", "G", 9, "所有对外页面的唯一基准：三层受众、九段骨架、单一真源口径、设计 token 与维护规则",
+                     "doc:docs/index.html,doc:README.md,doc:README.en.md", "-",
+                     "本次重做后禁止复活版本流水账 / 对比表营销段 / 多个主按钮 / 外部资源引用；新增对外页面先在清单登记；改页面先改契约")
+E["tools/render_site.py"] = ("S", "S", 7, "代码自绘落地页预览（桌面 / 手机 / 深色 / 改前改后），色值从 index.html :root 读回",
+                     "code:docs/index.html,code:docs/design.md", "-",
+                     "预览不是真机截图，禁止用生图模型代替；定稿前逐张看完，不合适改掉再交付")
 E["docs/repo-meta.json"] = ("F", "V", 8, "声明仓库 description / homepage / topics，推送脚本据此同步 GitHub 元数据",
                             "code:README.md", "-", "description 是 GitHub 首页第一眼看到的文字，必须与当前双球口径一致；topics 覆盖剪贴板与 AOCI，改动后走推送脚本同步 API，不能只改本地文件")
 E["CODE_OF_CONDUCT.md"] = ("S", "G", 2, "社区行为约定", "-", "-", "-")
@@ -314,8 +320,11 @@ GUARDRAILS = """# AGENTS.md
 - **订阅源是全部历史版本多条目**，不许覆盖成单条目；`enclosure` 不许指向
   Release 网页；安装包一律 `kandeqing-v<版本>.apk`。
 - **零 INTERNET 权限**、固定签名可覆盖升级、预览图一律代码自绘不用生图模型。
-- **对外页面不许原地踏步**：改版本、改功能就同步 README 中英 / 落地页 / 使用说明 /
-  隐私 / 安全 / 推广素材 / Issue 模板；`verify_pages.py` 会按当前版本逐页点名。
+- **对外页面以 `docs/SITE.md` 为唯一基准**（本次全部重写，不沿用旧章节）：
+  三层受众、九段骨架、单一真源口径、零外部资源、数字活数据。禁止复活版本流水账、
+  对比表式营销段、并排多个主按钮、外部字体/CSS/JS/图片。README 约 120 行，
+  技术细节下沉 docs/。新增对外页面先在契约清单登记；改页面先改契约。
+  `verify_pages.py` 按契约逐页校验并对旧写法做反向注入拦截。
 - 界面中文字符串必须原样保留；源码里的解释性注释已清理，不要再加回来。
 
 ## 交付边界

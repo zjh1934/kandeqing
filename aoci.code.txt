@@ -7,8 +7,8 @@ AGENTS.md[SG9S]: F:任何编码 Agent 进入本仓库时的第一份上下文与
 CODE_OF_CONDUCT.md[SG2T]: F:社区行为约定 | R:- | A:- | S:-
 CONTRIBUTING.md[SG3T]: F:贡献与验证要求 | R:- | A:- | S:-
 LICENSE[SG4T]: F:MIT 许可 | R:- | A:- | S:-
-README.en.md[SV6M]: F:英文入口，与中文 README 口径一致 | R:code:README.md | A:- | S:版本号与订阅地址必须与中文 README 同步，否则对外页面自相矛盾
-README.md[SV8M]: F:给人看的中文入口：双球功能、安装、两类链接、版本徽章 | R:- | A:- | S:订阅框收 feed 文档，下载框收 APK 文件直链，两者绝不能混；releases.atom 指向 HTML 网页，会让下载器报 server returned HTML page；首屏口径必须与当前软件一致，发新版由 verify_pages.py 点名漏更的页面；首屏只讲产品与上手，AOCI 与订阅技术段必须后置到「给开发者」之后，别把 README 写成技术手册
+README.en.md[SV6T]: F:英文入口，与中文 README 口径一致 | R:code:README.md | A:- | S:版本号与订阅地址必须与中文 README 同步，否则对外页面自相矛盾
+README.md[SV8T]: F:给人看的中文入口：双球功能、安装、两类链接、版本徽章 | R:- | A:- | S:订阅框收 feed 文档，下载框收 APK 文件直链，两者绝不能混；releases.atom 指向 HTML 网页，会让下载器报 server returned HTML page；首屏口径必须与当前软件一致，发新版由 verify_pages.py 点名漏更的页面；首屏只讲产品与上手，AOCI 与订阅技术段必须后置到「给开发者」之后，别把 README 写成技术手册
 SECURITY.md[SS4T]: F:漏洞报告口径、官方下载渠道、签名指纹与版本支持表 | R:- | A:- | S:Release 资产名已统一 kandeqing-v<版本>.apk，写回 kanqing-<版本>.apk 是失效信息；固定签名指纹必须与 CI 恢复的密钥一致
 build.gradle[FV3T]: F:顶层仓库声明 | R:- | A:- | S:真编译不走 gradle；build_apk.sh 用 aapt2 + d8 手工链
 build_apk.sh[FV9T]: F:aapt2 + javac + d8 + zipalign + apksigner 手工构建链 | R:code:app/build.gradle,code:.github/workflows/build-apk.yml | A:bash build_apk.sh | S:输出名固定 apk/kandeqing-v<版本>.apk；固定签名来自 secrets 恢复的 .toolchain/debug.keystore，换成临时密钥会导致用户无法覆盖安装
@@ -25,7 +25,7 @@ verify_structure.py[TQ6M]: F:结构与跨文件符号解析 | R:- | A:- | S:断�
 verify_textcompare.py[TQ6T]: F:文本比较镜像 | R:- | A:- | S:断言绑死当前实现；改实现必须同步改断言，不能靠删断言让自检变绿
 verify_textlayout.py[TQ6L]: F:阅读顺序与断句纯逻辑镜像 | R:- | A:- | S:断言绑死当前实现；改实现必须同步改断言，不能靠删断言让自检变绿
 verify_ui.py[TQ6L]: F:配色、透明度、层级与拼音命名断言 | R:- | A:- | S:断言绑死当前实现；改实现必须同步改断言，不能靠删断言让自检变绿
-使用说明.md[SU5S]: F:给长辈看的装包与无障碍开启步骤 | R:- | A:- | S:不得写死具体版本号的安装包文件名；下载页曾写死 3.9.7 导致长辈找不到文件
+使用说明.md[SU5T]: F:给长辈看的装包与无障碍开启步骤 | R:- | A:- | S:不得写死具体版本号的安装包文件名；下载页曾写死 3.9.7 导致长辈找不到文件
 
 ===/<repository>/.github/===
 PULL_REQUEST_TEMPLATE.md[SG2T]: F:PR 模板 | R:- | A:- | S:-
@@ -85,14 +85,15 @@ accessibility_service_config.xml[FI8T]: F:无障碍服务能力声明 | R:code:a
 TextCompareTest.java[TQ3T]: F:文本比较用例 | R:- | A:- | S:-
 
 ===/<repository>/docs/===
+SITE.md[SG9T]: F:所有对外页面的唯一基准：三层受众、九段骨架、单一真源口径、设计 token 与维护规则 | R:doc:docs/index.html,doc:README.md,doc:README.en.md | A:- | S:本次重做后禁止复活版本流水账 / 对比表营销段 / 多个主按钮 / 外部资源引用；新增对外页面先在清单登记；改页面先改契约
 aoci.md[SS7T]: F:说明 AOCI 认知层在本仓库的位置、受管边界与维护方式 | R:- | A:- | S:本仓库已带索引；clone 后只运行 init --agent 补机器侧配置，禁止再跑 scan，否则 Baseline 冲突
-app-ui.md[SS8S]: F:记录 App 内 UI 对齐 FluxDown 的设计依据、token 表、组件清单与渲染器用法 | R:code:app/src/main/java/com/floating/combo/Theme.java,code:app/src/main/java/com/floating/combo/Ui.java,code:app/src/main/java/com/floating/combo/MainActivity.java,code:tools/render_ui.py | A:- | S:3.9.29 五处清理已定稿，禁止复活：朗读页不得再出现「调节」分组标题，语速/音调两个 sliderRow 必须在「声音」组里紧跟 spScope（顺序 spEngine/spVoice/spScope/rate/pitch/btnTry）；不得复活 clipHint 或「复制后点绿球最稳」长说明；更多页不得出现「设置」标题（Ui.group 传 null）、不得复活 ballStateRow/tvConn/「已连接」/「两个独立小球」状态卡；accessRow 与主题分段保留。倍率/触发时长/语速/音调/无障碍校验/复制朗读开关的存值与刷新一条不能少。Ui.group 的 title 空判断必须保留。3.9.28 已删掉放大页「实时预览」整块：禁止复活 ZoomPreview.java / Ui.previewRow / Theme.ROW_PREVIEW / 实时预览分组 / 示例文字「清晨的阳光落在书页上」；放大页必须从「参数」组开始，倍率 prefs.setScale(s)、触发时长 prefs.setHoldMs(v)、行为开关一条不能少。3.9.27 已核实参照项目 FluxDown 是开源的：github.com/zerx-lab/FluxDown，AGPL-3.0，Android 端是 Kotlin/Compose；已读 mobile/Android/fluxui/src/main/java/com/fluxdown/fluxui/overlay/FluxSheet.kt 与 feature/devices/AddHostSheet.kt，禁止再说它闭源或没看代码。底部弹层必须按 FluxSheet.kt 的 detent=Wrap：卡片按内容量高度、禁止 visible*56 写死、禁止多余取消 footer、长列表才封顶屏高 60%；24dp 把手容器+标题行整体可垂直拖动，向下 1:1 跟手、向上 5 倍阻尼，松手 >90dp 或速度 >600dp/s 收起，否则 animate 回 0；遮罩随拖动渐隐，打开与收起各一次轻触感；X 与点遮罩走同一个 dismiss 入口。3.9.26 新增：禁止复活 Ui.pageTitle/32sp 大字页标题；禁止把状态卡 masterControl 挂回 onCreate 每页顶部；悬浮球状态与无障碍权限只能在 pageMore 的设置模块里，且不得重复摆开关（右下角红绿球是唯一开关）；更多页必须保持 设置/关于/分享/其他 四模块；左右滑切页必须保留 SeekBar hit-test 避让、SelectRow.isAnyOpen 弹层避让、边界保护、统一 Haptics.tap 与每页滚动位置；切 tab 与滑动共用 switchTab 入口。3.9.25 起 App 设置界面走这套设计语言；精髓有四条：① 底部四个 tab 在一条白胶囊里、右下角红绿球是独立浮起且不与胶囊相连的第二个按钮，绿台白字开/红台白字关，是悬浮球唯一开关，把 tab 全塞进全宽胶囊或把开关当第五个 tab 都是抹平结构；② 图标只在状态卡留一个，参数/开关/状态行纯文字，禁止每行塞同一个 glyphFor 映射导致一屏堆三四个相同图标；③ 无障碍权限只占一条行，右侧小胶囊状态，禁止复活占满整行的大蓝按钮 bAcc；④ 折叠菜单必须走挂 decor 的底部弹层（灰遮罩+drag handle+X+浅蓝选中蓝对勾+取消胶囊），禁止退回内联下拉；改 UI 必须同步本文与 verify_ui.py 断言；预览图是 PIL 代码自绘且从 Theme.java 读回浅深色值，禁止用生图模型代替；业务电路零改动是硬约束
-design.md[SS8S]: F:记录主页参考了哪些优秀开源项目、信息架构决策与可访问性基线 | R:code:docs/index.html,code:verify_pages.py | A:- | S:改页面必须同步改本文与 verify_pages 断言；设计约束同样写进本卷 S 字段，绿色只证明结构对齐不证明好看，视觉改动仍要人眼在桌面和手机各看一遍
-index.html[SV7L]: F:GitHub Pages 落地页：产品示意 Hero、三步上手、数字条、折叠技术细节、收尾 CTA | R:- | A:- | S:当前版本文案与订阅地址必须随发版更新；所有主 CTA 只能指向 raw 固定直链，jsDelivr 同名文件在 CDN 边缘会滞后一版；footer 必须在所有 section 之后，不得留已被取代的旧版本预览节；单文件零外部依赖（不引字体 / CDN CSS / JS），否则弱网访客连文字都看不到；Hero 必须有代码自绘的产品示意 SVG 而非抽象装饰；订阅与直链等技术细节收进 details，不占主视觉；浅色高对比并支持深色 / 高对比 / 减少动效偏好
+app-ui.md[SS8T]: F:记录 App 内 UI 对齐 FluxDown 的设计依据、token 表、组件清单与渲染器用法 | R:code:app/src/main/java/com/floating/combo/Theme.java,code:app/src/main/java/com/floating/combo/Ui.java,code:app/src/main/java/com/floating/combo/MainActivity.java,code:tools/render_ui.py | A:- | S:本次全部对外页面已按 docs/SITE.md 从零重写：禁止复活版本流水账、对比表营销段、并排多个主按钮、外部字体/CSS/JS/图片；L1 页面必须按九段骨架、唯一主 CTA 指向 raw 直链；新增页面先登记契约清单；verify_pages.py 按新契约校验并做反向注入。3.9.29 五处清理已定稿，禁止复活：朗读页不得再出现「调节」分组标题，语速/音调两个 sliderRow 必须在「声音」组里紧跟 spScope（顺序 spEngine/spVoice/spScope/rate/pitch/btnTry）；不得复活 clipHint 或「复制后点绿球最稳」长说明；更多页不得出现「设置」标题（Ui.group 传 null）、不得复活 ballStateRow/tvConn/「已连接」/「两个独立小球」状态卡；accessRow 与主题分段保留。倍率/触发时长/语速/音调/无障碍校验/复制朗读开关的存值与刷新一条不能少。Ui.group 的 title 空判断必须保留。3.9.28 已删掉放大页「实时预览」整块：禁止复活 ZoomPreview.java / Ui.previewRow / Theme.ROW_PREVIEW / 实时预览分组 / 示例文字「清晨的阳光落在书页上」；放大页必须从「参数」组开始，倍率 prefs.setScale(s)、触发时长 prefs.setHoldMs(v)、行为开关一条不能少。3.9.27 已核实参照项目 FluxDown 是开源的：github.com/zerx-lab/FluxDown，AGPL-3.0，Android 端是 Kotlin/Compose；已读 mobile/Android/fluxui/src/main/java/com/fluxdown/fluxui/overlay/FluxSheet.kt 与 feature/devices/AddHostSheet.kt，禁止再说它闭源或没看代码。底部弹层必须按 FluxSheet.kt 的 detent=Wrap：卡片按内容量高度、禁止 visible*56 写死、禁止多余取消 footer、长列表才封顶屏高 60%；24dp 把手容器+标题行整体可垂直拖动，向下 1:1 跟手、向上 5 倍阻尼，松手 >90dp 或速度 >600dp/s 收起，否则 animate 回 0；遮罩随拖动渐隐，打开与收起各一次轻触感；X 与点遮罩走同一个 dismiss 入口。3.9.26 新增：禁止复活 Ui.pageTitle/32sp 大字页标题；禁止把状态卡 masterControl 挂回 onCreate 每页顶部；悬浮球状态与无障碍权限只能在 pageMore 的设置模块里，且不得重复摆开关（右下角红绿球是唯一开关）；更多页必须保持 设置/关于/分享/其他 四模块；左右滑切页必须保留 SeekBar hit-test 避让、SelectRow.isAnyOpen 弹层避让、边界保护、统一 Haptics.tap 与每页滚动位置；切 tab 与滑动共用 switchTab 入口。3.9.25 起 App 设置界面走这套设计语言；精髓有四条：① 底部四个 tab 在一条白胶囊里、右下角红绿球是独立浮起且不与胶囊相连的第二个按钮，绿台白字开/红台白字关，是悬浮球唯一开关，把 tab 全塞进全宽胶囊或把开关当第五个 tab 都是抹平结构；② 图标只在状态卡留一个，参数/开关/状态行纯文字，禁止每行塞同一个 glyphFor 映射导致一屏堆三四个相同图标；③ 无障碍权限只占一条行，右侧小胶囊状态，禁止复活占满整行的大蓝按钮 bAcc；④ 折叠菜单必须走挂 decor 的底部弹层（灰遮罩+drag handle+X+浅蓝选中蓝对勾+取消胶囊），禁止退回内联下拉；改 UI 必须同步本文与 verify_ui.py 断言；预览图是 PIL 代码自绘且从 Theme.java 读回浅深色值，禁止用生图模型代替；业务电路零改动是硬约束
+design.md[SS8T]: F:记录主页参考了哪些优秀开源项目、信息架构决策与可访问性基线 | R:code:docs/index.html,code:verify_pages.py | A:- | S:改页面必须同步改本文与 verify_pages 断言；设计约束同样写进本卷 S 字段，绿色只证明结构对齐不证明好看，视觉改动仍要人眼在桌面和手机各看一遍
+index.html[SV7M]: F:GitHub Pages 落地页：产品示意 Hero、三步上手、数字条、折叠技术细节、收尾 CTA | R:- | A:- | S:当前版本文案与订阅地址必须随发版更新；所有主 CTA 只能指向 raw 固定直链，jsDelivr 同名文件在 CDN 边缘会滞后一版；footer 必须在所有 section 之后，不得留已被取代的旧版本预览节；单文件零外部依赖（不引字体 / CDN CSS / JS），否则弱网访客连文字都看不到；Hero 必须有代码自绘的产品示意 SVG 而非抽象装饰；订阅与直链等技术细节收进 details，不占主视觉；浅色高对比并支持深色 / 高对比 / 减少动效偏好
 privacy.md[SS6T]: F:隐私说明：本地处理、无网络权限、日志不记正文 | R:- | A:- | S:若新增 INTERNET 权限或让日志记下朗读内容，本页与对外承诺同时失效
 repo-meta.json[FV8T]: F:声明仓库 description / homepage / topics，推送脚本据此同步 GitHub 元数据 | R:code:README.md | A:- | S:description 是 GitHub 首页第一眼看到的文字，必须与当前双球口径一致；topics 覆盖剪贴板与 AOCI，改动后走推送脚本同步 API，不能只改本地文件
-开发者.md[SS5S]: F:技术长文：抓字链路、状态机、发版流程 | R:- | A:- | S:历史版本号是事实记录，不是待同步的当前版本
-推广素材.md[SV3S]: F:站外分发的中英文发帖文案与曝光复盘 | R:- | A:- | S:一句话定位与锚文本必须跟当前双球口径一致；曝光诊断表是改版前历史数据，不得当成现状
+开发者.md[SS5T]: F:技术长文：抓字链路、状态机、发版流程 | R:- | A:- | S:历史版本号是事实记录，不是待同步的当前版本
+推广素材.md[SV3T]: F:站外分发的中英文发帖文案与曝光复盘 | R:- | A:- | S:一句话定位与锚文本必须跟当前双球口径一致；曝光诊断表是改版前历史数据，不得当成现状
 
 ===/<repository>/promo/===
 make_qr.py[XV3S]: F:生成下载页二维码 | R:- | A:- | S:二维码指向固定链接，不得写死某一版文件名
@@ -103,6 +104,7 @@ aoci_agents_block.txt[SG7S]: F:AOCI 官方 AGENTS.md 托管区块原文 | R:code
 aoci_cognition.py[XG8L]: F:生成 AOCI 正式认知资产（Root/Meta/Code/AGENTS/config） | R:code:tools/aoci_sync.py,code:verify_aoci.py | A:python3 tools/aoci_cognition.py [--check] | S:F/R/A/S 语义只能依据源码人工撰写；不得用文件名、AST、依赖扫描或模板机械生成；受管范围排除 CI 自动改写的文件
 aoci_sync.py[XG9S]: F:以源码 SHA-256 维护 AOCI Baseline 并检测索引漂移 | R:code:tools/aoci_cognition.py,code:verify_aoci.py | A:python3 tools/aoci_sync.py --check | --refresh | S:改动任何受管文件后必须 --refresh 再提交，否则索引与代码漂移；Baseline 绑定原始字节，不得用规范化后的内容代替
 make_feed.py[XV9S]: F:扫描全部历史安装包生成 Atom / JSON Feed 订阅源 | R:code:.github/workflows/build-apk.yml,code:docs/aoci.md | A:python3 tools/make_feed.py apk docs --repo <owner/repo> | S:订阅源必须是全部历史版本多条目，严禁每次发版覆盖成单条目；每条 enclosure/attachments 必须直指该版本 APK 文件，不得指向 Release 网页；kandeqing-latest.apk 只作永久别名不单列条目；标题与附件名都带 kandeqing-v<版本>.apk
+render_site.py[SS7M]: F:代码自绘落地页预览（桌面 / 手机 / 深色 / 改前改后），色值从 index.html :root 读回 | R:code:docs/index.html,code:docs/design.md | A:- | S:预览不是真机截图，禁止用生图模型代替；定稿前逐张看完，不合适改掉再交付
 render_ui.py[SS7L]: F:用 PIL 从 Theme.java 色值自绘四个设置页与改前改后对照预览 | R:code:app/src/main/java/com/floating/combo/Theme.java,code:docs/app-ui.md | A:- | S:check_tokens() 必须校验色值与 Theme.java 一致；改色板后要重跑本渲染器并人眼看图，绿色自检不证明好看
 
 #代码索引完毕
