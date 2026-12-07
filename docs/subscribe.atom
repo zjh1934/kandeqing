@@ -4,15 +4,15 @@
   <subtitle>共 46 个版本，最新在最前；每条条目只有一个附件，直接指向该版本 APK 文件，不指向任何网页。</subtitle>
   <id>tag:github.com,2026:zjh1934/kandeqing:feed</id>
   <link rel="self" type="application/atom+xml" href="https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom" />
-  <updated>2026-12-07T14:34:29Z</updated>
+  <updated>2026-12-07T14:34:36Z</updated>
   <author><name>zjh1934</name></author>
   <entry>
     <title>kandeqing-v3.9.29.apk · 看得清 3.9.29</title>
     <id>tag:github.com,2026:zjh1934/kandeqing:3.9.29</id>
-    <updated>2026-12-07T14:34:29Z</updated>
-    <summary type="text">kandeqing-v3.9.29.apk · 看得清 3.9.29 · 665029 字节 · SHA256 e5b41939007726f6c20290ba2172ee25003d57cdefdfc32de1de03ba01fbd840</summary>
+    <updated>2026-12-07T14:34:36Z</updated>
+    <summary type="text">kandeqing-v3.9.29.apk · 看得清 3.9.29 · 665029 字节 · SHA256 52adc3e343e6b0404b25b08a6c6dc0ee4a82d521507eebb51759b9bf46c19156</summary>
     <link rel="enclosure" type="application/vnd.android.package-archive" length="665029" href="https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-v3.9.29.apk" />
-    <content type="text">kandeqing-v3.9.29.apk · 看得清 3.9.29 · 665029 字节 · SHA256 e5b41939007726f6c20290ba2172ee25003d57cdefdfc32de1de03ba01fbd840</content>
+    <content type="text">kandeqing-v3.9.29.apk · 看得清 3.9.29 · 665029 字节 · SHA256 52adc3e343e6b0404b25b08a6c6dc0ee4a82d521507eebb51759b9bf46c19156</content>
   </entry>
   <entry>
     <title>kandeqing-v3.9.28.apk · 看得清 3.9.28</title>
