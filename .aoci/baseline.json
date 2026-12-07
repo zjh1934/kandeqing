@@ -68,22 +68,22 @@
       "size": 1064
     },
     "README.en.md": {
-      "normalized_sha256": "701683b10fbeb8e6d134a5c2f5e1e50d3ea162cd8e8258bf524ae4733f823867",
+      "normalized_sha256": "85d0d18c9fe2762af2e522ce220486d52b13e3e7d6ced11825a52beac3787853",
       "role": "index",
-      "sha256": "701683b10fbeb8e6d134a5c2f5e1e50d3ea162cd8e8258bf524ae4733f823867",
-      "size": 16997
+      "sha256": "85d0d18c9fe2762af2e522ce220486d52b13e3e7d6ced11825a52beac3787853",
+      "size": 17193
     },
     "README.md": {
-      "normalized_sha256": "ee5890c9e4c580261d8cb91062927374425b6ade5ec1c237f7657e2bd3676f21",
+      "normalized_sha256": "6450e6ee93c43e67c8ce2230aab57a809fce93cd20b19173c0e0d98f5c68cdc3",
       "role": "index",
-      "sha256": "ee5890c9e4c580261d8cb91062927374425b6ade5ec1c237f7657e2bd3676f21",
-      "size": 20177
+      "sha256": "6450e6ee93c43e67c8ce2230aab57a809fce93cd20b19173c0e0d98f5c68cdc3",
+      "size": 20362
     },
     "SECURITY.md": {
-      "normalized_sha256": "40a3faeb0c01325fd10e0af829898692c3ce6e206a6d5bf8d92db4dcd33cfce2",
+      "normalized_sha256": "8a428254145f96b035361c4efdd8dee9e680992054ed9cbc73320a20f2fe02a4",
       "role": "index",
-      "sha256": "40a3faeb0c01325fd10e0af829898692c3ce6e206a6d5bf8d92db4dcd33cfce2",
-      "size": 2300
+      "sha256": "8a428254145f96b035361c4efdd8dee9e680992054ed9cbc73320a20f2fe02a4",
+      "size": 2264
     },
     "app/build.gradle": {
       "normalized_sha256": "0c53cdecbf5d0a1b58f6cc8b029717d356e56c74130a197f95fbbaaa9bafb917",
@@ -302,10 +302,10 @@
       "size": 7905
     },
     "docs/index.html": {
-      "normalized_sha256": "e3c90723e8db0ab869e60722354ed384a6e723fec4c2773509ee80dc854a1e72",
+      "normalized_sha256": "26206b17113ce11177aca44f9294fb5d834c007a9241f1e62b2388639a3d28e7",
       "role": "index",
-      "sha256": "e3c90723e8db0ab869e60722354ed384a6e723fec4c2773509ee80dc854a1e72",
-      "size": 46814
+      "sha256": "26206b17113ce11177aca44f9294fb5d834c007a9241f1e62b2388639a3d28e7",
+      "size": 47036
     },
     "docs/privacy.md": {
       "normalized_sha256": "3231be25322d229f1b2a9ef06c985471a0c61a4391e7b852a6c11199f91ed3f2",
@@ -452,12 +452,12 @@
       "size": 22981
     },
     "使用说明.md": {
-      "normalized_sha256": "58a5c746f5185650bed31651bbc35abcf81eec240540eda1adafd543b9acdff2",
+      "normalized_sha256": "3be29acf286bbd9ce5772a7ddb437100d1230eae8b6e6fd864f044352ff515ad",
       "role": "index",
-      "sha256": "58a5c746f5185650bed31651bbc35abcf81eec240540eda1adafd543b9acdff2",
-      "size": 7492
+      "sha256": "3be29acf286bbd9ce5772a7ddb437100d1230eae8b6e6fd864f044352ff515ad",
+      "size": 7501
     }
   },
-  "updated_at": "2026-12-07T12:06:50Z",
+  "updated_at": "2026-12-07T12:10:17Z",
   "version": 1
 }

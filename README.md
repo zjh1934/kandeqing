@@ -244,8 +244,8 @@ flowchart LR
 
 **① 「新建订阅 / RSS 2.0 · Atom · JSON Feed」框**（订阅源，填下面任一条）：
 
-- **主推（无缓存滞后）**：[https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom](https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom) （Atom，实测 `application/atom+xml`）
-- 备用（国内走 CDN，新版本条目可能滞后几小时）：[https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom)
+- **主推（已配好的订阅继续用这条）**：[https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom) （Atom，实测 `application/atom+xml`；CDN 同名文件有几小时缓存，新版本条目会自动出现，不用改订阅）
+- 无缓存备用（立刻看到新条目）：[https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom](https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom) —— raw 返回 `text/plain`，个别下载器若按 Content-Type 严格校验需手动指定 Atom
 - [https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.json](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.json) （JSON Feed，实测 `application/json`）
 
 订阅源里是**全部历史版本**（从球球 2.0 到当前版本，逐版一条），最新在最前，

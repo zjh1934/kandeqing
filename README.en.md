@@ -117,8 +117,8 @@ any commit where code changed but cognition did not. See [docs/aoci.md](docs/aoc
 
 **1) "New subscription / RSS 2.0 · Atom · JSON Feed" field** (a feed, paste either):
 
-- **Recommended (no CDN staleness)**: [https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom](https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom) (Atom, verified `application/atom+xml`)
-- Fallback (CDN, new entries may lag a few hours): [https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom)
+- **Recommended (keep your existing subscription)**: [https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom) (Atom, verified `application/atom+xml`; the CDN may serve a cached copy for a few hours, then the new entry appears automatically)
+- No-cache fallback (new entry immediately): [https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom](https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom) — raw returns `text/plain`, so a few strict downloaders may need Atom to be selected manually
 - [https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.json](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.json) (JSON Feed, verified `application/json`)
 
 The feed lists **every historical version** (from qiuqiu 2.0 up to the

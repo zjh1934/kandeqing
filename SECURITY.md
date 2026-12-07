@@ -30,8 +30,8 @@
   [项目主页](https://zjh1934.github.io/kandeqing/) 或下面两条固定直链下载
 - 固定直链（不重定向、链接永不变）：
   `https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk`
-- 全部历史版本订阅源（主推，无缓存）：`https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom`
-- 备用（CDN，可能有缓存滞后）：`https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom`
+- 全部历史版本订阅源（主推）：`https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom`
+- 无缓存备用：`https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom`
 - 从 3.7 起使用**固定签名密钥**（证书 SHA-256 指纹
   `2D:3A:02:CB:E9:76:80:94:66:DA:04:12:A3:46:26:76:34:DE:42:D5:EB:60:69:8D:1D:08:48:39:3E:75:46:B5`），
   可直接覆盖安装；如果手机提示「签名不一致」，先别装，来提 Issue
