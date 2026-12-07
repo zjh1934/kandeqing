@@ -77,76 +77,6 @@ public final class Ui {
         return t;
     }
 
-    public static TextView pageTitle(Context c, String s) {
-        TextView t = text(c, s, Theme.TITLE_XL, Theme.TEXT, true);
-        LinearLayout.LayoutParams p = lp(c, 4, 10, 0, 14);
-        t.setLayoutParams(p);
-        return t;
-    }
-
-    public static int glyphFor(String label) {
-        if (label == null) {
-            return GlyphView.DOC;
-        }
-        if (label.contains("悬浮球") || label.contains("小球")) {
-            return GlyphView.NAV_ORB;
-        }
-        if (label.contains("不联网") || label.contains("不记内容")) {
-            return GlyphView.SHIELD;
-        }
-        if (label.contains("语音") || label.contains("音色") || label.contains("试听")
-                || label.contains("语速") || label.contains("音调")) {
-            return GlyphView.SPEAKER;
-        }
-        if (label.contains("读多少") || label.contains("倍率") || label.contains("触发")
-                || label.contains("大小") || label.contains("不透明") || label.contains("闲置")
-                || label.contains("线程")) {
-            return GlyphView.SLIDER;
-        }
-        if (label.contains("剪贴") || label.contains("复制") || label.contains("粘贴")) {
-            return GlyphView.CLIP;
-        }
-        if (label.contains("颜色") || label.contains("外观") || label.contains("主题")) {
-            return GlyphView.PALETTE;
-        }
-        if (label.contains("日志") || label.contains("诊断") || label.contains("说明")) {
-            return GlyphView.DOC;
-        }
-        if (label.contains("隐私") || label.contains("安全")) {
-            return GlyphView.SHIELD;
-        }
-        if (label.contains("分享") || label.contains("推荐") || label.contains("联系")) {
-            return GlyphView.LINK;
-        }
-        if (label.contains("震动") || label.contains("贴边") || label.contains("放大")
-                || label.contains("行为") || label.contains("参数")) {
-            return GlyphView.SETTINGS;
-        }
-        if (label.contains("搜索")) {
-            return GlyphView.SEARCH;
-        }
-        return GlyphView.DOC;
-    }
-
-    public static View iconTile(Context c, String label) {
-        LinearLayout t = new LinearLayout(c);
-        t.setGravity(Gravity.CENTER);
-        t.setBackgroundDrawable(Theme.rounded(Theme.ICON_BG,
-                dp(c, Theme.TILE_R), 0, 0));
-        GlyphView g = new GlyphView(c, glyphFor(label));
-        g.setBackgroundDrawable(null);
-        g.setTint(Theme.ACCENT);
-        t.addView(g, new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
-        return t;
-    }
-
-    public static LinearLayout.LayoutParams tileLp(Context c) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                dp(c, Theme.TILE), dp(c, Theme.TILE));
-        p.rightMargin = dp(c, 12);
-        return p;
-    }
-
     public static LinearLayout.LayoutParams lp(Context c, int l, int t, int r, int b) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -233,6 +163,11 @@ public final class Ui {
         private LinearLayout sheetItems;
 
         private static java.lang.ref.WeakReference<SelectRow> sOpen;
+
+        public static boolean isAnyOpen() {
+            SelectRow r = sOpen == null ? null : sOpen.get();
+            return r != null && r.expanded;
+        }
 
         public SelectRow(Context c, String labelText) {
             super(c);

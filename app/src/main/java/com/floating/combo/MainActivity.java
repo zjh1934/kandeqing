@@ -6,12 +6,15 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.GestureDetector;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -41,6 +44,9 @@ public class MainActivity extends Activity
     private final LinearLayout[] navItems = new LinearLayout[4];
     private int curTab = 0;
     private static int savedTab = 0;
+    private GestureDetector swipeDetector;
+    private boolean swipeArmed = true;
+    private final int[] scrollPos = new int[4];
     private static final String[] NAV_LABELS = {"朗读", "放大", "悬浮球", "更多"};
     private static final int[] NAV_GLYPHS = {
             Ui.GlyphView.NAV_READ, Ui.GlyphView.NAV_ZOOM,
@@ -94,10 +100,8 @@ public class MainActivity extends Activity
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         int p = Ui.dp(this, 20);
-        root.setPadding(p, Ui.dp(this, 12), p, Ui.dp(this, 8));
+        root.setPadding(p, Ui.dp(this, 14), p, Ui.dp(this, 8));
         sv.addView(root);
-
-        root.addView(masterControl(), Ui.lp(this, 0, 0, 0, Theme.GAP_GROUP));
 
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -105,12 +109,14 @@ public class MainActivity extends Activity
 
         screen.addView(bottomNav());
 
+        setupSwipe();
+
         pages[0] = pageRead();
         pages[1] = pageZoom();
         pages[2] = pageBall();
         pages[3] = pageMore();
 
-        switchTab(savedTab);
+        switchTab(savedTab, 0, false, true);
         setContentView(screen);
 
         TtsManager.setListener(this);
@@ -185,31 +191,23 @@ public class MainActivity extends Activity
         super.onDestroy();
     }
 
-    private View masterControl() {
-        LinearLayout c = new LinearLayout(this);
-        c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackgroundDrawable(Theme.rounded(Theme.RAISED,
-                Ui.dp(this, Theme.CARD_R), 0, 0));
-
+    private View ballStateRow() {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
-        row.setMinimumHeight(Ui.dp(this, Theme.HIT + 28));
+        row.setMinimumHeight(Ui.dp(this, Theme.ROW_SELECT));
         int pad = Ui.dp(this, Theme.CARD_PAD);
-        row.setPadding(pad, Ui.dp(this, 12), pad, Ui.dp(this, 12));
-        row.addView(Ui.iconTile(this, "悬浮球"), Ui.tileLp(this));
+        row.setPadding(pad, Ui.dp(this, 8), pad, Ui.dp(this, 8));
 
         LinearLayout texts = new LinearLayout(this);
         texts.setOrientation(LinearLayout.VERTICAL);
         row.addView(texts, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         texts.addView(Ui.body(this, "悬浮球"));
-        TextView sub = Ui.text(this, "两个独立小球 · 右下角红绿球一键开关",
-                12, Theme.TEXT_2, false);
-        texts.addView(sub);
+        texts.addView(Ui.text(this, "两个独立小球 · 右下角红绿球一键开关",
+                12, Theme.TEXT_2, false));
+        texts.addView(Ui.text(this, "开关在右下角，不在这里重复摆",
+                12, Theme.TEXT_3, false));
 
         LinearLayout badge = new LinearLayout(this);
         badge.setOrientation(LinearLayout.HORIZONTAL);
@@ -224,28 +222,23 @@ public class MainActivity extends Activity
         badge.addView(ct);
         row.addView(badge);
         tvConn = badge;
+        return row;
+    }
 
-        c.addView(row);
-
-        View line = new View(this);
-        line.setBackgroundColor(Theme.DIVIDER);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                Math.max(1, Ui.dp(this, 1)));
-        llp.setMargins(pad, 0, pad, 0);
-        c.addView(line, llp);
-
+    private View accessRow() {
         accRow = new LinearLayout(this);
         accRow.setOrientation(LinearLayout.HORIZONTAL);
         accRow.setGravity(Gravity.CENTER_VERTICAL);
-        accRow.setMinimumHeight(Ui.dp(this, 56));
-        accRow.setPadding(pad, Ui.dp(this, 10), pad, Ui.dp(this, 10));
-        LinearLayout accTexts = new LinearLayout(this);
-        accTexts.setOrientation(LinearLayout.VERTICAL);
-        accRow.addView(accTexts, new LinearLayout.LayoutParams(
+        accRow.setMinimumHeight(Ui.dp(this, 64));
+        int pad = Ui.dp(this, Theme.CARD_PAD);
+        accRow.setPadding(pad, Ui.dp(this, 8), pad, Ui.dp(this, 8));
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        accRow.addView(texts, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        accTexts.addView(Ui.body(this, "无障碍权限"));
-        accTexts.addView(Ui.text(this, "按住放大、点字朗读都靠它",
+        texts.addView(Ui.body(this, "无障碍权限"));
+        texts.addView(Ui.text(this, "按住放大、点字朗读都靠它",
                 12, Theme.TEXT_2, false));
 
         tvAccState = Ui.text(this, "", 12, Theme.SUCCESS, true);
@@ -260,8 +253,7 @@ public class MainActivity extends Activity
                 }
             }
         });
-        c.addView(accRow);
-        return c;
+        return accRow;
     }
 
     private void setBallOn(boolean on) {
@@ -402,26 +394,120 @@ public class MainActivity extends Activity
     }
 
     private void switchTab(int idx) {
+        switchTab(idx, 0, false, false);
+    }
+
+    private void switchTab(int idx, int dir, boolean fromSwipe) {
+        switchTab(idx, dir, fromSwipe, false);
+    }
+
+    private void switchTab(int idx, int dir, boolean fromSwipe, boolean force) {
+        if (idx < 0 || idx >= pages.length) {
+            return;
+        }
+        if (!force && idx == curTab) {
+            return;
+        }
+        scrollPos[curTab] = sv.getScrollY();
         curTab = idx;
         savedTab = idx;
         body.removeAllViews();
         body.addView(pages[idx]);
         rebuildNav();
+        final int restore = scrollPos[idx];
         sv.post(new Runnable() {
             @Override
             public void run() {
-                sv.scrollTo(0, 0);
+                sv.scrollTo(0, restore);
             }
         });
+        if (!force) {
+            Haptics.tap();
+            Log.i("ui", "切到 " + NAV_LABELS[idx]
+                    + (fromSwipe ? "（滑动）" : "（点按）"));
+        }
         if (!Ui.reduceMotion(this)) {
             body.setAlpha(0f);
-            body.setTranslationY(Ui.dp(this, 6));
-            body.animate().alpha(1f).translationY(0f)
+            body.setTranslationX(dir * Ui.dp(this, 18));
+            body.animate().alpha(1f).translationX(0f)
                     .setDuration(Theme.DUR_STANDARD).start();
         } else {
             body.setAlpha(1f);
-            body.setTranslationY(0f);
+            body.setTranslationX(0f);
         }
+    }
+
+    private void setupSwipe() {
+        swipeDetector = new GestureDetector(this,
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDown(MotionEvent e) {
+                        return true;
+                    }
+
+                    @Override
+                    public boolean onFling(MotionEvent e1, MotionEvent e2,
+                                          float vx, float vy) {
+                        if (e1 == null || e2 == null || !swipeArmed) {
+                            return false;
+                        }
+                        if (Ui.SelectRow.isAnyOpen()) {
+                            return false;
+                        }
+                        float dx = e2.getX() - e1.getX();
+                        float dy = e2.getY() - e1.getY();
+                        if (Math.abs(dx) < Ui.dp(MainActivity.this, 72)) {
+                            return false;
+                        }
+                        if (Math.abs(vx) < 500
+                                || Math.abs(vx) < Math.abs(vy) * 1.3f) {
+                            return false;
+                        }
+                        int dir = dx < 0 ? 1 : -1;
+                        int next = curTab + dir;
+                        if (next < 0 || next >= pages.length) {
+                            return false;
+                        }
+                        switchTab(next, dir, true);
+                        return true;
+                    }
+                });
+        sv.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent ev) {
+                if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    swipeArmed = !touchOnSeekBar(ev.getX(), ev.getY());
+                }
+                if (swipeArmed) {
+                    swipeDetector.onTouchEvent(ev);
+                }
+                return false;
+            }
+        });
+    }
+
+    private boolean touchOnSeekBar(float x, float y) {
+        int[] loc = new int[2];
+        sv.getLocationOnScreen(loc);
+        final int gx = (int) (loc[0] + x);
+        final int gy = (int) (loc[1] + y);
+        return seekBarAt(body, gx, gy);
+    }
+
+    private boolean seekBarAt(View v, int x, int y) {
+        if (v instanceof android.widget.SeekBar) {
+            Rect r = new Rect();
+            return v.getGlobalVisibleRect(r) && r.contains(x, y);
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                if (seekBarAt(g.getChildAt(i), x, y)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private LinearLayout pageColumn() {
@@ -436,8 +522,6 @@ public class MainActivity extends Activity
 
     private LinearLayout pageRead() {
         LinearLayout page = pageColumn();
-        page.addView(Ui.pageTitle(this, "朗读"));
-
         spEngine = Ui.selectRow(this, "语音引擎");
         spVoice = Ui.selectRow(this, "音色");
         spScope = Ui.selectRow(this, "读多少");
@@ -644,8 +728,6 @@ public class MainActivity extends Activity
 
     private LinearLayout pageZoom() {
         LinearLayout page = pageColumn();
-        page.addView(Ui.pageTitle(this, "放大"));
-
         zoomPreview = new ZoomPreview(this);
         zoomPreview.apply(prefs.scale());
         page.addView(Ui.group(this, "实时预览",
@@ -708,8 +790,6 @@ public class MainActivity extends Activity
 
     private LinearLayout pageBall() {
         LinearLayout page = pageColumn();
-        page.addView(Ui.pageTitle(this, "悬浮球"));
-
         page.addView(Ui.group(this, "外观",
                 Ui.sliderRow(this, "大小", 36, 88, prefs.sizeDp(),
                         new Fmt() {
@@ -843,9 +923,10 @@ public class MainActivity extends Activity
 
     private LinearLayout pageMore() {
         LinearLayout page = pageColumn();
-        page.addView(Ui.pageTitle(this, "更多"));
 
-        page.addView(Ui.group(this, "外观",
+        page.addView(Ui.group(this, "设置",
+                ballStateRow(),
+                accessRow(),
                 Ui.segmentRow(this, prefs.themeMode(), new OnValue() {
                     @Override
                     public void on(int v) {
@@ -855,8 +936,10 @@ public class MainActivity extends Activity
                     }
                 })), groupLp());
 
-        page.addView(Ui.group(this, "隐私",
-                Ui.plainRow(this, "本地处理 · 不联网 · 不上传")), groupLp());
+        page.addView(Ui.group(this, "关于",
+                Ui.plainRow(this, "看得清 3.9.26 · 零网络权限"),
+                Ui.plainRow(this, "本地处理 · 不联网 · 不上传"),
+                logSection()), groupLp());
 
         page.addView(Ui.group(this, "分享",
                 Ui.actionRow(this, "一键推荐给家人朋友", Ui.GlyphView.SHARE,
@@ -875,10 +958,9 @@ public class MainActivity extends Activity
                             }
                         })), groupLp());
 
-        page.addView(Ui.group(this, "联系作者",
+        page.addView(Ui.group(this, "其他",
+                Ui.plainRow(this, "左右滑动切换选项卡 · 切换时轻震动"),
                 Ui.qrRow(this, R.drawable.wechat_qr, WECHAT_ID)), groupLp());
-
-        page.addView(Ui.group(this, "诊断与日志", logSection()), groupLp());
         return page;
     }
 

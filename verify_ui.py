@@ -1,5 +1,5 @@
 """
-3.9.25 UI 自检：对齐 FluxDown 的设计语言 + 保留既有功能门禁。
+3.9.26 UI 自检：收紧层级 / 更多页模块化 / 左右滑切页 + 保留既有功能门禁。
 
 静态断言：浅冷灰底 / 纯白大圆角卡片 / 图标方块 / 超大页标题 / 悬浮胶囊导航 /
 开关自绘轨道、明朗七色、实心不透明、对比描边、绿球、安装包拼音命名、
@@ -82,23 +82,29 @@ def c_density():
     miss = [x for x in want if x not in t]
     return not miss, miss
 
-@case("字号层级拉开：超大页标题 / 正文 16 / 说明 12 / 组标题 13")
+@case("层级收紧：禁 32sp 大字页标题，正文 16 / 说明 12 / 组标题 13")
 def c_type():
-    t = rd("Ui.java")
-    return ("return text(c, s, 16, Theme.TEXT, false);" in t
-            and "return text(c, s, 12, Theme.TEXT_2, false);" in t
-            and "text(c, title, 13, Theme.TEXT_2, true)" in t
-            and "text(c, s, Theme.TITLE_XL, Theme.TEXT, true)" in t
-            and "hlp.topMargin = dp(c, 18);" in t
-            and "dp(c, 2), dp(c, 12)" not in t), ""
+    u = rd("Ui.java")
+    m = rd("MainActivity.java")
+    return ("return text(c, s, 16, Theme.TEXT, false);" in u
+            and "return text(c, s, 12, Theme.TEXT_2, false);" in u
+            and "text(c, title, 13, Theme.TEXT_2, true)" in u
+            and "pageTitle" not in u
+            and "pageTitle" not in m
+            and "Theme.TITLE_XL" not in u
+            and "hlp.topMargin = dp(c, 18);" in u
+            and "dp(c, 2), dp(c, 12)" not in u), ""
 
-@case("四个页面都有大标题 + 状态卡指向红绿球 + 无障碍权限一行 + 试听归组")
+@case("状态与权限不再常驻每页顶部，收进「更多 → 设置」")
 def c_page():
     t = rd("MainActivity.java")
-    titles = ['Ui.pageTitle(this, "朗读")', 'Ui.pageTitle(this, "放大")',
-              'Ui.pageTitle(this, "悬浮球")', 'Ui.pageTitle(this, "更多")']
-    return (all(x in t for x in titles)
-            and "Ui.iconTile(this, " in t
+    seg = t[t.find("protected void onCreate"):t.find("private void setupWindow")]
+    more = t[t.find("private LinearLayout pageMore()"):t.find("private LinearLayout logSection()")]
+    return ("masterControl()" not in seg
+            and "root.addView(masterControl" not in seg
+            and "Ui.pageTitle" not in t
+            and '"设置"' in more and "ballStateRow()" in more and "accessRow()" in more
+            and '"关于"' in more and '"分享"' in more and '"其他"' in more
             and "两个独立小球 · 右下角红绿球一键开关" in t
             and "已连接" in t
             and "无障碍权限" in t
@@ -107,7 +113,6 @@ def c_page():
             and "bAcc" not in t and "tvState" not in t
             and "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容" in t
             and 'Ui.group(this, "声音",\n                spEngine, spVoice, spScope, btnTry)' in t
-            and "page.addView(btnTry, Ui.lp" not in t
             and t.count("btnTry = Ui.primaryButton") == 1), ""
 
 @case("滑块不再被固定行高裁切（3.9.21 回归点）")
@@ -148,7 +153,7 @@ def c_select():
 def c_log():
     t = rd("MainActivity.java")
     seg = t[t.find("private LinearLayout pageMore()"):]
-    return ('Ui.group(this, "诊断与日志", logSection())' in seg
+    return ('"关于"' in seg and "logSection()" in seg
             and "private LinearLayout logSection()" in t
             and "private void refreshLog()" in t
             and "Log.content()" in t
@@ -210,7 +215,7 @@ def c_no_dupe_icons():
 @case("无障碍权限只占一行，右侧状态胶囊，不再是大蓝按钮")
 def c_acc_row():
     m = rd("MainActivity.java")
-    seg = m[m.find("private View masterControl()"):m.find("private void setBallOn")]
+    seg = m[m.find("private View accessRow()"):m.find("private void setBallOn")]
     checks = {
         "一行": "accRow = new LinearLayout(this);" in seg and "accRow.setMinimumHeight" in seg,
         "主副标题": '"无障碍权限"' in seg and '"按住放大、点字朗读都靠它"' in seg,
@@ -271,26 +276,55 @@ def c_circuits():
     return not bad, bad
 
 
-@case("版本 3.9.25 / versionCode 55")
+@case("左右滑动切选项卡：手势 / 滑块避让 / 弹层避让 / 边界 / 统一震动")
+def c_swipe():
+    m = rd("MainActivity.java")
+    u = rd("Ui.java")
+    checks = {
+        "GestureDetector": "new GestureDetector(this" in m
+                          and "GestureDetector.SimpleOnGestureListener" in m,
+        "onFling 判横向": "onFling(MotionEvent e1, MotionEvent e2" in m
+                    and "Math.abs(vx) < Math.abs(vy) * 1.3f" in m,
+        "位移阈值": "Math.abs(dx) < Ui.dp(MainActivity.this, 72)" in m,
+        "左右都能切": "int dir = dx < 0 ? 1 : -1;" in m and "int next = curTab + dir;" in m,
+        "边界不越界": "if (next < 0 || next >= pages.length)" in m,
+        "滑块上不抢手势": "private boolean touchOnSeekBar" in m
+                  and "private boolean seekBarAt" in m
+                  and "swipeArmed = !touchOnSeekBar" in m,
+        "弹层打开不切页": "Ui.SelectRow.isAnyOpen()" in m
+                   and "public static boolean isAnyOpen()" in u,
+        "不消费触摸事件": "return false;" in m and "swipeDetector.onTouchEvent(ev)" in m,
+        "切页统一轻震动": "Haptics.tap();" in m and "if (!force) {" in m,
+        "首次进入不震": "switchTab(savedTab, 0, false, true);" in m,
+        "点 tab 与滑动同一入口": "switchTab(idx);" in m and "switchTab(next, dir, true);" in m,
+        "每页滚动位置保留": "scrollPos[curTab] = sv.getScrollY();" in m
+                    and "sv.scrollTo(0, restore);" in m,
+        "减少动效仍尊重": "Ui.reduceMotion(this)" in m,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, bad
+
+
+@case("版本 3.9.26 / versionCode 56")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
-    return ("versionCode 55" in g and 'versionName "3.9.25"' in g), ""
+    return ("versionCode 56" in g and 'versionName "3.9.26"' in g), ""
 
 @case("对齐 FluxDown：只在状态卡留一个图标 / 无重复图标 / 胶囊导航 / 分组卡片")
 def c_fluxdown():
     u = rd("Ui.java")
     m = rd("MainActivity.java")
     checks = {
-        "图标方块工厂": "public static View iconTile(Context c, String label)" in u,
-        "图标按标签映射": "public static int glyphFor(String label)" in u
-                        and "GlyphView.SPEAKER" in u and "GlyphView.CLIP" in u,
+        "图标方块工厂已删": "iconTile" not in u and "glyphFor" not in u
+                     and "tileLp" not in u,
+        "线性图标仍够用": all(("public static final int %s" % k) in u
+                        for k in ["SHARE", "COPY", "DOC", "CLOSE", "CHECK"]),
         "线性图标扩展": all(("public static final int %s" % k) in u
                         for k in ["SPEAKER","SLIDER","CLIP","PALETTE","SETTINGS",
                                   "DOC","SHIELD","SEARCH","POWER","LINK","BELL"]),
-        "不再每行堆图标": "row.addView(iconTile(c, labelText), tileLp(c));" not in u
-                    and "r.addView(iconTile(c, label), tileLp(c));" not in u
-                    and u.count("iconTile(c,") <= 1,
-        "状态卡仍保留唯一图标": "Ui.iconTile(this, " in m and m.count("Ui.iconTile(this, ") == 1,
+        "不再每行堆图标": u.count("iconTile") == 0
+                    and m.count("Ui.iconTile") == 0,
+        "纯文字行": "Ui.plainRow(this," in m and "body(c, label)" in u,
         "动作行是蓝色文字+小图标": "text(c, label, 15, Theme.ACCENT, false)" in u
                           and "icon.setBackgroundDrawable(null)" in u
                           and "dp(c, 20), dp(c, 20)" in u,
@@ -320,19 +354,20 @@ def c_fluxdown():
     bad = [k for k,v in checks.items() if not v]
     return not bad, bad
 
-@case("预览渲染器与 Theme 深浅同源，且 16 张预览图都已产出")
+@case("预览渲染器与 Theme 深浅同源，且 18 张预览图都已产出")
 def c_preview():
     r = os.path.join(ROOT, "tools", "render_ui.py")
     if not os.path.exists(r):
         return False, "缺 tools/render_ui.py"
     t = io.open(r, encoding="utf-8").read()
-    names = ["ui_3925_read.png", "ui_3925_zoom.png", "ui_3925_ball.png",
-             "ui_3925_more.png", "ui_3925_all.png", "ui_3925_before_after.png",
-             "ui_3925_dark_read.png", "ui_3925_dark_zoom.png",
-             "ui_3925_dark_ball.png", "ui_3925_dark_more.png",
-             "ui_3925_dark_all.png", "ui_3925_themes.png",
-             "ui_3925_fab.png", "ui_3925_dark_fab.png",
-             "ui_3925_sheet.png", "ui_3925_dark_sheet.png"]
+    names = ["ui_3926_read.png", "ui_3926_zoom.png", "ui_3926_ball.png",
+             "ui_3926_more.png", "ui_3926_all.png", "ui_3926_before_after.png",
+             "ui_3926_dark_read.png", "ui_3926_dark_zoom.png",
+             "ui_3926_dark_ball.png", "ui_3926_dark_more.png",
+             "ui_3926_dark_all.png", "ui_3926_themes.png",
+             "ui_3926_fab.png", "ui_3926_dark_fab.png",
+             "ui_3926_sheet.png", "ui_3926_dark_sheet.png",
+             "ui_3926_swipe.png", "ui_3926_dark_swipe.png"]
     missing = [n for n in names
                if not os.path.exists(os.path.join(ROOT, "docs", "preview", n))]
     return ("check_tokens()" in t and "TOKEN_EXPECT" in t
