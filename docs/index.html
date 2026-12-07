@@ -634,13 +634,15 @@
       <summary>给 Obtainium / 下载器用的两条链接（点开看）</summary>
       <div class="dbody">
         <h4>① 订阅源 —— 填进「新建订阅 / Atom / RSS / JSON Feed」框</h4>
-        <span class="code">https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom</span>
-        <span class="code">https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.json</span>
+        <span class="code">https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.atom</span>
+        <span class="code">https://raw.githubusercontent.com/zjh1934/kandeqing/main/docs/feed.json</span>
         <p>实测返回 <code>application/atom+xml</code> / <code>application/json</code>。
           里面是<b>全部历史版本</b>（球球 2.0 → 当前版本，逐版一条），最新在最前，
           每条附件直指该版本真 APK，带大小与 SHA256，文件名是
           <code>kandeqing-vX.Y.Z.apk</code>。CI 每次发版追加一条，旧版本不删。</p>
-        <p>jsDelivr 同名文件有几小时缓存，CI 发版会主动清；想完全无缓存用 Pages 备用
+        <p><b>主推 raw 直链，没有 CDN 缓存滞后</b>，发版后立刻能看到新版本条目。
+          jsDelivr 备用 <span class="code" style="display:inline;padding:2px 6px">https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom</span>
+          同名文件可能滞后几小时；Pages 备用
           <span class="code" style="display:inline;padding:2px 6px">https://zjh1934.github.io/kandeqing/feed.atom</span>。
           旧路径 <code>docs/subscribe.atom</code> 内容相同，订阅请一律用 <code>docs/feed.atom</code>。</p>
 
