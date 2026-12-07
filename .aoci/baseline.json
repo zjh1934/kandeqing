@@ -158,9 +158,9 @@
       "size": 9450
     },
     "app/src/main/java/com/floating/combo/MainActivity.java": {
-      "normalized_sha256": "22a21ff9cc5736d6fd1572fca44265f63d4d58f768a4c5b60b113c7b1f75fb91",
+      "normalized_sha256": "bda108b57d15cb3bf587abbace3b5d3bde0b105bdd05d310abaf120cf4d35825",
       "role": "index",
-      "sha256": "22a21ff9cc5736d6fd1572fca44265f63d4d58f768a4c5b60b113c7b1f75fb91",
+      "sha256": "bda108b57d15cb3bf587abbace3b5d3bde0b105bdd05d310abaf120cf4d35825",
       "size": 42349
     },
     "app/src/main/java/com/floating/combo/Prefs.java": {
@@ -374,9 +374,9 @@
       "size": 7352
     },
     "tools/render_ui.py": {
-      "normalized_sha256": "0f716a1bc759c9978321d12c2c263a8348cbb60ba6f78ca2122bc55fae92390b",
+      "normalized_sha256": "94aa7d43fc71029242e6edce029d3c9a2c06cdab6e69a1bf7c107afc833fa1de",
       "role": "index",
-      "sha256": "0f716a1bc759c9978321d12c2c263a8348cbb60ba6f78ca2122bc55fae92390b",
+      "sha256": "94aa7d43fc71029242e6edce029d3c9a2c06cdab6e69a1bf7c107afc833fa1de",
       "size": 34705
     },
     "verify_all.py": {
@@ -446,10 +446,10 @@
       "size": 15842
     },
     "verify_ui.py": {
-      "normalized_sha256": "a53b6164460ed26535b561140fe3fffd30ec605695322e473889fb7eaa573eb6",
+      "normalized_sha256": "b38ac234b81c2989be3e14d2a4664db2b0b26579e66c3a1feb39a6adbe7896dc",
       "role": "index",
-      "sha256": "a53b6164460ed26535b561140fe3fffd30ec605695322e473889fb7eaa573eb6",
-      "size": 24870
+      "sha256": "b38ac234b81c2989be3e14d2a4664db2b0b26579e66c3a1feb39a6adbe7896dc",
+      "size": 25261
     },
     "使用说明.md": {
       "normalized_sha256": "3be29acf286bbd9ce5772a7ddb437100d1230eae8b6e6fd864f044352ff515ad",
@@ -458,6 +458,6 @@
       "size": 7501
     }
   },
-  "updated_at": "2026-12-07T13:42:00Z",
+  "updated_at": "2026-12-07T13:49:24Z",
   "version": 1
 }

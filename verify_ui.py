@@ -339,6 +339,15 @@ def c_swipe():
     return not bad, bad
 
 
+@case("App 内「关于」页版本号跟 build.gradle 走，不残留旧版本")
+def c_about_version():
+    g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
+    m = rd("MainActivity.java")
+    ver = g.split('versionName "')[1].split('"')[0]
+    return ('"看得清 %s · 零网络权限"' % ver) in m \
+            and "3.9.26 · 零网络权限" not in m, []
+
+
 @case("版本 3.9.27 / versionCode 57")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()

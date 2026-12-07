@@ -937,7 +937,7 @@ public class MainActivity extends Activity
                 })), groupLp());
 
         page.addView(Ui.group(this, "关于",
-                Ui.plainRow(this, "看得清 3.9.26 · 零网络权限"),
+                Ui.plainRow(this, "看得清 3.9.27 · 零网络权限"),
                 Ui.plainRow(this, "本地处理 · 不联网 · 不上传"),
                 logSection()), groupLp());
 

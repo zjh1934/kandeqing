@@ -534,7 +534,7 @@ def page_more(name="ui_3927_more.png"):
     y += 44
     c.rect(20, y, 320, 56 * 3 + 2, RAISED, radius=20)
     yy = y
-    for i, lab in enumerate(["看得清 3.9.26 · 零网络权限",
+    for i, lab in enumerate(["看得清 3.9.27 · 零网络权限",
                              "本地处理 · 不联网 · 不上传"]):
         c.text(36, yy + 18, lab, 14, TEXT_2)
         yy += 56
@@ -751,7 +751,7 @@ def before_after(name="ui_3927_before_after.png"):
     ty = H - dp(16)
     d.text((dp(20), ty), "3.9.25 · 32sp 大字 / 状态卡常驻每页顶部 / 更多页没分模块", font=F(13),
            fill=rgb(TEXT_2), anchor="la")
-    d.text((dp(380), ty), "3.9.26 · 无大字 / 无常驻尚方宝剑 / 更多页分模块 / 可左右滑切页",
+    d.text((dp(380), ty), "3.9.27 · 无大字 / 无常驻尚方宝剑 / 更多页分模块 / 可左右滑切页",
            font=F(13), fill=rgb(TEXT_2), anchor="la")
     p = os.path.join(OUT, name)
     im.save(p)
