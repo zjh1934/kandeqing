@@ -43,12 +43,15 @@ def c_defaults():
 @case("两个开关在朗读页，复制朗读开关会立刻刷新服务")
 def c_ui():
     t = read("MainActivity.java")
-    ok = ("Ui.switchRow(this, \"复制朗读\", prefs.clipRead()" in t
-          and "Ui.switchRow(this, \"复制后自动朗读\", prefs.clipAutoRead()" in t
+    ok = ("Ui.switchRow(this, \"复制朗读\", \"打开后多一个绿球，复制完点它就能听\"," in t
+          and "prefs.clipRead()" in t
+          and "Ui.switchRow(this, \"复制后自动朗读\", \"检测到新内容自动念，受系统限制\"," in t
+          and "prefs.clipAutoRead()" in t
           and "prefs.setClipRead(on);" in t
           and "ComboService.refresh();" in t
           and "prefs.setClipAutoRead(on);" in t
-          and "Ui.group(this, \"剪贴板\"" in t)
+          and "Ui.group(this, \"剪贴板\"" in t
+          and "t.count" not in t)
     return ok, ""
 
 

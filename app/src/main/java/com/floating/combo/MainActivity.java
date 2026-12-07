@@ -30,8 +30,8 @@ public class MainActivity extends Activity
 
     private Ui.FabBall fabBall;
     private View tvConn;
-    private TextView tvState;
-    private Button bAcc;
+    private TextView tvAccState;
+    private LinearLayout accRow;
     private boolean syncSwitch = false;
 
     private ScrollView sv;
@@ -207,14 +207,9 @@ public class MainActivity extends Activity
         row.addView(texts, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         texts.addView(Ui.body(this, "悬浮球"));
-        TextView sub = Ui.text(this, "两个独立小球 · 右下角 + 一键开关",
+        TextView sub = Ui.text(this, "两个独立小球 · 右下角红绿球一键开关",
                 12, Theme.TEXT_2, false);
         texts.addView(sub);
-
-        tvState = Ui.caption(this, "");
-        tvState.setPadding(0, Ui.dp(this, 4), 0, 0);
-        tvState.setVisibility(View.GONE);
-        texts.addView(tvState);
 
         LinearLayout badge = new LinearLayout(this);
         badge.setOrientation(LinearLayout.HORIZONTAL);
@@ -232,25 +227,40 @@ public class MainActivity extends Activity
 
         c.addView(row);
 
-        bAcc = new Button(this);
-        bAcc.setAllCaps(false);
-        bAcc.setTextSize(15);
-        bAcc.setTextColor(Theme.ON_ACCENT);
-        bAcc.setBackgroundDrawable(Theme.rounded(Theme.ACCENT,
-                Ui.dp(this, 24), 0, 0));
-        bAcc.setMinimumHeight(Ui.dp(this, 46));
-        bAcc.setOnClickListener(new View.OnClickListener() {
+        View line = new View(this);
+        line.setBackgroundColor(Theme.DIVIDER);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                Math.max(1, Ui.dp(this, 1)));
+        llp.setMargins(pad, 0, pad, 0);
+        c.addView(line, llp);
+
+        accRow = new LinearLayout(this);
+        accRow.setOrientation(LinearLayout.HORIZONTAL);
+        accRow.setGravity(Gravity.CENTER_VERTICAL);
+        accRow.setMinimumHeight(Ui.dp(this, 56));
+        accRow.setPadding(pad, Ui.dp(this, 10), pad, Ui.dp(this, 10));
+        LinearLayout accTexts = new LinearLayout(this);
+        accTexts.setOrientation(LinearLayout.VERTICAL);
+        accRow.addView(accTexts, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        accTexts.addView(Ui.body(this, "无障碍权限"));
+        accTexts.addView(Ui.text(this, "按住放大、点字朗读都靠它",
+                12, Theme.TEXT_2, false));
+
+        tvAccState = Ui.text(this, "", 12, Theme.SUCCESS, true);
+        tvAccState.setPadding(Ui.dp(this, 10), Ui.dp(this, 5),
+                Ui.dp(this, 10), Ui.dp(this, 5));
+        accRow.addView(tvAccState);
+        accRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openAccSettings();
+                if (!accOn() || !ComboService.isRunning()) {
+                    openAccSettings();
+                }
             }
         });
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        blp.setMargins(pad, 0, pad, Ui.dp(this, 10));
-        bAcc.setVisibility(View.GONE);
-        c.addView(bAcc, blp);
+        c.addView(accRow);
         return c;
     }
 
@@ -314,18 +324,15 @@ public class MainActivity extends Activity
         tvConn.setVisibility(acc && running ? View.VISIBLE : View.GONE);
 
         if (acc && running) {
-            tvState.setVisibility(View.GONE);
-            bAcc.setVisibility(View.GONE);
-            return;
-        }
-        tvState.setVisibility(View.VISIBLE);
-        bAcc.setVisibility(View.VISIBLE);
-        if (!acc) {
-            tvState.setText("○ 无障碍服务未开启");
-            bAcc.setText("去开启无障碍服务");
+            tvAccState.setText("✓ 已开启");
+            tvAccState.setTextColor(Theme.SUCCESS);
+            tvAccState.setBackgroundDrawable(Theme.rounded(
+                    Theme.SUCCESS_SOFT, Ui.dp(this, 12), 0, 0));
         } else {
-            tvState.setText("○ 服务被系统停掉了");
-            bAcc.setText("去无障碍里关一次再开");
+            tvAccState.setText(!acc ? "去开启" : "去重启");
+            tvAccState.setTextColor(Theme.ACCENT);
+            tvAccState.setBackgroundDrawable(Theme.rounded(
+                    Theme.ACCENT_SOFT, Ui.dp(this, 12), 0, 0));
         }
     }
 
@@ -480,12 +487,9 @@ public class MainActivity extends Activity
                             }
                         })), groupLp());
 
-        TextView clipHint = Ui.caption(this,
-                "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容");
-        clipHint.setPadding(Ui.dp(this, 12), Ui.dp(this, 8),
-                Ui.dp(this, 12), Ui.dp(this, 8));
         page.addView(Ui.group(this, "剪贴板",
-                Ui.switchRow(this, "复制朗读", prefs.clipRead(),
+                Ui.switchRow(this, "复制朗读", "打开后多一个绿球，复制完点它就能听",
+                        prefs.clipRead(),
                         new OnToggle() {
                             @Override
                             public void on(boolean on) {
@@ -493,14 +497,20 @@ public class MainActivity extends Activity
                                 ComboService.refresh();
                             }
                         }),
-                Ui.switchRow(this, "复制后自动朗读", prefs.clipAutoRead(),
+                Ui.switchRow(this, "复制后自动朗读", "检测到新内容自动念，受系统限制",
+                        prefs.clipAutoRead(),
                         new OnToggle() {
                             @Override
                             public void on(boolean on) {
                                 prefs.setClipAutoRead(on);
                             }
-                        }),
-                clipHint), groupLp());
+                        })), groupLp());
+
+        TextView clipHint = Ui.caption(this,
+                "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容");
+        clipHint.setPadding(Ui.dp(this, 6), Ui.dp(this, 8),
+                Ui.dp(this, 6), Ui.dp(this, 8));
+        page.addView(clipHint);
 
         btnTry.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -879,7 +889,7 @@ public class MainActivity extends Activity
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        wrap.addView(Ui.actionRow(this, "查看诊断日志", Ui.GlyphView.CHEVRON,
+        wrap.addView(Ui.actionRow(this, "查看诊断日志", Ui.GlyphView.DOC,
                 new Runnable() {
                     @Override
                     public void run() {

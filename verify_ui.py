@@ -92,15 +92,19 @@ def c_type():
             and "hlp.topMargin = dp(c, 18);" in t
             and "dp(c, 2), dp(c, 12)" not in t), ""
 
-@case("四个页面都有大标题 + 状态卡指向右下角 + + 试听归组")
+@case("四个页面都有大标题 + 状态卡指向红绿球 + 无障碍权限一行 + 试听归组")
 def c_page():
     t = rd("MainActivity.java")
     titles = ['Ui.pageTitle(this, "朗读")', 'Ui.pageTitle(this, "放大")',
               'Ui.pageTitle(this, "悬浮球")', 'Ui.pageTitle(this, "更多")']
     return (all(x in t for x in titles)
             and "Ui.iconTile(this, " in t
-            and "两个独立小球 · 右下角 + 一键开关" in t
+            and "两个独立小球 · 右下角红绿球一键开关" in t
             and "已连接" in t
+            and "无障碍权限" in t
+            and "按住放大、点字朗读都靠它" in t
+            and '"✓ 已开启"' in t and '"去开启"' in t and '"去重启"' in t
+            and "bAcc" not in t and "tvState" not in t
             and "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容" in t
             and 'Ui.group(this, "声音",\n                spEngine, spVoice, spScope, btnTry)' in t
             and "page.addView(btnTry, Ui.lp" not in t
@@ -115,13 +119,30 @@ def c_slider():
             and "dp(c, 36)" in seg
             and "rowLp(c, Theme.ROW_SLIDER)" not in seg), ""
 
-@case("下拉主行不再被固定行高裁切，展开菜单完整")
+@case("折叠菜单改成底部弹层：灰遮罩 / drag handle / 大标题+X / 浅蓝选中+对勾 / 取消胶囊")
 def c_select():
     t = rd("Ui.java")
-    seg = t[t.find("public SelectRow(Context"):t.find("public void setItems")]
-    return ("WRAP_CONTENT" in seg
-            and "row.setMinimumHeight(dp(c, Theme.ROW_SELECT))" in seg
-            and "rowLp(c, Theme.ROW_SELECT)" not in seg), ""
+    seg = t[t.find("public SelectRow(Context"):t.find("public static LinearLayout sliderRow")]
+    checks = {
+        "主行不被裁": "WRAP_CONTENT" in seg and "row.setMinimumHeight(dp(c, Theme.ROW_SELECT))" in seg
+                  and "rowLp(c, Theme.ROW_SELECT)" not in seg,
+        "不再内联下拉": "menu.setVisibility" not in seg and "rebuildMenu" not in seg,
+        "灰遮罩": "Theme.SCRIM" in seg and "sheet.setBackgroundColor" in seg,
+        "挂到 decor": "decorView()" in seg and "host.addView(sheet" in seg,
+        "底部圆角白卡": "Gravity.BOTTOM" in seg and "dp(c, 22)" in seg,
+        "drag handle": "handle" in seg and "Gravity.CENTER_HORIZONTAL" in seg,
+        "大标题与 X": 'text(c, labelText, 20, Theme.TEXT, true)' in seg
+                 and "GlyphView.CLOSE" in seg,
+        "浅蓝选中项": "Theme.ACCENT_SOFT" in seg and "InsetDrawable" in seg,
+        "蓝色对勾": "GlyphView.CHECK" in seg and "setTint(Theme.ACCENT)" in seg,
+        "未选中空心圆": "Theme.TRANSPARENT" in seg,
+        "取消胶囊": '"取消"' in seg and "dp(c, 24), Theme.DIVIDER" in seg,
+        "选项多时可滚": "ScrollView" in seg and "Math.min(items.size(), 6)" in seg,
+        "回调没丢": "cb.on(pos)" in seg and "setSelection(pos)" in seg,
+        "同时只开一个": "sOpen" in seg and "prev.setExpanded(false)" in seg,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, bad
 
 @case("第四选项卡接回诊断与日志：查看/复制/导出/刷新/清空")
 def c_log():
@@ -145,19 +166,21 @@ def c_voice():
             and "TtsManager.saveVoice(MainActivity.this, name)" in t
             and "else if (TtsManager.isReady())" in t), ""
 
-@case("独立 + FAB 是悬浮球唯一开关，业务电路一条不少")
+@case("右下角红绿球是悬浮球唯一开关，业务电路一条不少")
 def c_fab():
     u = rd("Ui.java")
     m = rd("MainActivity.java")
     t = rd("Theme.java")
+    fab = u[u.find("public static final class FabBall"):u.find("public static final class GlyphView")]
     checks = {
-        "FAB 组件存在": "public static final class FabBall extends android.widget.FrameLayout" in u,
-        "PLUS 图标": "public static final int PLUS = 21" in u and "kind == PLUS" in u,
-        "开态蓝底白加号": "v ? Theme.ACCENT : Theme.RAISED" in u
-                     and "v ? Theme.ON_ACCENT : Theme.TEXT_3" in u,
-        "运行角标随状态": "dot.setVisibility(v ? View.VISIBLE : View.GONE)" in u,
-        "浮起阴影": "setElevation(dp(c, 4))" in u,
+        "FAB 是自绘 View": "public static final class FabBall extends View" in fab,
+        "绿开红关": "on ? Theme.SUCCESS : Theme.DANGER" in fab,
+        "白字开 / 关": '"开" : "关"' in fab and "Theme.ON_ACCENT" in fab,
+        "径向渐变发光": "RadialGradient" in fab and "halo" in fab,
+        "柔边描边": "rim.setStyle(Paint.Style.STROKE)" in fab,
+        "浮起阴影": "setElevation(dp(c, 4))" in fab,
         "尺寸常量": "FAB = 56" in t and "FAB_R = 28" in t,
+        "不再有十字加号": "GlyphView.PLUS" not in fab and "drawRect" not in fab,
         "点击切换": "setBallOn(!prefs.ballOn());" in m and "refreshStatus();" in m,
         "无障碍校验没丢": '"球要挂在无障碍服务上，先去把它打开"' in m
                     and '"服务被系统停掉了，去无障碍里关一次再开"' in m,
@@ -171,12 +194,89 @@ def c_fab():
     return not bad, bad
 
 
+@case("同一页不再出现一模一样的图标堆在一起")
+def c_no_dupe_icons():
+    u = rd("Ui.java")
+    m = rd("MainActivity.java")
+    # 每一行组件里都不再调用 iconTile；只有状态卡调一次
+    per_row = u.count("row.addView(iconTile") + u.count("r.addView(iconTile")
+    # 三个动作行各用不同 glyph
+    glyphs = ["Ui.GlyphView.SHARE", "Ui.GlyphView.COPY", "Ui.GlyphView.DOC"]
+    return (per_row == 0
+            and all(g in m for g in glyphs)
+            and m.count("Ui.GlyphView.LINK") == 0), {"行内图标调用": per_row}
+
+
+@case("无障碍权限只占一行，右侧状态胶囊，不再是大蓝按钮")
+def c_acc_row():
+    m = rd("MainActivity.java")
+    seg = m[m.find("private View masterControl()"):m.find("private void setBallOn")]
+    checks = {
+        "一行": "accRow = new LinearLayout(this);" in seg and "accRow.setMinimumHeight" in seg,
+        "主副标题": '"无障碍权限"' in seg and '"按住放大、点字朗读都靠它"' in seg,
+        "右侧状态文字": "tvAccState = Ui.text(this," in seg,
+        "整行可点": "accRow.setOnClickListener" in seg,
+        "无大按钮": "new Button(this)" not in seg and "bAcc" not in seg,
+        "无旧状态行": "tvState" not in seg,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, bad
+
+
+@case("UI 重做后功能电路逐条接回：控件→回调→存值→生效共 28 项")
+def c_circuits():
+    m = rd("MainActivity.java")
+    u = rd("Ui.java")
+    p = rd("Prefs.java")
+    sv = rd("ComboService.java")
+    checks = {
+        "复制朗读": 'prefs.setClipRead(on)' in m and 'ComboService.refresh();' in m,
+        "复制后自动朗读": 'prefs.setClipAutoRead(on)' in m,
+        "放大球跟着变大": 'prefs.setCompensate(!on)' in m,
+        "松手后自动贴边": 'prefs.setSnapEdge(on)' in m,
+        "震动反馈": 'prefs.setHaptics(on)' in m,
+        "语速": 'prefs.setRate(v / 100f)' in m,
+        "音调": 'prefs.setPitch(v / 100f)' in m,
+        "倍率": 'prefs.setScale(' in m,
+        "触发时长": 'prefs.setHoldMs(' in m,
+        "大小": 'prefs.setSizeDp(' in m,
+        "不透明度": 'prefs.setAlpha(' in m or 'prefs.setOpacity(' in m,
+        "闲置时": 'prefs.setIdleAlpha(' in m or 'prefs.setIdle(' in m,
+        "语音引擎": 'spEngine.setOnSelected' in m and 'engines' in m,
+        "音色": 'TtsManager.applyVoice(name)' in m
+              and 'TtsManager.saveVoice(MainActivity.this, name)' in m,
+        "读多少": 'spScope.setOnSelected' in m,
+        "试听": 'btnTry.setOnClickListener' in m,
+        "主题分段": 'Ui.segmentRow(this, prefs.themeMode()' in m
+               and 'prefs.setThemeMode(v)' in m and 'Theme.apply(v, systemNight())' in m,
+        "诊断日志": all(k in m for k in
+                  ['Log.content()','Log.export(MainActivity.this)','Log.clear()','Log.recent()']),
+        "恢复默认": m.count('Ui.resetRow(this, new Runnable()') == 2,
+        "分享/微信号": m.count('Ui.actionRow(this,') == 3
+                  and all(g in m for g in
+                          ['Ui.GlyphView.SHARE','Ui.GlyphView.COPY','Ui.GlyphView.DOC']),
+        "FAB 开关": 'setBallOn(!prefs.ballOn());' in m and 'refreshStatus();' in m,
+        "无障碍行": 'accRow.setOnClickListener' in m and 'openAccSettings();' in m,
+        "switchRow 桥接": 'setOnCheckedChangeListener' in u and 'cb.on(on)' in u
+                    and 'sw.setChecked(checked)' in u and 'sw.toggle()' in u,
+        "SelectRow 桥接": 'cb.on(pos)' in u and 'setSelection(pos)' in u,
+        "sliderRow 桥接": 'cb.on(' in u and 'SeekBar.OnSeekBarChangeListener' in u,
+        "segmentRow 桥接": 'cb.on(' in u,
+        "Prefs 读写": all(k in p for k in
+                    ['setClipRead','setClipAutoRead','setRate','setPitch','setScale',
+                     'setHoldMs','setSizeDp','setThemeMode','setBallOn']),
+        "服务刷新入口": 'static void refresh()' in sv or 'void refresh()' in sv,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, bad
+
+
 @case("版本 3.9.25 / versionCode 55")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
     return ("versionCode 55" in g and 'versionName "3.9.25"' in g), ""
 
-@case("对齐 FluxDown：图标方块 / 悬浮胶囊导航 / 胶囊按钮 / 分组卡片")
+@case("对齐 FluxDown：只在状态卡留一个图标 / 无重复图标 / 胶囊导航 / 分组卡片")
 def c_fluxdown():
     u = rd("Ui.java")
     m = rd("MainActivity.java")
@@ -187,16 +287,26 @@ def c_fluxdown():
         "线性图标扩展": all(("public static final int %s" % k) in u
                         for k in ["SPEAKER","SLIDER","CLIP","PALETTE","SETTINGS",
                                   "DOC","SHIELD","SEARCH","POWER","LINK","BELL"]),
-        "每行都带图标": all(x in u for x in
-                      ["row.addView(iconTile(c, labelText), tileLp(c));",
-                       "r.addView(iconTile(c, label), tileLp(c));"]),
+        "不再每行堆图标": "row.addView(iconTile(c, labelText), tileLp(c));" not in u
+                    and "r.addView(iconTile(c, label), tileLp(c));" not in u
+                    and u.count("iconTile(c,") <= 1,
+        "状态卡仍保留唯一图标": "Ui.iconTile(this, " in m and m.count("Ui.iconTile(this, ") == 1,
+        "动作行是蓝色文字+小图标": "text(c, label, 15, Theme.ACCENT, false)" in u
+                          and "icon.setBackgroundDrawable(null)" in u
+                          and "dp(c, 20), dp(c, 20)" in u,
+        "开关行支持灰色副标题": "switchRow(Context c, String label, String sub" in u
+                        and "texts.addView(body(c, label));" in u,
+        "无障碍权限是一条行不是大按钮": "accRow.setMinimumHeight" in m
+                          and "bAcc" not in m and "tvAccState" in m,
         "分组标题去掉蓝竖条": "View bar = new View(c);" not in u
                         and "hlp.leftMargin = dp(c, 6);" in u,
         "白卡片大圆角": "dp(c, Theme.CARD_R)" in u and "CARD_R = 20" in rd("Theme.java"),
         "胶囊主按钮": "dp(c, 26), 0, 0" in u,
-        "四 tab 胶囊导航": 'Theme.rounded(Theme.RAISED,\n                Ui.dp(this, 24), Theme.DIVIDER' in m
-                    and "wrap.setBackgroundColor(Theme.BASE);" in m
-                    and "View line = new View(this);" not in m,
+        "四 tab 胶囊导航": (lambda nav:
+                      'Theme.rounded(Theme.RAISED,\n                Ui.dp(this, 24), Theme.DIVIDER' in nav
+                      and "wrap.setBackgroundColor(Theme.BASE);" in nav
+                      and "View line = new View(this);" not in nav)(
+                      m[m.find("private View bottomNav()"):m.find("private void rebuildNav()")]),
         "FAB 与胶囊是兄弟且分离": "wrap.setOrientation(LinearLayout.HORIZONTAL);" in m
                           and "nlp.rightMargin = Ui.dp(this, 12);" in m
                           and "wrap.addView(navRow, nlp);" in m
@@ -210,7 +320,7 @@ def c_fluxdown():
     bad = [k for k,v in checks.items() if not v]
     return not bad, bad
 
-@case("预览渲染器与 Theme 深浅同源，且 14 张预览图都已产出")
+@case("预览渲染器与 Theme 深浅同源，且 16 张预览图都已产出")
 def c_preview():
     r = os.path.join(ROOT, "tools", "render_ui.py")
     if not os.path.exists(r):
@@ -221,7 +331,8 @@ def c_preview():
              "ui_3925_dark_read.png", "ui_3925_dark_zoom.png",
              "ui_3925_dark_ball.png", "ui_3925_dark_more.png",
              "ui_3925_dark_all.png", "ui_3925_themes.png",
-             "ui_3925_fab.png", "ui_3925_dark_fab.png"]
+             "ui_3925_fab.png", "ui_3925_dark_fab.png",
+             "ui_3925_sheet.png", "ui_3925_dark_sheet.png"]
     missing = [n for n in names
                if not os.path.exists(os.path.join(ROOT, "docs", "preview", n))]
     return ("check_tokens()" in t and "TOKEN_EXPECT" in t

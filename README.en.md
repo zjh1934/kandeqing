@@ -43,16 +43,24 @@ its own "app read clipboard" toast — that is a system behavior.
 
 **3.9.25 settings UI rebuilt**: the in-app UI now follows the same design
 language as the downloader you liked — cool near-white background, large pure-white
-rounded cards, grey group labels outside the cards, a lined icon tile on every row,
-oversized page titles (Read / Zoom / Ball / More), clear title/subtitle hierarchy,
-blue pill buttons, and a floating white capsule bottom nav with a pale-blue active
-state. Type scale is widened (body 16 / caption 12 / title 32), spacing is more
-generous, and slider rows use a two-part layout so nothing gets clipped.
+rounded cards, grey group labels outside the cards, oversized page titles
+(Read / Zoom / Ball / More), clear title/subtitle hierarchy, blue pill buttons,
+and a floating white capsule bottom nav with a pale-blue active state. Type scale is
+widened (body 16 / caption 12 / title 32), spacing is more generous, and slider rows
+use a two-part layout so nothing gets clipped.
+**Only one icon tile remains, on the status card**: the first pass put a tile on every
+row and mapped several sliders to the same glyph, so three or four identical icons
+piled up on one screen. All of those are gone; parameter, switch and status rows are
+plain text, while the three action rows are blue text with distinct 20dp line icons.
+Accessibility permission is now **a single row** with a small "✓ on" / "open settings"
+badge instead of a full-width blue button. The old inline dropdown became a **bottom
+sheet**: scrim, drag handle, title + close X, pale-blue selected row with a blue check,
+and an outlined Cancel pill.
 The key detail is the bottom bar: **four tabs sit inside one white capsule, while the
-blue circular + at the lower right is a separate floating button, not the fifth tab**.
-That + is the master on/off switch for the floating balls (tap to toggle; blue with a
-green dot = running, outlined white with a grey + = off). The status card on top only
-shows "connected" and no longer duplicates the switch.
+red/green ball at the lower right is a separate floating button, not the fifth tab**.
+That ball is the master on/off switch for the floating balls (tap to toggle; green with
+the word 开 = running, red with the word 关 = off). The status card on top only shows
+"connected" and no longer duplicates the switch.
 **No business logic changed**: switch callbacks, Prefs, text grabbing, zoom, ball
 centering, clipboard chain, TTS and diagnostics are untouched. See [docs/app-ui.md](docs/app-ui.md).
 

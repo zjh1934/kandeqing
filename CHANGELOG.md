@@ -1,3 +1,62 @@
+> **3.9.25 最终修订 · 砍重复图标 / 红绿开 / 关球 / 无障碍一条行 / 底部弹层（同一版本）**
+>
+> 反馈（附 3 张新截图：切换主机弹层、BitTorrent 设置页、诊断页）：
+> 「这些小图标，状态滑块的图标、设置的图标，一模一样的图标堆在一起多难看，
+> 要么贴切重新设计要么砍掉」「把悬浮窗开关放在右下角，人家是个加号，
+> 咱们就是一个红绿太阳，红台一个关字、绿台一个开字」「去打开无障碍权限这个按钮
+> 做那么大，人家就是一条啊，右边一个已开启 / 去开启」「就像那些折叠的菜单，
+> 你看人家是怎么处理的」「你没去动脑子看图像」。
+>
+> **逐张看完三张新截图才明白的**：人家的图标**不是每行都塞**。
+> 设置页只有「账户 / 本机 / 通用 / 外观 / 通知」这类导航实体行和
+> 「运行诊断 / 复制报告 / 分享报告」动作行有图标；BitTorrent 页整页零个图标方块，
+> 诊断页的参数 / 状态行也全无图标，只有动作行是蓝色文字 + 20dp 小图标。
+> 我们第一版 `glyphFor()` 把所有滑块映成 `SLIDER`、所有设置映成 `SETTINGS`，
+> 一屏三四个一模一样的方块堆着，确实难看。
+>
+> **改了什么**
+> - **砍重复图标**：`SelectRow` / `sliderRow` / `switchRow` / `actionRow` / `plainRow`
+>   全部去掉 `iconTile()`；`Ui.iconTile()` 全 App 只在 `masterControl()` 状态卡调用 **1 次**。
+>   `actionRow` 改成蓝色 15sp 文字 + 左侧 20dp 线性小图标（无方块、无右侧箭头），
+>   三个动作分别用 `SHARE` / `COPY` / `DOC`，互不重复（原来诊断日志误用 `CHEVRON`，改 `DOC`）。
+> - **右下角 FAB 改红绿开 / 关球**：`FabBall` 从 `FrameLayout` + 十字加号改成自绘 `View`，
+>   `RadialGradient` 画外圈柔光 + 中心亮边缘深的圆台，白色粗体「开」/「关」居中；
+>   `on ? Theme.SUCCESS : Theme.DANGER`，绿台开、红台关。十字加号与绿点角标全删。
+>   仍独立浮起、与胶囊留 12dp 间隙、`setElevation(4dp)`。
+> - **无障碍权限从大按钮改成一条行**：删掉 `bAcc` 那个占满整行 46dp 的蓝色胶囊和
+>   `tvState`，改成 `accRow` 一条 56dp 行 —— 左「无障碍权限」+ 灰副标题
+>   「按住放大、点字朗读都靠它」，右侧 `tvAccState` 小胶囊：
+>   `acc && running` → 绿底「✓ 已开启」；未开 → 蓝底「去开启」；服务停了 →「去重启」。
+>   整行可点。`refreshStatus()` 同步更新。`Theme` 加 `SUCCESS_SOFT` / `DANGER_SOFT`。
+> - **折叠菜单改底部弹层**：`SelectRow` 删掉内联 `menu` 下拉，改成挂 Activity
+>   `decorView` 的全屏 `FrameLayout`（`Theme.SCRIM` 灰遮罩，点遮罩关闭）+
+>   `Gravity.BOTTOM` 22dp 圆角白卡（drag handle、20sp 标题、`GlyphView.CLOSE` 叉号）+
+>   `ScrollView` 装选项（最多 6 项高度，音色列表长也能滚）+
+>   选中项 `ACCENT_SOFT` 浅蓝底 + 蓝色 `CHECK`、未选中 `Theme.circle(TRANSPARENT,…)` 空心圆 +
+>   底部描边「取消」胶囊。点击仍走 `setSelection(pos)` → `cb.on(pos)`，
+>   `sOpen` 弱引用单开保护不变，回调电路一条没丢。
+> - **`switchRow` 新增 5 参重载**带灰色副标题（学「启用 BitTorrent / 启用 BT 下载…」），
+>   行容器从固定 `rowLp` 改 `WRAP_CONTENT + minimumHeight`，两行文字不再被裁。
+>   剪贴板两个开关补上说明，原来的长提示移到组外。
+> - **业务电路零改动**：`setBallOn(boolean)` 里 `prefs.setBallOn`、`ComboService.refresh()`、
+>   `accOn()` / `isRunning()` 校验、`openAccSettings()` 两条提示、`postRefresh`、
+>   `syncSwitch` 回环保护全在；设置页十来个开关仍用 `makeSwitch()`。
+>
+> **画出来看、不合适改了**：渲染器重画成无图标方块版，新增 `sheet()` 产出
+> `ui_3925_sheet.png` / `ui_3925_dark_sheet.png` 底部弹层说明图，`fab_states()` 改成红绿两态，
+> 共 **16 张**预览。逐张看完修了：① 更多页两个分享行又用了同一个 link 图标 → 改
+> `share` / `copy` / `doc` 三种；② 隐私行画了 shield 图标但代码是纯文字 → 改纯文字；
+> ③ 状态卡还写着「右下角 + 一键开关」→ 同步成红绿球；
+> ④ 朗读页内容变长后底部导航盖住剪贴板说明 → `finish()` 在内容超 900dp 时把画布一起拉长；
+> ⑤ 试听按钮贴卡片边没有留白 → 内收 16dp；⑥ 弹层右上画成向下箭头而不是 X、
+> 底部大片空白、没有「取消」胶囊 → 改叉号、画布缩到 560dp、补描边胶囊；
+> ⑦ 两个分享行图标与代码不一致 → 渲染器与 `MainActivity` 逐条对齐。
+>
+> `verify_ui.py` 新增 4 组断言（无重复图标 / 无障碍一条行 / 底部弹层 13 项 /
+> 红绿球 15 项），并把旧「每行都带图标」「蓝底白 +」断言全部改成反例禁止；
+> `verify_pages.py` 校验落地页挂了弹层图；AOCI 认知卷把四条精髓写进 S 字段。
+> 四个改动 Java 文件用 Java 解析器逐文件语法通过。
+
 > **3.9.25 修订 · 拿到了那个「+」的精髓（同一版本，未额外发版）**
 >
 > 反馈：「下面的四五个选项卡、右下角那个加号是不是很适合作为我们的悬浮窗开关？

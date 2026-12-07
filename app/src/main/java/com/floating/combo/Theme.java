@@ -21,6 +21,8 @@ public final class Theme {
     public static int SWITCH_EDGE = 0xFF7A8698;
     public static int BUTTON = 0xFF2C2C2C;
     public static int SUCCESS = 0xFF3ECF8E;
+    public static int SUCCESS_SOFT = 0xFF12332A;
+    public static int DANGER_SOFT = 0xFF3A1D20;
     public static int WARN = 0xFFF5A524;
     public static int DANGER = 0xFFF2545B;
     public static int TEXT = 0xFFF2F2F2;
@@ -30,6 +32,7 @@ public final class Theme {
     public static int GRADIENT_TO = 0xFF1E7BFF;
 
     public static final int TRANSPARENT = 0x00000000;
+    public static final int SCRIM = 0x66000000;
     public static final int ON_ACCENT = 0xFFFFFFFF;
     public static final int QR_WHITE = 0xFFFFFFFF;
 
@@ -89,6 +92,8 @@ public final class Theme {
             SWITCH_EDGE = 0xFF7A8698;
             BUTTON = 0xFF1E2530;
             SUCCESS = 0xFF3ED9A0;
+            SUCCESS_SOFT = 0xFF12332A;
+            DANGER_SOFT = 0xFF3A1D20;
             WARN = 0xFFF5A524;
             DANGER = 0xFFF2545B;
             TEXT = 0xFFF2F5FA;
@@ -109,6 +114,8 @@ public final class Theme {
             SWITCH_EDGE = 0xFF93A0B2;
             BUTTON = 0xFFF2F5FA;
             SUCCESS = 0xFF00B578;
+            SUCCESS_SOFT = 0xFFE3F7EF;
+            DANGER_SOFT = 0xFFFDEBEC;
             WARN = 0xFFD97706;
             DANGER = 0xFFDC2626;
             TEXT = 0xFF171B22;

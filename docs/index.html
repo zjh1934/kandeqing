@@ -500,26 +500,31 @@
       <div><b>③ 拼音版本号</b><p>安装包统一 <code>kandeqing-v&lt;版本&gt;.apk</code>，40 个历史包同步改名（字节不变），订阅里每条一眼分得清谁是谁。</p></div>
     </div>
     <div class="note"><b>3.9.25 · 设置界面整套重做</b>：对齐一套你喜欢的下载器界面语言 ——
-      浅冷灰底 + 纯白大圆角卡片、卡片外灰色分组小标题、每行左侧线性图标方块、
-      超大页面标题、主副标题层级、蓝色胶囊按钮。最关键的是底部结构：
-      <b>四个选项卡在一条白胶囊里，右下角的蓝色圆 + 是独立浮起的另一个按钮，和胶囊不相连</b> ——
-      这个 + 就是悬浮球的总开关，点一下开 / 关（蓝底白 + 带绿点＝运行中，白底描边灰 +＝已关闭），
-      顶部状态卡只显示绿点「已连接」，不再重复摆一个开关。
-      字号层级拉开（标题 32 / 正文 16 / 说明 12），组距与行高加大，
-      滑块行改成「图标 + 纵向内容」两段式，不再被裁。
-      <b>业务电路一行没动</b>：开关回调、Prefs、抓字、放大、球心对齐、剪贴板链路、TTS、
-      诊断日志全原样。设计依据、token 表与渲染器见 <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/app-ui.md" style="color:var(--blue)">docs/app-ui.md</a>。</div>
+      浅冷灰底 + 纯白大圆角卡片、卡片外灰色分组小标题、超大页面标题、主副标题层级、
+      蓝色胶囊按钮、大留白。<b>图标只在状态卡留一个</b>，参数行 / 开关行 / 状态行全部纯文字 ——
+      第一版给每行都塞图标，还把好几个滑块映成同一个图标，一屏堆着三四个一模一样的，已经砍掉。
+      底部结构是精髓：<b>四个选项卡在一条白胶囊里，右下角独立浮起的红绿球和胶囊不相连</b>，
+      它就是悬浮球总开关 —— <b>绿台白字「开」＝运行中，红台白字「关」＝已关闭</b>，点一下切换。
+      <b>无障碍权限只占一行</b>：左边标题 + 灰副标题，右边「✓ 已开启」绿胶囊 /「去开启」蓝胶囊，
+      不再是一个占满整行的大按钮。折叠菜单也按截图改成<b>底部弹层</b>：灰遮罩、drag handle、
+      大标题 + X、选中项浅蓝底蓝色对勾、底部描边「取消」胶囊。
+      <b>业务电路一行没动</b>：开关回调、Prefs、无障碍校验、服务刷新、抓字、放大、球心对齐、
+      剪贴板链路、TTS、诊断日志全原样。设计依据、token 表与渲染器见
+      <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/app-ui.md" style="color:var(--blue)">docs/app-ui.md</a>。</div>
     <figure style="margin:0 0 20px"><img src="preview/ui_3925_all.png" alt="重做后的四个设置页：朗读、放大、悬浮球、更多" loading="lazy">
-      <figcaption>3.9.25 · 四个页面一览（代码自绘预览，非真机截图）</figcaption></figure>
+      <figcaption>3.9.25 · 四个页面一览：无重复图标、无障碍一行、红绿开 / 关球（代码自绘，非真机截图）</figcaption></figure>
     <div class="shots" style="margin:0 0 20px">
-      <figure><img src="preview/ui_3925_before_after.png" alt="改前密排小字贴底导航与改后大标题白卡片图标方块悬浮导航的对照" loading="lazy">
-        <figcaption>改前 / 改后对照 · 大标题、白卡片、图标方块、悬浮胶囊导航</figcaption></figure>
+      <figure><img src="preview/ui_3925_before_after.png" alt="改前密排小字贴底导航与改后大标题白卡片无重复图标悬浮导航的对照" loading="lazy">
+        <figcaption>改前 / 改后对照 · 大标题、白卡片、悬浮胶囊导航</figcaption></figure>
       <figure><img src="preview/ui_3925_themes.png" alt="同一朗读页在浅色与深色主题下的对照" loading="lazy">
         <figcaption>浅色 / 深色两套主题都逐页画过，深色不崩</figcaption></figure>
     </div>
     <figure style="margin:0 0 20px"><img src="preview/ui_3925_fab.png"
-      alt="四个选项卡在白胶囊里，右下角独立蓝色圆加号是悬浮球开关，含开启与关闭两态" loading="lazy">
-      <figcaption>精髓：+ 与四 tab 胶囊分离，独立浮起，是悬浮球唯一开关</figcaption></figure>
+      alt="四个选项卡在白胶囊里，右下角独立红绿球是悬浮球开关，含绿台开与红台关两态" loading="lazy">
+      <figcaption>精髓：红绿球与四 tab 胶囊分离，独立浮起，是悬浮球唯一开关</figcaption></figure>
+    <figure style="margin:0 0 20px"><img src="preview/ui_3925_sheet.png"
+      alt="折叠菜单改成底部弹层：灰色遮罩、圆角白卡、选中项浅蓝底蓝色对勾、取消胶囊" loading="lazy">
+      <figcaption>折叠菜单 · 灰遮罩 + 底部白卡 + 浅蓝选中项 + 蓝色对勾 + 取消胶囊</figcaption></figure>
     <div class="note"><b>3.9.24 · 开关终于有椭圆底了</b>：旧版开关靠系统 tint 染色，轨道淡到几乎透明，
       截图里就只剩一个灰 / 蓝圆点，看不出开还是关。现在轨道与圆钮全部代码自绘 ——
       <b>关 = 灰色胶囊 + 白钮在左，开 = 实心蓝胶囊 + 白钮在右</b>，关掉 splitTrack、显式清空 tint，

@@ -58,7 +58,7 @@ E["docs/aoci.md"] = ("S", "S", 7, "说明 AOCI 认知层在本仓库的位置、
                      "-", "-", "本仓库已带索引；clone 后只运行 init --agent 补机器侧配置，禁止再跑 scan，否则 Baseline 冲突")
 E["docs/app-ui.md"] = ("S", "S", 8, "记录 App 内 UI 对齐 FluxDown 的设计依据、token 表、组件清单与渲染器用法",
                        "code:app/src/main/java/com/floating/combo/Theme.java,code:app/src/main/java/com/floating/combo/Ui.java,code:app/src/main/java/com/floating/combo/MainActivity.java,code:tools/render_ui.py",
-                       "-", "3.9.25 起 App 设置界面走这套设计语言；精髓是底部四个 tab 在一条白胶囊里、右下角蓝色圆 + 是独立浮起且不与胶囊相连的第二个按钮，这个 + 是悬浮球唯一开关，顶部状态卡不得再摆重复开关；把 tab 全塞进一条全宽胶囊或把 + 当第五个 tab 都是抹平结构；改 UI 必须同步本文与 verify_ui.py 断言；预览图是 PIL 代码自绘且从 Theme.java 读回色值，禁止用生图模型代替；业务电路零改动是硬约束")
+                       "-", "3.9.25 起 App 设置界面走这套设计语言；精髓有四条：① 底部四个 tab 在一条白胶囊里、右下角红绿球是独立浮起且不与胶囊相连的第二个按钮，绿台白字开/红台白字关，是悬浮球唯一开关，把 tab 全塞进全宽胶囊或把开关当第五个 tab 都是抹平结构；② 图标只在状态卡留一个，参数/开关/状态行纯文字，禁止每行塞同一个 glyphFor 映射导致一屏堆三四个相同图标；③ 无障碍权限只占一条行，右侧小胶囊状态，禁止复活占满整行的大蓝按钮 bAcc；④ 折叠菜单必须走挂 decor 的底部弹层（灰遮罩+drag handle+X+浅蓝选中蓝对勾+取消胶囊），禁止退回内联下拉；改 UI 必须同步本文与 verify_ui.py 断言；预览图是 PIL 代码自绘且从 Theme.java 读回浅深色值，禁止用生图模型代替；业务电路零改动是硬约束")
 E["tools/render_ui.py"] = ("S", "S", 7, "用 PIL 从 Theme.java 色值自绘四个设置页与改前改后对照预览",
                            "code:app/src/main/java/com/floating/combo/Theme.java,code:docs/app-ui.md", "-",
                            "check_tokens() 必须校验色值与 Theme.java 一致；改色板后要重跑本渲染器并人眼看图，绿色自检不证明好看")
