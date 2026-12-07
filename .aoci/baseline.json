@@ -32,10 +32,10 @@
       "size": 785
     },
     ".github/workflows/build-apk.yml": {
-      "normalized_sha256": "4a775107aa1703f283c8e1da79e581efa4d8ffc241879a0d09a1ba42878ceb39",
+      "normalized_sha256": "ff956266a6966ef6b81ca44863d880304142652798737f32f7abbe058bcec9d0",
       "role": "index",
-      "sha256": "4a775107aa1703f283c8e1da79e581efa4d8ffc241879a0d09a1ba42878ceb39",
-      "size": 7815
+      "sha256": "ff956266a6966ef6b81ca44863d880304142652798737f32f7abbe058bcec9d0",
+      "size": 7853
     },
     ".gitignore": {
       "normalized_sha256": "cd785a1d9069de2ae1b5ea1e01a21fc3f6de38714ae0af3c72b23a1f77573300",
@@ -464,6 +464,6 @@
       "size": 3001
     }
   },
-  "updated_at": "2026-12-07T15:08:45Z",
+  "updated_at": "2026-12-07T15:12:20Z",
   "version": 1
 }
