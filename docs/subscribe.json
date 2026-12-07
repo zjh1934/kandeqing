@@ -8,8 +8,8 @@
     {
       "id": "3.9.27",
       "title": "kandeqing-v3.9.27.apk · 看得清 3.9.27",
-      "date_modified": "2026-12-07T13:44:07Z",
-      "content_text": "看得清 3.9.27 安装包 · 665029 字节 · SHA256 23ad4873e6a0af9dbbbed716a938d592db7020b5d81f52b1e946d1768e294ddf",
+      "date_modified": "2026-12-07T13:44:14Z",
+      "content_text": "看得清 3.9.27 安装包 · 665029 字节 · SHA256 81cfd3719148b0fd9475b19a787ba1ea3c25651c0f5602050bf4e798acb58123",
       "url": "https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-v3.9.27.apk",
       "attachments": [
         {
@@ -21,7 +21,7 @@
       ],
       "_kandeqing": {
         "version": "3.9.27",
-        "sha256": "23ad4873e6a0af9dbbbed716a938d592db7020b5d81f52b1e946d1768e294ddf",
+        "sha256": "81cfd3719148b0fd9475b19a787ba1ea3c25651c0f5602050bf4e798acb58123",
         "size": 665029,
         "file": "kandeqing-v3.9.27.apk",
         "legacy": false
