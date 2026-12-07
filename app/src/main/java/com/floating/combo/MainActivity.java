@@ -16,10 +16,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
-import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -30,7 +28,8 @@ public class MainActivity extends Activity
 
     private Prefs prefs;
 
-    private Switch swBall;
+    private Ui.FabBall fabBall;
+    private View tvConn;
     private TextView tvState;
     private Button bAcc;
     private boolean syncSwitch = false;
@@ -94,8 +93,8 @@ public class MainActivity extends Activity
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int p = Ui.dp(this, 12);
-        root.setPadding(p, Ui.dp(this, 8), p, p);
+        int p = Ui.dp(this, 20);
+        root.setPadding(p, Ui.dp(this, 12), p, Ui.dp(this, 8));
         sv.addView(root);
 
         root.addView(masterControl(), Ui.lp(this, 0, 0, 0, Theme.GAP_GROUP));
@@ -161,8 +160,8 @@ public class MainActivity extends Activity
     protected void onResume() {
         super.onResume();
         refreshStatus();
-        if (swBall != null) {
-            swBall.postDelayed(new Runnable() {
+        if (fabBall != null) {
+            fabBall.postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     refreshStatus();
@@ -197,69 +196,49 @@ public class MainActivity extends Activity
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                Ui.dp(this, Theme.HIT + 8)));
-        int pad = Ui.dp(this, 12);
-        row.setPadding(pad, 0, pad, 0);
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        row.setMinimumHeight(Ui.dp(this, Theme.HIT + 28));
+        int pad = Ui.dp(this, Theme.CARD_PAD);
+        row.setPadding(pad, Ui.dp(this, 12), pad, Ui.dp(this, 12));
+        row.addView(Ui.iconTile(this, "悬浮球"), Ui.tileLp(this));
 
-        View dot = new View(this);
-        int ds = Ui.dp(this, 10);
-        dot.setBackgroundDrawable(Theme.circle(Theme.SUCCESS,
-                Ui.dp(this, 5), 0, 0));
-        row.addView(dot, new LinearLayout.LayoutParams(ds, ds));
-
-        TextView t = Ui.body(this, "悬浮球");
-        t.setPadding(Ui.dp(this, 12), 0, 0, 0);
-        row.addView(t, new LinearLayout.LayoutParams(
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        row.addView(texts, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        swBall = Ui.makeSwitch(this);
-        swBall.setContentDescription("悬浮球开关");
-        swBall.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(CompoundButton b, boolean checked) {
-                if (syncSwitch) {
-                    return;
-                }
-                if (!checked) {
-                    prefs.setBallOn(false);
-                    ComboService.refresh();
-                    postRefresh(b, 250);
-                    return;
-                }
-                prefs.setBallOn(true);
-                if (!accOn()) {
-                    Ui.toast(MainActivity.this,
-                            "球要挂在无障碍服务上，先去把它打开", false);
-                    openAccSettings();
-                    postRefresh(b, 250);
-                    return;
-                }
-                if (!ComboService.isRunning()) {
-                    Ui.toast(MainActivity.this,
-                            "服务被系统停掉了，去无障碍里关一次再开", false);
-                    openAccSettings();
-                    postRefresh(b, 250);
-                    return;
-                }
-                ComboService.refresh();
-                postRefresh(b, 350);
-            }
-        });
-        row.addView(swBall);
-        c.addView(row);
+        texts.addView(Ui.body(this, "悬浮球"));
+        TextView sub = Ui.text(this, "两个独立小球 · 右下角 + 一键开关",
+                12, Theme.TEXT_2, false);
+        texts.addView(sub);
 
         tvState = Ui.caption(this, "");
-        tvState.setPadding(pad, Ui.dp(this, 4), pad, Ui.dp(this, 4));
+        tvState.setPadding(0, Ui.dp(this, 4), 0, 0);
         tvState.setVisibility(View.GONE);
-        c.addView(tvState);
+        texts.addView(tvState);
+
+        LinearLayout badge = new LinearLayout(this);
+        badge.setOrientation(LinearLayout.HORIZONTAL);
+        badge.setGravity(Gravity.CENTER_VERTICAL);
+        View d = new View(this);
+        int ds = Ui.dp(this, 4);
+        d.setBackgroundDrawable(Theme.circle(Theme.SUCCESS,
+                Ui.dp(this, 4), 0, 0));
+        badge.addView(d, new LinearLayout.LayoutParams(ds, ds));
+        TextView ct = Ui.text(this, "已连接", 12, Theme.SUCCESS, true);
+        ct.setPadding(Ui.dp(this, 6), 0, 0, 0);
+        badge.addView(ct);
+        row.addView(badge);
+        tvConn = badge;
+
+        c.addView(row);
 
         bAcc = new Button(this);
         bAcc.setAllCaps(false);
-        bAcc.setTextSize(13);
+        bAcc.setTextSize(15);
         bAcc.setTextColor(Theme.ON_ACCENT);
         bAcc.setBackgroundDrawable(Theme.rounded(Theme.ACCENT,
-                Ui.dp(this, Theme.CTRL_R), 0, 0));
-        bAcc.setMinimumHeight(Ui.dp(this, 40));
+                Ui.dp(this, 24), 0, 0));
+        bAcc.setMinimumHeight(Ui.dp(this, 46));
         bAcc.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -273,6 +252,35 @@ public class MainActivity extends Activity
         bAcc.setVisibility(View.GONE);
         c.addView(bAcc, blp);
         return c;
+    }
+
+    private void setBallOn(boolean on) {
+        if (syncSwitch) {
+            return;
+        }
+        if (!on) {
+            prefs.setBallOn(false);
+            ComboService.refresh();
+            postRefresh(fabBall, 250);
+            return;
+        }
+        prefs.setBallOn(true);
+        if (!accOn()) {
+            Ui.toast(MainActivity.this,
+                    "球要挂在无障碍服务上，先去把它打开", false);
+            openAccSettings();
+            postRefresh(fabBall, 250);
+            return;
+        }
+        if (!ComboService.isRunning()) {
+            Ui.toast(MainActivity.this,
+                    "服务被系统停掉了，去无障碍里关一次再开", false);
+            openAccSettings();
+            postRefresh(fabBall, 250);
+            return;
+        }
+        ComboService.refresh();
+        postRefresh(fabBall, 350);
     }
 
     private void openAccSettings() {
@@ -301,8 +309,9 @@ public class MainActivity extends Activity
                 + " 服务=" + running);
 
         syncSwitch = true;
-        swBall.setChecked(acc && prefs.ballOn());
+        fabBall.setOn(acc && prefs.ballOn());
         syncSwitch = false;
+        tvConn.setVisibility(acc && running ? View.VISIBLE : View.GONE);
 
         if (acc && running) {
             tvState.setVisibility(View.GONE);
@@ -335,21 +344,34 @@ public class MainActivity extends Activity
 
     private View bottomNav() {
         LinearLayout wrap = new LinearLayout(this);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.setBackgroundColor(Theme.RAISED);
-
-        View line = new View(this);
-        line.setBackgroundColor(Theme.DIVIDER);
-        wrap.addView(line, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                Math.max(1, Ui.dp(this, 1))));
+        wrap.setOrientation(LinearLayout.HORIZONTAL);
+        wrap.setGravity(Gravity.BOTTOM);
+        wrap.setBackgroundColor(Theme.BASE);
+        wrap.setPadding(Ui.dp(this, 20), Ui.dp(this, 8),
+                Ui.dp(this, 20), Ui.dp(this, 16));
 
         navRow = new LinearLayout(this);
         navRow.setOrientation(LinearLayout.HORIZONTAL);
-        navRow.setPadding(Ui.dp(this, 8), Ui.dp(this, 6),
-                Ui.dp(this, 8), Ui.dp(this, 6));
+        navRow.setBackgroundDrawable(Theme.rounded(Theme.RAISED,
+                Ui.dp(this, 24), Theme.DIVIDER, Ui.dp(this, 1)));
+        navRow.setPadding(Ui.dp(this, 6), Ui.dp(this, 6),
+                Ui.dp(this, 6), Ui.dp(this, 6));
         rebuildNav();
-        wrap.addView(navRow);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.rightMargin = Ui.dp(this, 12);
+        wrap.addView(navRow, nlp);
+
+        fabBall = new Ui.FabBall(this);
+        fabBall.setContentDescription("悬浮球开关");
+        fabBall.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                setBallOn(!prefs.ballOn());
+                refreshStatus();
+            }
+        });
+        wrap.addView(fabBall);
         return wrap;
     }
 
@@ -407,6 +429,7 @@ public class MainActivity extends Activity
 
     private LinearLayout pageRead() {
         LinearLayout page = pageColumn();
+        page.addView(Ui.pageTitle(this, "朗读"));
 
         spEngine = Ui.selectRow(this, "语音引擎");
         spVoice = Ui.selectRow(this, "音色");
@@ -611,6 +634,7 @@ public class MainActivity extends Activity
 
     private LinearLayout pageZoom() {
         LinearLayout page = pageColumn();
+        page.addView(Ui.pageTitle(this, "放大"));
 
         zoomPreview = new ZoomPreview(this);
         zoomPreview.apply(prefs.scale());
@@ -674,6 +698,7 @@ public class MainActivity extends Activity
 
     private LinearLayout pageBall() {
         LinearLayout page = pageColumn();
+        page.addView(Ui.pageTitle(this, "悬浮球"));
 
         page.addView(Ui.group(this, "外观",
                 Ui.sliderRow(this, "大小", 36, 88, prefs.sizeDp(),
@@ -808,6 +833,7 @@ public class MainActivity extends Activity
 
     private LinearLayout pageMore() {
         LinearLayout page = pageColumn();
+        page.addView(Ui.pageTitle(this, "更多"));
 
         page.addView(Ui.group(this, "外观",
                 Ui.segmentRow(this, prefs.themeMode(), new OnValue() {

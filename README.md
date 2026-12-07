@@ -6,7 +6,7 @@
 
 **不联网 · 不上传 · 不用 OCR · 不学手势 · 两个球 · 免费开源**
 
-[![版本](https://img.shields.io/badge/version-3.9.24-2F6BFF)](https://github.com/zjh1934/kandeqing/releases/latest)
+[![版本](https://img.shields.io/badge/version-3.9.25-2F6BFF)](https://github.com/zjh1934/kandeqing/releases/latest)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84)](https://github.com/zjh1934/kandeqing)
 [![网络权限](https://img.shields.io/badge/no%20internet%20permission-0-critical)](https://github.com/zjh1934/kandeqing/blob/main/app/src/main/AndroidManifest.xml)
 [![协议](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -39,6 +39,17 @@
 Android 10 起系统不允许后台应用读剪贴板，所以绿球点击时靠无障碍焦点窗口
 临时取得读取资格，不截图、不走 OCR、不联网；剪贴板内容只在本地交给语音引擎，
 日志不记正文。Android 13 起系统自己会弹「已读取剪贴板」提示，属系统行为。
+
+**3.9.25 设置界面重做**：按你给的那套下载器界面把 App 内 UI 整个对齐了 ——
+浅冷灰底 + 纯白大圆角卡片、卡片外灰色分组标题、每行左侧线性图标方块、
+超大页面标题（朗读 / 放大 / 悬浮球 / 更多）、主副标题层级、蓝色胶囊按钮、
+底部悬浮白胶囊导航（选中态浅蓝高亮）。字号层级拉开（正文 16 / 说明 12 / 标题 32），
+组距与行高加大，滑块行改成「图标 + 纵向内容」两段式，不再被裁。
+**最关键的是底部结构**：四个选项卡在一条白胶囊里，右下角蓝色圆 **+** 是独立浮起、
+和胶囊不相连的第二个按钮 —— 它就是悬浮球总开关（点一下开 / 关，蓝底白 + 带绿点＝运行中），
+顶部状态卡只显示「已连接」，不再重复摆开关。
+**所有业务逻辑一行没动**：开关回调、Prefs、抓字、放大、球心对齐、剪贴板链路、TTS、
+诊断日志全原样。14 张页面预览、改前/改后与 FAB 两态对照见 [docs/app-ui.md](docs/app-ui.md)。
 
 **3.9.24 设置页开关**：开关不再靠系统 tint 染色 —— 旧版轨道颜色太淡、部分 ROM 上几乎透明，
 只剩一个灰/蓝圆点，看不出是开关。现在轨道与圆钮全部代码自绘：关闭态是**明确的灰色胶囊底 +
@@ -102,7 +113,7 @@ flowchart LR
 
 ## 装上就能用
 
-**👉 [下载最新版 APK](https://github.com/zjh1934/kandeqing/releases/latest)**（在 Assets 里点 `kandeqing-v3.9.24.apk`）
+**👉 [下载最新版 APK](https://github.com/zjh1934/kandeqing/releases/latest)**（在 Assets 里点 `kandeqing-v3.9.25.apk`）
 
 1. 点开下载好的文件 → 提示「未知来源」时选 **允许 / 继续**（安卓对所有非商店应用的统一提醒，不是软件有问题）
 2. 装完打开 → 按首页提示去 **设置 → 无障碍 → 看得清 → 打开**
@@ -243,7 +254,7 @@ flowchart LR
 
 **② 「直接下载 / 新建下载任务」框**（文件直链，不是 feed）：
 
-- **主推**（实测已是 3.9.24、无 CDN 缓存滞后、不重定向、链接永不变）：[https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk](https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk)
+- **主推**（实测已是 3.9.25、无 CDN 缓存滞后、不重定向、链接永不变）：[https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk](https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk)
 - 备用（jsDelivr）：[https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk) —— 同名文件在 CDN 边缘可能滞后一版；要最新版就从订阅里选第一条 3.9.23，那条走版本化路径，不受缓存影响
 - 备用 B（GitHub Pages 托管）：[https://zjh1934.github.io/kandeqing/kandeqing-latest.apk](https://zjh1934.github.io/kandeqing/kandeqing-latest.apk)
 - Release 资产直链（会 302 到签名地址）：[https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk](https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk)

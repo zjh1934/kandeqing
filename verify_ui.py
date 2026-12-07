@@ -1,8 +1,9 @@
 """
-3.9.24 开关胶囊轨道与 UI 自检。
+3.9.25 UI 自检：对齐 FluxDown 的设计语言 + 保留既有功能门禁。
 
-静态断言：明朗七色、实心不透明、对比描边、绿球、主题强调色、
-安装包拼音命名、层级常量、字号、试听归组、版本号、订阅资产名。两遍全绿才算过。
+静态断言：浅冷灰底 / 纯白大圆角卡片 / 图标方块 / 超大页标题 / 悬浮胶囊导航 /
+开关自绘轨道、明朗七色、实心不透明、对比描边、绿球、安装包拼音命名、
+层级常量、试听归组、版本号、订阅资产名、预览渲染器与 Theme 同源。两遍全绿才算过。
 """
 import io, os, re, sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -50,12 +51,18 @@ def c_green():
             and "rim.setColor(Color.WHITE)" in t
             and "r * 0.93f" in t), ""
 
-@case("主题强调色跟随新球色：深亮蓝 / 浅沉蓝 / 亮绿")
+@case("FluxDown 色板：浅冷灰底 / 纯白卡片 / 浅蓝图标底 / 蓝强调")
 def c_accent():
     t = rd("Theme.java")
-    return ("0xFF1E7BFF" in t and "0xFF2F6BFF" in t
-            and "0xFF00B578" in t
-            and "0xFF6FA8CF" not in t and "0xFF3F6FA8" not in t), ""
+    light = t[t.find("} else {"):]
+    want = ["BASE = 0xFFF6F8FB", "RAISED = 0xFFFFFFFF",
+            "ICON_BG = 0xFFF1F5FB", "DIVIDER = 0xFFEDF0F5",
+            "ACCENT = 0xFF2F6BFF", "ACCENT_SOFT = 0xFFE8F0FF",
+            "TEXT = 0xFF171B22", "TEXT_2 = 0xFF8A93A0",
+            "SUCCESS = 0xFF00B578"]
+    miss = [x for x in want if x not in light]
+    return ("0xFF6FA8CF" not in t and "0xFF3F6FA8" not in t
+            and "0xFF5B8DFF" in t and not miss), miss
 
 @case("安装包统一拼音版本号命名")
 def c_filename():
@@ -65,28 +72,35 @@ def c_filename():
             and "apk/看得清-$VER.apk" not in w and "apk/看得清-$VER.apk" not in b
             and 'NAME="kanqing-$VER.apk"' not in w), ""
 
-@case("层级收紧：行高 / 组距 / 圆角 / 命中区")
+@case("大留白层级：组距 / 大圆角 / 图标方块 / 行高 / 滑块不再被裁")
 def c_density():
     t = rd("Theme.java")
-    want = ["GAP_GROUP = 8","CARD_R = 12","HIT = 44","ROW_SELECT = 44",
-            "ROW_SWITCH = 44","ROW_ACTION = 44","ROW_SLIDER = 48",
-            "ROW_CHIPS = 56","ROW_QR = 132"]
+    want = ["GAP_GROUP = 18","CARD_R = 20","TILE_R = 12","TILE = 40",
+            "TITLE_XL = 32","CARD_PAD = 16","HIT = 48",
+            "ROW_SELECT = 56","ROW_SWITCH = 56","ROW_ACTION = 56",
+            "ROW_SLIDER = 64","ROW_CHIPS = 64","ROW_QR = 140","NAV_H = 62"]
     miss = [x for x in want if x not in t]
     return not miss, miss
 
-@case("字号降级：正文 13 / 说明 11 / 组标题 12 且用 TEXT_2")
+@case("字号层级拉开：超大页标题 / 正文 16 / 说明 12 / 组标题 13")
 def c_type():
     t = rd("Ui.java")
-    return ("return text(c, s, 13, Theme.TEXT, false);" in t
-            and "return text(c, s, 11, Theme.TEXT_2, false);" in t
-            and "text(c, title, 12, Theme.TEXT_2, true)" in t
-            and "dp(c, 2), dp(c, 12)" in t
-            and "hlp.topMargin = dp(c, 6);" in t), ""
+    return ("return text(c, s, 16, Theme.TEXT, false);" in t
+            and "return text(c, s, 12, Theme.TEXT_2, false);" in t
+            and "text(c, title, 13, Theme.TEXT_2, true)" in t
+            and "text(c, s, Theme.TITLE_XL, Theme.TEXT, true)" in t
+            and "hlp.topMargin = dp(c, 18);" in t
+            and "dp(c, 2), dp(c, 12)" not in t), ""
 
-@case("主开关唯一强调 + 长说明压一行 + 试听并入声音组")
+@case("四个页面都有大标题 + 状态卡指向右下角 + + 试听归组")
 def c_page():
     t = rd("MainActivity.java")
-    return ("Ui.dp(this, Theme.HIT + 8)))" in t
+    titles = ['Ui.pageTitle(this, "朗读")', 'Ui.pageTitle(this, "放大")',
+              'Ui.pageTitle(this, "悬浮球")', 'Ui.pageTitle(this, "更多")']
+    return (all(x in t for x in titles)
+            and "Ui.iconTile(this, " in t
+            and "两个独立小球 · 右下角 + 一键开关" in t
+            and "已连接" in t
             and "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容" in t
             and 'Ui.group(this, "声音",\n                spEngine, spVoice, spScope, btnTry)' in t
             and "page.addView(btnTry, Ui.lp" not in t
@@ -131,10 +145,89 @@ def c_voice():
             and "TtsManager.saveVoice(MainActivity.this, name)" in t
             and "else if (TtsManager.isReady())" in t), ""
 
-@case("版本 3.9.24 / versionCode 54")
+@case("独立 + FAB 是悬浮球唯一开关，业务电路一条不少")
+def c_fab():
+    u = rd("Ui.java")
+    m = rd("MainActivity.java")
+    t = rd("Theme.java")
+    checks = {
+        "FAB 组件存在": "public static final class FabBall extends android.widget.FrameLayout" in u,
+        "PLUS 图标": "public static final int PLUS = 21" in u and "kind == PLUS" in u,
+        "开态蓝底白加号": "v ? Theme.ACCENT : Theme.RAISED" in u
+                     and "v ? Theme.ON_ACCENT : Theme.TEXT_3" in u,
+        "运行角标随状态": "dot.setVisibility(v ? View.VISIBLE : View.GONE)" in u,
+        "浮起阴影": "setElevation(dp(c, 4))" in u,
+        "尺寸常量": "FAB = 56" in t and "FAB_R = 28" in t,
+        "点击切换": "setBallOn(!prefs.ballOn());" in m and "refreshStatus();" in m,
+        "无障碍校验没丢": '"球要挂在无障碍服务上，先去把它打开"' in m
+                    and '"服务被系统停掉了，去无障碍里关一次再开"' in m,
+        "服务刷新没丢": "ComboService.refresh();" in m and "ComboService.isRunning()" in m,
+        "设置/回读没丢": "prefs.setBallOn(false)" in m and "prefs.setBallOn(true)" in m,
+        "回环保护没丢": "syncSwitch" in m and "fabBall.setOn(acc && prefs.ballOn());" in m,
+        "状态卡不再重复开关": "tvConn.setVisibility" in m and "Ui.makeSwitch(this)" not in m,
+        "设置页开关仍用工厂": "makeSwitch(c)" in u and "switchRow" in u,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, bad
+
+
+@case("版本 3.9.25 / versionCode 55")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
-    return ("versionCode 54" in g and 'versionName "3.9.24"' in g), ""
+    return ("versionCode 55" in g and 'versionName "3.9.25"' in g), ""
+
+@case("对齐 FluxDown：图标方块 / 悬浮胶囊导航 / 胶囊按钮 / 分组卡片")
+def c_fluxdown():
+    u = rd("Ui.java")
+    m = rd("MainActivity.java")
+    checks = {
+        "图标方块工厂": "public static View iconTile(Context c, String label)" in u,
+        "图标按标签映射": "public static int glyphFor(String label)" in u
+                        and "GlyphView.SPEAKER" in u and "GlyphView.CLIP" in u,
+        "线性图标扩展": all(("public static final int %s" % k) in u
+                        for k in ["SPEAKER","SLIDER","CLIP","PALETTE","SETTINGS",
+                                  "DOC","SHIELD","SEARCH","POWER","LINK","BELL"]),
+        "每行都带图标": all(x in u for x in
+                      ["row.addView(iconTile(c, labelText), tileLp(c));",
+                       "r.addView(iconTile(c, label), tileLp(c));"]),
+        "分组标题去掉蓝竖条": "View bar = new View(c);" not in u
+                        and "hlp.leftMargin = dp(c, 6);" in u,
+        "白卡片大圆角": "dp(c, Theme.CARD_R)" in u and "CARD_R = 20" in rd("Theme.java"),
+        "胶囊主按钮": "dp(c, 26), 0, 0" in u,
+        "四 tab 胶囊导航": 'Theme.rounded(Theme.RAISED,\n                Ui.dp(this, 24), Theme.DIVIDER' in m
+                    and "wrap.setBackgroundColor(Theme.BASE);" in m
+                    and "View line = new View(this);" not in m,
+        "FAB 与胶囊是兄弟且分离": "wrap.setOrientation(LinearLayout.HORIZONTAL);" in m
+                          and "nlp.rightMargin = Ui.dp(this, 12);" in m
+                          and "wrap.addView(navRow, nlp);" in m
+                          and "wrap.addView(fabBall);" in m
+                          and "navRow.addView(fabBall" not in m,
+        "选中态浅蓝圆角": "dp(c, 18), 0, 0" in u,
+        "留白加大": "int p = Ui.dp(this, 20);" in m,
+        "业务电路不动": "syncSwitch" in m and "prefs.setBallOn" in m
+                   and "ComboService.refresh()" in m,
+    }
+    bad = [k for k,v in checks.items() if not v]
+    return not bad, bad
+
+@case("预览渲染器与 Theme 深浅同源，且 14 张预览图都已产出")
+def c_preview():
+    r = os.path.join(ROOT, "tools", "render_ui.py")
+    if not os.path.exists(r):
+        return False, "缺 tools/render_ui.py"
+    t = io.open(r, encoding="utf-8").read()
+    names = ["ui_3925_read.png", "ui_3925_zoom.png", "ui_3925_ball.png",
+             "ui_3925_more.png", "ui_3925_all.png", "ui_3925_before_after.png",
+             "ui_3925_dark_read.png", "ui_3925_dark_zoom.png",
+             "ui_3925_dark_ball.png", "ui_3925_dark_more.png",
+             "ui_3925_dark_all.png", "ui_3925_themes.png",
+             "ui_3925_fab.png", "ui_3925_dark_fab.png"]
+    missing = [n for n in names
+               if not os.path.exists(os.path.join(ROOT, "docs", "preview", n))]
+    return ("check_tokens()" in t and "TOKEN_EXPECT" in t
+            and "DARK_EXPECT" in t and "def set_palette" in t
+            and "VIEW_H = 900" in t and "def check_tokens" in t
+            and not missing), missing
 
 @case("设置页开关有自绘椭圆胶囊轨道，不再靠 tint 染色")
 def c_switch_track():
@@ -153,7 +246,9 @@ def c_switch_track():
         "不再 tint 染色": "setThumbTintList(null)" in seg and "setTrackTintList(null)" in seg
                         and "new ColorStateList" not in u and "setThumbTintList(new" not in m,
         "尺寸常量": all(x in t for x in ["SWITCH_W = 48","SWITCH_H = 28","SWITCH_THUMB = 22"]),
-        "首页主开关也用工厂": "swBall = Ui.makeSwitch(this);" in m,
+        "主开关已搬去独立 FAB": "Ui.FabBall" in m
+                          and "swBall" not in m
+                          and "Ui.makeSwitch(this)" not in m,
         "整行可点": "r.setOnClickListener" in u[u.find("public static LinearLayout switchRow"):u.find("public static LinearLayout actionRow")],
         "回调电路不动": "cb.on(on)" in u and "syncSwitch" in m,
     }

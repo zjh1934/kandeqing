@@ -6,7 +6,7 @@
 
 **No internet permission · No OCR · No account · No gestures to memorize · Two balls · Free & open source**
 
-[![version](https://img.shields.io/badge/version-3.9.24-2F6BFF)](https://github.com/zjh1934/kandeqing/releases/latest)
+[![version](https://img.shields.io/badge/version-3.9.25-2F6BFF)](https://github.com/zjh1934/kandeqing/releases/latest)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84)](https://github.com/zjh1934/kandeqing)
 [![no internet permission](https://img.shields.io/badge/no%20internet%20permission-0-critical)](https://github.com/zjh1934/kandeqing/blob/main/app/src/main/AndroidManifest.xml)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -40,6 +40,21 @@ Android 10+ blocks background clipboard reads, so the green ball briefly obtains
 an accessibility focus window to read. No screenshots, no OCR, no network;
 clipboard text stays on device and is never written to logs. Android 13+ may show
 its own "app read clipboard" toast — that is a system behavior.
+
+**3.9.25 settings UI rebuilt**: the in-app UI now follows the same design
+language as the downloader you liked — cool near-white background, large pure-white
+rounded cards, grey group labels outside the cards, a lined icon tile on every row,
+oversized page titles (Read / Zoom / Ball / More), clear title/subtitle hierarchy,
+blue pill buttons, and a floating white capsule bottom nav with a pale-blue active
+state. Type scale is widened (body 16 / caption 12 / title 32), spacing is more
+generous, and slider rows use a two-part layout so nothing gets clipped.
+The key detail is the bottom bar: **four tabs sit inside one white capsule, while the
+blue circular + at the lower right is a separate floating button, not the fifth tab**.
+That + is the master on/off switch for the floating balls (tap to toggle; blue with a
+green dot = running, outlined white with a grey + = off). The status card on top only
+shows "connected" and no longer duplicates the switch.
+**No business logic changed**: switch callbacks, Prefs, text grabbing, zoom, ball
+centering, clipboard chain, TTS and diagnostics are untouched. See [docs/app-ui.md](docs/app-ui.md).
 
 **3.9.24 settings switches**: the track is no longer a tinted, nearly invisible
 system drawable that left only a grey/blue dot. Both track and thumb are now drawn in
@@ -102,7 +117,7 @@ same file but may still show the old single-entry feed — always subscribe with
 
 **2) "New download / direct file" field** (a file URL, not a feed):
 
-- **Recommended** (verified 3.9.24, no CDN staleness, no redirect, permanent): [https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk](https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk)
+- **Recommended** (verified 3.9.25, no CDN staleness, no redirect, permanent): [https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk](https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk)
 - Fallback (jsDelivr): [https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk) — a same-named file can be one release behind at the CDN edge; for the newest, pick the first entry (3.9.23) in the feed, which uses a versioned path with no cache.
 - Fallback B (GitHub Pages): [https://zjh1934.github.io/kandeqing/kandeqing-latest.apk](https://zjh1934.github.io/kandeqing/kandeqing-latest.apk)
 - Release asset (302 to a signed URL): [https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk](https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk)
@@ -157,7 +172,7 @@ That is a chosen boundary, not an unfinished feature — use an OCR-based tool i
 
 ## Install
 
-**[Download the latest APK](https://github.com/zjh1934/kandeqing/releases/latest)** (`kandeqing-v3.9.24.apk` under Assets).
+**[Download the latest APK](https://github.com/zjh1934/kandeqing/releases/latest)** (`kandeqing-v3.9.25.apk` under Assets).
 
 1. Open the downloaded file; if Android warns about unknown sources, choose **Allow / Continue** (standard for any sideloaded app).
 2. Open the app, then go to **Settings → Accessibility → KanDeQing → On**.

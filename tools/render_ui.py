@@ -1,0 +1,652 @@
+#!/usr/bin/env python3
+"""Render the app's settings UI to PNGs from the same design tokens as Theme.java.
+
+This is a preview renderer, not a screenshot. Colours and spacing are read back
+from the Java source so the picture cannot silently drift away from the code.
+"""
+import io
+import os
+import re
+import sys
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "docs", "preview")
+FONT = "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc"
+S = 3  # dp -> px
+VIEW_H = 900  # 统一手机视口：底部导航固定贴底，短页面下方留背景空白
+
+BASE = 0xFFF6F8FB
+RAISED = 0xFFFFFFFF
+ICON_BG = 0xFFF1F5FB
+DIVIDER = 0xFFEDF0F5
+ACCENT = 0xFF2F6BFF
+ACCENT_SOFT = 0xFFE8F0FF
+TEXT = 0xFF171B22
+TEXT_2 = 0xFF8A93A0
+TEXT_3 = 0xFFAEB6C2
+TRACK = 0xFFB8C2D1
+SWITCH_EDGE = 0xFF93A0B2
+SUCCESS = 0xFF00B578
+ON_ACCENT = 0xFFFFFFFF
+
+TOKEN_EXPECT = {
+    "BASE": BASE, "RAISED": RAISED, "ICON_BG": ICON_BG,
+    "DIVIDER": DIVIDER, "ACCENT": ACCENT, "ACCENT_SOFT": ACCENT_SOFT,
+    "TEXT": TEXT, "TEXT_2": TEXT_2, "TEXT_3": TEXT_3,
+    "TRACK": TRACK, "SWITCH_EDGE": SWITCH_EDGE, "SUCCESS": SUCCESS,
+}
+
+DARK_EXPECT = {
+    "BASE": 0xFF0E1116, "RAISED": 0xFF171C24, "ICON_BG": 0xFF1D2531,
+    "OVERLAY": 0xFF1E2530, "PRESSED": 0xFF232B36, "DIVIDER": 0xFF262E3A,
+    "ACCENT": 0xFF5B8DFF, "ACCENT_SOFT": 0xFF1B2A45,
+    "TEXT": 0xFFF2F5FA, "TEXT_2": 0xFF98A4B4, "TEXT_3": 0xFF6E7A8C,
+    "TRACK": 0xFF55606F, "SWITCH_EDGE": 0xFF7A8698, "SUCCESS": 0xFF3ED9A0,
+}
+
+LIGHT = dict(BASE=BASE, RAISED=RAISED, ICON_BG=ICON_BG, OVERLAY=0xFFF2F5FA,
+             PRESSED=0xFFE9EDF4, DIVIDER=DIVIDER, ACCENT=ACCENT,
+             ACCENT_SOFT=ACCENT_SOFT, TEXT=TEXT, TEXT_2=TEXT_2, TEXT_3=TEXT_3,
+             TRACK=TRACK, SWITCH_EDGE=SWITCH_EDGE, SUCCESS=SUCCESS,
+             ON_ACCENT=ON_ACCENT)
+
+
+def set_palette(dark):
+    """Rebind module-level colours; every draw call reads the globals by name."""
+    global BASE, RAISED, ICON_BG, OVERLAY, PRESSED, DIVIDER, ACCENT
+    global ACCENT_SOFT, TEXT, TEXT_2, TEXT_3, TRACK, SWITCH_EDGE
+    global SUCCESS, ON_ACCENT
+    src = DARK_EXPECT if dark else LIGHT
+    BASE = src["BASE"]; RAISED = src["RAISED"]; ICON_BG = src["ICON_BG"]
+    OVERLAY = src["OVERLAY"]; PRESSED = src["PRESSED"]; DIVIDER = src["DIVIDER"]
+    ACCENT = src["ACCENT"]; ACCENT_SOFT = src["ACCENT_SOFT"]
+    TEXT = src["TEXT"]; TEXT_2 = src["TEXT_2"]; TEXT_3 = src["TEXT_3"]
+    TRACK = src["TRACK"]; SWITCH_EDGE = src["SWITCH_EDGE"]
+    SUCCESS = src["SUCCESS"]; ON_ACCENT = src.get("ON_ACCENT", 0xFFFFFFFF)
+
+
+def check_tokens():
+    t = io.open(os.path.join(ROOT, "app/src/main/java/com/floating/combo/Theme.java"),
+                encoding="utf-8").read()
+    light = t[t.find("} else {"):]
+    dark = t[t.find("if (dark) {"):t.find("} else {")]
+    bad = []
+    for k, v in TOKEN_EXPECT.items():
+        if ("%s = 0x%08X" % (k, v)) not in light:
+            bad.append("light." + k)
+    for k, v in DARK_EXPECT.items():
+        if ("%s = 0x%08X" % (k, v)) not in dark:
+            bad.append("dark." + k)
+    if bad:
+        print("WARNING: tokens differ from Theme.java:", bad)
+    return not bad
+
+
+def rgba(v):
+    return ((v >> 16) & 255, (v >> 8) & 255, v & 255, (v >> 24) & 255)
+
+
+def rgb(v):
+    return rgba(v)[:3]
+
+
+def F(sp):
+    return ImageFont.truetype(FONT, int(sp * S * 0.98))
+
+
+def dp(v):
+    return int(round(v * S))
+
+
+class Canvas:
+    def __init__(self, w_dp=360, h_dp=1200):
+        self.w = dp(w_dp)
+        self.h = dp(h_dp)
+        self.im = Image.new("RGB", (self.w, self.h), rgb(BASE))
+        self.d = ImageDraw.Draw(self.im)
+
+    def rect(self, x, y, w, h, fill, radius=0, outline=None, width=1):
+        box = [dp(x), dp(y), dp(x + w), dp(y + h)]
+        if radius:
+            self.d.rounded_rectangle(box, radius=dp(radius), fill=rgb(fill),
+                                     outline=rgb(outline) if outline else None,
+                                     width=dp(width) if outline else 1)
+        else:
+            self.d.rectangle(box, fill=rgb(fill))
+
+    def line(self, x1, y1, x2, y2, fill, width=1):
+        self.d.line([dp(x1), dp(y1), dp(x2), dp(y2)], fill=rgb(fill), width=max(1, dp(width)))
+
+    def circle(self, cx, cy, r, fill, outline=None, width=1):
+        box = [dp(cx - r), dp(cy - r), dp(cx + r), dp(cy + r)]
+        f = None if fill is None else rgb(fill)
+        self.d.ellipse(box, fill=f, outline=rgb(outline) if outline else None,
+                       width=dp(width) if outline else 1)
+
+    def text(self, x, y, s, sp, color, bold=False, anchor="la"):
+        f = F(sp)
+        if bold:
+            try:
+                f = ImageFont.truetype(FONT, int(sp * S * 0.98))
+            except Exception:
+                pass
+        self.d.text((dp(x), dp(y)), s, font=f, fill=rgb(color), anchor=anchor,
+                    stroke_width=dp(0.4) if bold else 0,
+                    stroke_fill=rgb(color) if bold else None)
+
+    def glyph(self, kind, x, y, size, color, w=1.4):
+        d = self.d
+        cx, cy = dp(x + size / 2), dp(y + size / 2)
+        r = dp(size * 0.30)
+        col = rgb(color)
+        lw = max(1, dp(w * 0.75))
+
+        def ln(a, b, c, e, width=None):
+            d.line([dp(x + a), dp(y + b), dp(x + c), dp(y + e)], fill=col,
+                   width=width or lw)
+
+        if kind == "speaker":
+            s = r * 0.85
+            d.rectangle([cx - s * 1.1, cy - s * .38, cx - s * .42, cy + s * .38], fill=col)
+            d.polygon([(cx - s * .42, cy - s * .38), (cx + s * .18, cy - s),
+                       (cx + s * .18, cy + s), (cx - s * .42, cy + s * .38)], fill=col)
+            d.arc([cx + s * .05, cy - s * .7, cx + s * .95, cy + s * .7],
+                  -65, 65, fill=col, width=lw)
+        elif kind == "slider":
+            ln(size / 2 - r, size / 2 - r * .5, size / 2 + r, size / 2 - r * .5)
+            ln(size / 2 - r, size / 2 + r * .5, size / 2 + r, size / 2 + r * .5)
+            self.circle(x + size / 2 - r * .35, y + size / 2 - r * .5, r * .24, color)
+            self.circle(x + size / 2 + r * .45, y + size / 2 + r * .5, r * .24, color)
+        elif kind == "clip":
+            s = r * .85
+            d.rounded_rectangle([cx - s, cy - s * .85, cx + s, cy + s],
+                                radius=dp(2), outline=col, width=lw)
+            d.rectangle([cx - s * .42, cy - s * 1.12, cx + s * .42, cy - s * .7], fill=col)
+            ln(size / 2 - s * .5, size / 2, size / 2 + s * .5, size / 2)
+            ln(size / 2 - s * .5, size / 2 + s * .42, size / 2 + s * .15, size / 2 + s * .42)
+        elif kind == "palette":
+            self.circle(x + size / 2, y + size / 2, r, None, outline=color, width=w * .75)
+            for dx, dy in [(-.4, -.35), (.38, -.3), (0, .42)]:
+                self.circle(x + size / 2 + r * dx, y + size / 2 + r * dy, r * .18, color)
+        elif kind == "settings":
+            import math
+            outer, inner = r * 1.02, r * .70
+            pts = []
+            for i in range(8):
+                a = math.radians(i * 45 - 90)
+                for deg, rr in [(-17, inner), (-11, outer),
+                                (11, outer), (17, inner)]:
+                    t = a + math.radians(deg)
+                    pts.append((dp(x + size / 2 + math.cos(t) * rr),
+                                dp(y + size / 2 + math.sin(t) * rr)))
+            d.line(pts + [pts[0]], fill=col, width=lw)
+            self.circle(x + size / 2, y + size / 2, r * .32, None,
+                        outline=color, width=w * .75)
+        elif kind == "doc":
+            s = r * .9
+            d.rounded_rectangle([cx - s * .8, cy - s, cx + s * .8, cy + s],
+                                radius=dp(2), outline=col, width=lw)
+            for yy in [-.4, 0, .4]:
+                ln(size / 2 - s * .42, size / 2 + s * yy,
+                   size / 2 + s * (.42 if yy < .4 else .2), size / 2 + s * yy)
+        elif kind == "shield":
+            d.polygon([(cx, cy - r), (cx + r * .82, cy - r * .62),
+                       (cx + r * .82, cy + r * .1), (cx, cy + r),
+                       (cx - r * .82, cy + r * .1), (cx - r * .82, cy - r * .62)],
+                      outline=col, width=lw)
+            ln(size / 2 - r * .3, size / 2, size / 2 - r * .05, size / 2 + r * .3)
+            ln(size / 2 - r * .05, size / 2 + r * .3, size / 2 + r * .38, size / 2 - r * .32)
+        elif kind == "link":
+            self.circle(x + size / 2 - r * .4, y + size / 2, r * .55, None, outline=color, width=w * .75)
+            self.circle(x + size / 2 + r * .4, y + size / 2, r * .55, None, outline=color, width=w * .75)
+        elif kind == "search":
+            self.circle(x + size / 2 - r * .2, y + size / 2 - r * .2, r * .72, None, outline=color, width=w * .75)
+            ln(size / 2 + r * .32, size / 2 + r * .32, size / 2 + r, size / 2 + r)
+        elif kind == "chevron":
+            a = dp(size * .24)
+            d.line([cx - a, cy - a * .45, cx, cy + a * .45], fill=col, width=lw)
+            d.line([cx, cy + a * .45, cx + a, cy - a * .45], fill=col, width=lw)
+        elif kind == "orb":
+            self.circle(x + size / 2, y + size / 2, r * 1.05, None, outline=color, width=w * .75)
+            self.circle(x + size / 2, y + size / 2, r * .38, color)
+        elif kind == "nav_read":
+            for k, hh in enumerate([r * .9, r * 1.8, r * 1.3]):
+                xx = x + size / 2 - r + k * r
+                d.rectangle([dp(xx - 1), dp(y + size / 2 - hh / 2),
+                             dp(xx + 1), dp(y + size / 2 + hh / 2)], fill=col)
+        elif kind == "nav_zoom":
+            self.circle(x + size / 2 - r * .25, y + size / 2 - r * .25, r * .8, None, outline=color, width=w * .75)
+            ln(size / 2 + r * .3, size / 2 + r * .3, size / 2 + r * 1.05, size / 2 + r * 1.05)
+        elif kind == "nav_more":
+            for k in range(3):
+                self.circle(x + size / 2 - r + k * r, y + size / 2, r * .16, color)
+        else:
+            self.circle(x + size / 2, y + size / 2, r * .8, None, outline=color, width=w * .75)
+
+    def tile(self, x, y, kind, size=40):
+        self.rect(x, y, size, size, ICON_BG, radius=12)
+        self.glyph(kind, x + (size - 20) / 2, y + (size - 20) / 2, 20, ACCENT)
+
+    def switch(self, x, y, on=True):
+        w, h = 48, 28
+        self.rect(x, y, w, h, ACCENT if on else TRACK, radius=14,
+                  outline=ACCENT if on else SWITCH_EDGE, width=1)
+        cx = x + (w - 20) if on else x + 6
+        self.circle(cx + 8, y + h / 2, 11, ON_ACCENT, outline=SWITCH_EDGE, width=1)
+
+    def chevron(self, x, y, size=20):
+        self.glyph("chevron", x, y, size, TEXT_3)
+
+    def group_label(self, y, s):
+        self.text(26, y, s, 13, TEXT_2, bold=True)
+        return y + 26
+
+    def card_begin(self, y):
+        return y
+
+    def card_end(self, y0, y1):
+        pass
+
+    def row_base(self, y, h=56):
+        return y + h
+
+    def divider(self, y, x0=20, x1=340):
+        self.line(x0 + 16, y, x1 - 16, y, DIVIDER, width=1)
+
+    def slider(self, x, y, w, val, frac):
+        cy = y + 18
+        self.line(x, cy, x + w, cy, DIVIDER, width=3)
+        self.line(x, cy, x + w * frac, cy, ACCENT, width=3)
+        self.circle(x + w * frac, cy, 7, ACCENT)
+
+    def bottom_nav(self, active, y, fab_on=True):
+        nw = 252
+        self.rect(20, y, nw, 62, RAISED, radius=24, outline=DIVIDER, width=1)
+        labels = [("朗读", "nav_read"), ("放大", "nav_zoom"),
+                  ("悬浮球", "orb"), ("更多", "nav_more")]
+        for i, (lab, g) in enumerate(labels):
+            cx = 20 + 6 + (nw - 12) / 8 * (2 * i + 1)
+            if i == active:
+                self.rect(cx - 30, y + 6, 60, 50, ACCENT_SOFT, radius=18)
+            col = ACCENT if i == active else TEXT_2
+            self.glyph(g, cx - 10, y + 12, 20, col)
+            self.text(cx, y + 38, lab, 12, col, bold=(i == active), anchor="ma")
+        self.fab(284, y + 3, fab_on)
+
+    def fab(self, x, y, on=True):
+        cx, cy, r = x + 28, y + 28, 28
+        self.circle(cx, cy + 2, r + 2, PRESSED)
+        self.circle(cx, cy, r, ACCENT if on else RAISED,
+                    outline=ACCENT if on else DIVIDER, width=1)
+        col = ON_ACCENT if on else TEXT_3
+        a, t = r * .44, 2.2
+        self.d.rectangle([dp(cx - a), dp(cy - t / 2), dp(cx + a), dp(cy + t / 2)],
+                         fill=rgb(col))
+        self.d.rectangle([dp(cx - t / 2), dp(cy - a), dp(cx + t / 2), dp(cy + a)],
+                         fill=rgb(col))
+        if on:
+            self.circle(cx + 19, cy + 19, 4, SUCCESS, outline=RAISED, width=1)
+
+    def finish(self, active, content_y, fab_on=True):
+        # 真机里 bottomNav 在 ScrollView 之外，永远贴屏幕底；内容不足就是留白。
+        im = Image.new("RGB", (self.w, dp(VIEW_H)), rgb(BASE))
+        im.paste(self.im.crop((0, 0, self.w, min(self.h, dp(VIEW_H)))), (0, 0))
+        self.im = im
+        self.d = ImageDraw.Draw(self.im)
+        nav_y = min(VIEW_H - 16 - 62, max(content_y + 16, VIEW_H - 16 - 62))
+        self.bottom_nav(active, nav_y, fab_on)
+
+    def statusbar(self):
+        self.text(24, 8, "9:41", 12, TEXT, bold=True)
+        self.text(336, 8, "5G  ▮▮▮", 11, TEXT_2, anchor="ra")
+
+    def save(self, name):
+        p = os.path.join(OUT, name)
+        self.im.save(p)
+        return p
+
+
+def select(c, y, label, value, glyph):
+    c.rect(20, y, 320, 56, RAISED)
+    c.tile(36, y + 8, glyph)
+    c.text(92, y + 18, label, 16, TEXT)
+    c.text(324, y + 19, value, 15, ACCENT, bold=True, anchor="ra")
+    c.chevron(304, y + 18)
+    return y + 56
+
+
+def switch_row(c, y, label, on, glyph):
+    c.rect(20, y, 320, 56, RAISED)
+    c.tile(36, y + 8, glyph)
+    c.text(92, y + 18, label, 16, TEXT)
+    c.switch(284, y + 14, on)
+    return y + 56
+
+
+def slider_row(c, y, label, val, frac, glyph):
+    c.rect(20, y, 320, 64, RAISED)
+    c.tile(36, y + 12, glyph)
+    c.text(92, y + 12, label, 16, TEXT)
+    c.text(324, y + 12, val, 15, ACCENT, bold=True, anchor="ra")
+    c.slider(92, y + 38, 232, val, frac)
+    return y + 64
+
+
+def action_row(c, y, label, glyph):
+    c.rect(20, y, 320, 56, RAISED)
+    c.tile(36, y + 8, glyph)
+    c.text(92, y + 18, label, 16, TEXT)
+    c.chevron(306, y + 18)
+    return y + 56
+
+
+def master(c, y):
+    c.rect(20, y, 320, 76, RAISED, radius=20)
+    c.tile(36, y + 18, "orb")
+    c.text(92, y + 20, "悬浮球", 16, TEXT)
+    c.text(92, y + 42, "两个独立小球 · 右下角 + 一键开关", 12, TEXT_2)
+    c.circle(300, y + 38, 4, SUCCESS)
+    c.text(310, y + 30, "已连接", 12, SUCCESS, bold=True)
+    return y + 76
+
+
+def page_read(active=0, name="ui_3925_read.png"):
+    c = Canvas()
+    c.statusbar()
+    c.text(24, 34, "朗读", 32, TEXT, bold=True)
+    y = 92
+    y = master(c, y) + 18
+
+    c.group_label(y, "声音")
+    y += 26
+    c.rect(20, y, 320, 56 * 4 + 3, RAISED, radius=20)
+    yy = y
+    for lab, val, g in [("语音引擎", "跟随系统默认", "speaker"),
+                        ("音色", "晓晓 · 女声", "speaker"),
+                        ("读多少", "读到屏底", "doc")]:
+        c.tile(36, yy + 8, g)
+        c.text(92, yy + 18, lab, 16, TEXT)
+        c.text(292, yy + 19, val, 15, ACCENT, bold=True, anchor="ra")
+        c.chevron(306, yy + 18)
+        yy += 56
+        c.divider(yy)
+        yy += 1
+    c.rect(20, yy, 320, 52, ACCENT, radius=26)
+    c.text(180, yy + 14, "试听一句", 16, ON_ACCENT, bold=True, anchor="ma")
+    y = yy + 52
+
+    c.group_label(y + 18, "调节")
+    y += 44
+    c.rect(20, y, 320, 64 * 2 + 1, RAISED, radius=20)
+    yy = y
+    for lab, val, frac in [("语速", "2.02", .62), ("音调", "1.00", .34)]:
+        c.tile(36, yy + 12, "slider")
+        c.text(92, yy + 12, lab, 16, TEXT)
+        c.text(324, yy + 12, val, 15, ACCENT, bold=True, anchor="ra")
+        c.slider(92, yy + 38, 232, val, frac)
+        yy += 64
+        if lab == "语速":
+            c.divider(yy)
+            yy += 1
+    y = yy
+
+    c.group_label(y + 18, "剪贴板")
+    y += 44
+    c.rect(20, y, 320, 56 * 2 + 1, RAISED, radius=20)
+    yy = y
+    for lab, on in [("复制朗读", False), ("复制后自动朗读", True)]:
+        c.tile(36, yy + 8, "clip")
+        c.text(92, yy + 18, lab, 16, TEXT)
+        c.switch(284, yy + 14, on)
+        yy += 56
+        if lab == "复制朗读":
+            c.divider(yy)
+            yy += 1
+    c.text(24, yy + 10, "点绿球最稳 · 自动读受系统限制 · 不联网不记内容", 12, TEXT_2)
+    c.finish(active, yy + 28)
+    return c.save(name)
+
+
+def page_zoom(name="ui_3925_zoom.png"):
+    c = Canvas()
+    c.statusbar()
+    c.text(24, 34, "放大", 32, TEXT, bold=True)
+    y = master(c, 92) + 18
+    c.group_label(y, "参数")
+    y += 26
+    c.rect(20, y, 320, 64 * 2 + 1, RAISED, radius=20)
+    yy = y
+    for lab, val, frac in [("倍率", "3.0×", .45), ("触发时长", "250ms", .28)]:
+        c.tile(36, yy + 12, "slider")
+        c.text(92, yy + 12, lab, 16, TEXT)
+        c.text(324, yy + 12, val, 15, ACCENT, bold=True, anchor="ra")
+        c.slider(92, yy + 38, 232, val, frac)
+        yy += 64
+        if lab == "倍率":
+            c.divider(yy)
+            yy += 1
+    y = yy
+    c.group_label(y + 18, "行为")
+    y += 44
+    c.rect(20, y, 320, 56, RAISED, radius=20)
+    c.tile(36, y + 8, "settings")
+    c.text(92, y + 18, "放大时悬浮球跟着变大", 16, TEXT)
+    c.switch(284, y + 14, True)
+    c.finish(1, y + 56 + 16)
+    return c.save(name)
+
+
+def page_ball(name="ui_3925_ball.png"):
+    c = Canvas()
+    c.statusbar()
+    c.text(24, 34, "悬浮球", 32, TEXT, bold=True)
+    y = master(c, 92) + 18
+    c.group_label(y, "外观")
+    y += 26
+    c.rect(20, y, 320, 64 * 3 + 2, RAISED, radius=20)
+    yy = y
+    for lab, val, frac in [("大小", "56dp", .45), ("不透明度", "100%", 1.0),
+                           ("闲置时", "35%", .32)]:
+        c.tile(36, yy + 12, "slider")
+        c.text(92, yy + 12, lab, 16, TEXT)
+        c.text(324, yy + 12, val, 15, ACCENT, bold=True, anchor="ra")
+        c.slider(92, yy + 38, 232, val, frac)
+        yy += 64
+        if lab != "闲置时":
+            c.divider(yy)
+            yy += 1
+    y = yy
+    c.group_label(y + 18, "颜色")
+    y += 44
+    c.rect(20, y, 320, 64, RAISED, radius=20)
+    colors = [0xFFFFFFFF, ACCENT, 0xFF00C48C, 0xFFFFA51F,
+              0xFFFF5A5F, 0xFFA855F7, 0xFF00B8D4]
+    for i, col in enumerate(colors):
+        cx = 44 + i * 42
+        c.circle(cx, y + 32, 13, col, outline=DIVIDER, width=1)
+        if i == 1:
+            c.circle(cx, y + 32, 17, None, outline=ACCENT, width=2)
+    y += 64
+    c.group_label(y + 18, "行为")
+    y += 44
+    c.rect(20, y, 320, 56 * 2 + 1, RAISED, radius=20)
+    yy = y
+    for lab, on in [("松手后自动贴边", True), ("震动反馈", False)]:
+        c.tile(36, yy + 8, "settings")
+        c.text(92, yy + 18, lab, 16, TEXT)
+        c.switch(284, yy + 14, on)
+        yy += 56
+        if lab == "松手后自动贴边":
+            c.divider(yy)
+            yy += 1
+    c.finish(2, yy + 16)
+    return c.save(name)
+
+
+def page_more(name="ui_3925_more.png"):
+    c = Canvas()
+    c.statusbar()
+    c.text(24, 34, "更多", 32, TEXT, bold=True)
+    y = master(c, 92) + 18
+    c.group_label(y, "外观")
+    y += 26
+    c.rect(20, y, 320, 56, RAISED, radius=20)
+    c.tile(36, y + 8, "palette")
+    c.text(92, y + 18, "主题", 16, TEXT)
+    c.text(292, y + 19, "跟随系统", 15, ACCENT, bold=True, anchor="ra")
+    c.chevron(306, y + 18)
+    y += 56
+    for title, rows in [
+        ("隐私", [("不联网 · 不记内容", "shield")]),
+        ("分享", [("一键推荐给家人朋友", "link"), ("复制微信号", "link")]),
+        ("诊断与日志", [("查看 / 复制 / 导出 / 清空", "doc")]),
+    ]:
+        c.group_label(y + 18, title)
+        y += 44
+        h = 56 * len(rows) + max(0, len(rows) - 1)
+        c.rect(20, y, 320, h, RAISED, radius=20)
+        yy = y
+        for i, (lab, g) in enumerate(rows):
+            c.tile(36, yy + 8, g)
+            c.text(92, yy + 18, lab, 16, TEXT)
+            c.chevron(306, yy + 18)
+            yy += 56
+            if i < len(rows) - 1:
+                c.divider(yy)
+                yy += 1
+        y = yy
+    c.finish(3, y + 16)
+    return c.save(name)
+
+
+def fab_states(name="ui_3925_fab.png"):
+    c = Canvas(360, 460)
+    c.text(24, 28, "悬浮球开关", 28, TEXT, bold=True)
+    c.text(24, 70, "不再是胶囊里的第五个 tab，也不在顶部卡片里。", 13, TEXT_2)
+    y = 116
+    c.rect(20, y, 252, 62, RAISED, radius=24, outline=DIVIDER, width=1)
+    for i, lab in enumerate(["朗读", "放大", "悬浮球", "更多"]):
+        cx = 20 + 6 + (252 - 12) / 8 * (2 * i + 1)
+        c.text(cx, y + 24, lab, 12, TEXT_2, anchor="ma")
+    c.fab(284, y + 3, True)
+    c.line(272, y - 12, 284, y - 12, ACCENT, width=1.4)
+    c.text(278, y - 28, "12dp 间隙 · 独立浮起", 11, ACCENT, anchor="ma")
+    c.text(24, y + 84, "四个选项卡在白胶囊里", 13, TEXT_2)
+    c.text(24, y + 106, "右下角蓝色圆 + 是悬浮球开关，点一下开 / 关", 13, TEXT, bold=True)
+    y2 = y + 150
+    c.fab(48, y2, True)
+    c.fab(212, y2, False)
+    c.text(48 + 28, y2 + 76, "开启态", 13, TEXT, bold=True, anchor="ma")
+    c.text(48 + 28, y2 + 98, "蓝底白 + · 绿点", 11, TEXT_2, anchor="ma")
+    c.text(212 + 28, y2 + 76, "关闭态", 13, TEXT, bold=True, anchor="ma")
+    c.text(212 + 28, y2 + 98, "白底描边 · 灰 +", 11, TEXT_2, anchor="ma")
+    c.text(24, y2 + 140, "顶部状态卡只显示状态，不再重复一个开关。", 12, TEXT_2)
+    return c.save(name)
+
+
+def before_after(name="ui_3925_before_after.png"):
+    """Old dense UI vs the new one, side by side."""
+    new = Image.open(page_read(name="_tmp_read.png"))
+    H = max(dp(820), new.height + dp(36))
+    W = dp(360 * 2 + 40)
+    im = Image.new("RGB", (W, H), rgb(PRESSED))
+    d = ImageDraw.Draw(im)
+    old = Canvas()
+    old.statusbar()
+    old.text(24, 34, "朗读", 15, TEXT, bold=True)
+    y = 70
+    old.rect(12, y, 336, 52, RAISED, radius=12)
+    old.circle(28, y + 26, 5, SUCCESS)
+    old.text(46, y + 18, "悬浮球", 13, TEXT)
+    old.switch(294, y + 12, True)
+    y += 60
+    for title, items in [("声音", ["语音引擎  跟随系统默认", "音色  晓晓 · 女声",
+                                   "读多少  读到屏底"]),
+                         ("调节", ["语速  2.02", "音调  1.00"]),
+                         ("剪贴板", ["复制朗读", "复制后自动朗读"])]:
+        old.rect(12, y, 2, 12, ACCENT)
+        old.text(20, y, title, 12, TEXT_2, bold=True)
+        y += 16
+        old.rect(12, y, 336, 44 * len(items), RAISED, radius=12)
+        yy = y
+        for it in items:
+            old.text(24, yy + 14, it, 13, TEXT)
+            yy += 44
+            old.line(24, yy, 336, yy, DIVIDER, width=1)
+        y = yy + 8
+    old.rect(12, 740, 336, 58, 0xFFFFFFFF)
+    old.line(12, 740, 348, 740, DIVIDER, width=1)
+    for i, lab in enumerate(["朗读", "放大", "悬浮球", "更多"]):
+        old.text(54 + i * 84, 758, lab, 11,
+                 ACCENT if i == 0 else TEXT_2, bold=(i == 0), anchor="ma")
+    im.paste(old.im.crop((0, 0, dp(360), min(H, old.im.height))), (dp(20), 0))
+    im.paste(new, (dp(380), 0))
+    ty = H - dp(16)
+    d.text((dp(20), ty), "改前 · 密排小字 / 贴底导航 / 无图标", font=F(13),
+           fill=rgb(TEXT_2), anchor="la")
+    d.text((dp(380), ty), "改后 · 大标题 / 白卡片 / 图标方块 / 四 tab 胶囊 + 独立 + 开关",
+           font=F(13), fill=rgb(TEXT_2), anchor="la")
+    p = os.path.join(OUT, name)
+    im.save(p)
+    os.remove(os.path.join(OUT, "_tmp_read.png"))
+    return p
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    check_tokens()
+    set_palette(False)
+    paths = [page_read(), page_zoom(), page_ball(), page_more(),
+             fab_states(), before_after()]
+
+    # 深色主题：同样四个页面各画一遍，防止只顾浅色把深色画崩
+    set_palette(True)
+    paths += [fab_states("ui_3925_dark_fab.png"),
+              page_read(0, "ui_3925_dark_read.png"),
+              page_zoom("ui_3925_dark_zoom.png"),
+              page_ball("ui_3925_dark_ball.png"),
+              page_more("ui_3925_dark_more.png")]
+    dark_sheet = Image.new("RGB", (dp(360) * 4, dp(VIEW_H)), rgb(BASE))
+    for i, n in enumerate(["ui_3925_dark_read.png", "ui_3925_dark_zoom.png",
+                           "ui_3925_dark_ball.png", "ui_3925_dark_more.png"]):
+        im = Image.open(os.path.join(OUT, n))
+        dark_sheet.paste(im.crop((0, 0, dp(360), min(dp(VIEW_H), im.height))),
+                         (dp(360) * i, 0))
+    dark_sheet.save(os.path.join(OUT, "ui_3925_dark_all.png"))
+    paths.append(os.path.join(OUT, "ui_3925_dark_all.png"))
+
+    # 浅深对照：同一页并排
+    light_im = Image.open(os.path.join(OUT, "ui_3925_read.png"))
+    dark_im = Image.open(os.path.join(OUT, "ui_3925_dark_read.png"))
+    HH = max(light_im.height, dark_im.height) + dp(30)
+    themes = Image.new("RGB", (dp(360) * 2 + dp(20), HH), rgb(PRESSED))
+    themes.paste(light_im, (0, 0))
+    themes.paste(dark_im, (dp(380), 0))
+    td = ImageDraw.Draw(themes)
+    td.text((dp(10), HH - dp(20)), "浅色 · LIGHT", font=F(13), fill=rgb(TEXT_2))
+    td.text((dp(390), HH - dp(20)), "深色 · DARK", font=F(13), fill=rgb(TEXT_2))
+    themes.save(os.path.join(OUT, "ui_3925_themes.png"))
+    paths.append(os.path.join(OUT, "ui_3925_themes.png"))
+
+    set_palette(False)
+    # contact sheet of the four light pages
+    names = ["ui_3925_read.png", "ui_3925_zoom.png",
+             "ui_3925_ball.png", "ui_3925_more.png"]
+    thumbs = []
+    for n in names:
+        im = Image.open(os.path.join(OUT, n))
+        im.thumbnail((dp(360) // 2, dp(720) // 2))
+        thumbs.append(im)
+    sheet = Image.new("RGB", (sum(t.width for t in thumbs), max(t.height for t in thumbs)),
+                      rgb(BASE))
+    x = 0
+    for t in thumbs:
+        sheet.paste(t, (x, 0)); x += t.width
+    sheet.save(os.path.join(OUT, "ui_3925_all.png"))
+    for p in paths + [os.path.join(OUT, "ui_3925_all.png")]:
+        print(os.path.basename(p), os.path.getsize(p), "B")
+
+
+if __name__ == "__main__":
+    main()

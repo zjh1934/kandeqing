@@ -46,6 +46,9 @@ REQUIRED = {
                      "feed.atom", "Diagnostics", "Copy & Read", "AOCI"],
     "docs/index.html": ["两个独立小球", VERSION, "ball-before-after-323.png",
                         "switch-track-before-after.png", "椭圆底",
+                        "ui_3925_all.png", "ui_3925_before_after.png",
+                        "ui_3925_themes.png", "ui_3925_fab.png",
+                        "独立浮起", "悬浮胶囊导航",
                         "feed.atom", "诊断与日志", "AOCI", "kandeqing-latest.apk"],
     "使用说明.md": ["两个小球", "绿球", "feed.atom", "诊断与日志"],
     "docs/开发者.md": ["VERSION_MARK", "verify_pages.py", "AOCI", "ClipReader.java"],
@@ -61,6 +64,8 @@ REQUIRED = {
     "docs/repo-meta.json": ["VERSION_MARK", "两个独立悬浮球"],
     "docs/design.md": ["Vite", "shadcn/ui", "Excalidraw", "零外部依赖",
                        "信息架构", "可访问性"],
+    "docs/app-ui.md": ["FluxDown", "render_ui.py", "iconTile", "业务电路",
+                       "pageTitle", "悬浮胶囊"],
 }
 
 # 精确禁止的过时口径（只在「历史/否定」语境外用）
@@ -225,6 +230,11 @@ def c_landing_order():
         "无 3.9.21 旧预览节": "3.9.21 · 配色与层级" not in h,
         "无 palette-before 旧图": "preview/palette-before.png" not in h,
         "有球色定稿预览": "preview/ball-before-after-323.png" in h,
+        "有开关改前改后预览": "preview/switch-track-before-after.png" in h,
+        "有 App UI 四页预览": "preview/ui_3925_all.png" in h,
+        "有 App UI 改前改后对照": "preview/ui_3925_before_after.png" in h,
+        "有 App UI 浅深主题对照": "preview/ui_3925_themes.png" in h,
+        "有独立 FAB 两态说明图": "preview/ui_3925_fab.png" in h,
         "nav 有订阅入口": 'href="#subscribe"' in h,
     }
     bad = [k for k, v in checks.items() if not v]

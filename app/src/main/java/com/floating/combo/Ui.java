@@ -64,17 +64,87 @@ public final class Ui {
     }
 
     public static TextView body(Context c, String s) {
-        return text(c, s, 13, Theme.TEXT, false);
+        return text(c, s, 16, Theme.TEXT, false);
     }
 
     public static TextView caption(Context c, String s) {
-        return text(c, s, 11, Theme.TEXT_2, false);
+        return text(c, s, 12, Theme.TEXT_2, false);
     }
 
     public static TextView value(Context c, String s) {
-        TextView t = text(c, s, 13, Theme.ACCENT, true);
+        TextView t = text(c, s, 15, Theme.ACCENT, true);
         tnum(t);
         return t;
+    }
+
+    public static TextView pageTitle(Context c, String s) {
+        TextView t = text(c, s, Theme.TITLE_XL, Theme.TEXT, true);
+        LinearLayout.LayoutParams p = lp(c, 4, 10, 0, 14);
+        t.setLayoutParams(p);
+        return t;
+    }
+
+    public static int glyphFor(String label) {
+        if (label == null) {
+            return GlyphView.DOC;
+        }
+        if (label.contains("悬浮球") || label.contains("小球")) {
+            return GlyphView.NAV_ORB;
+        }
+        if (label.contains("不联网") || label.contains("不记内容")) {
+            return GlyphView.SHIELD;
+        }
+        if (label.contains("语音") || label.contains("音色") || label.contains("试听")
+                || label.contains("语速") || label.contains("音调")) {
+            return GlyphView.SPEAKER;
+        }
+        if (label.contains("读多少") || label.contains("倍率") || label.contains("触发")
+                || label.contains("大小") || label.contains("不透明") || label.contains("闲置")
+                || label.contains("线程")) {
+            return GlyphView.SLIDER;
+        }
+        if (label.contains("剪贴") || label.contains("复制") || label.contains("粘贴")) {
+            return GlyphView.CLIP;
+        }
+        if (label.contains("颜色") || label.contains("外观") || label.contains("主题")) {
+            return GlyphView.PALETTE;
+        }
+        if (label.contains("日志") || label.contains("诊断") || label.contains("说明")) {
+            return GlyphView.DOC;
+        }
+        if (label.contains("隐私") || label.contains("安全")) {
+            return GlyphView.SHIELD;
+        }
+        if (label.contains("分享") || label.contains("推荐") || label.contains("联系")) {
+            return GlyphView.LINK;
+        }
+        if (label.contains("震动") || label.contains("贴边") || label.contains("放大")
+                || label.contains("行为") || label.contains("参数")) {
+            return GlyphView.SETTINGS;
+        }
+        if (label.contains("搜索")) {
+            return GlyphView.SEARCH;
+        }
+        return GlyphView.DOC;
+    }
+
+    public static View iconTile(Context c, String label) {
+        LinearLayout t = new LinearLayout(c);
+        t.setGravity(Gravity.CENTER);
+        t.setBackgroundDrawable(Theme.rounded(Theme.ICON_BG,
+                dp(c, Theme.TILE_R), 0, 0));
+        GlyphView g = new GlyphView(c, glyphFor(label));
+        g.setBackgroundDrawable(null);
+        g.setTint(Theme.ACCENT);
+        t.addView(g, new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
+        return t;
+    }
+
+    public static LinearLayout.LayoutParams tileLp(Context c) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                dp(c, Theme.TILE), dp(c, Theme.TILE));
+        p.rightMargin = dp(c, 12);
+        return p;
     }
 
     public static LinearLayout.LayoutParams lp(Context c, int l, int t, int r, int b) {
@@ -95,8 +165,8 @@ public final class Ui {
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setLayoutParams(rowLp(c, hDp));
-        int p = dp(c, 12);
-        r.setPadding(p, 0, p, 0);
+        int p = dp(c, Theme.CARD_PAD);
+        r.setPadding(p, dp(c, 6), p, dp(c, 6));
         return r;
     }
 
@@ -107,26 +177,14 @@ public final class Ui {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        LinearLayout head = new LinearLayout(c);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        View bar = new View(c);
-        bar.setBackgroundDrawable(Theme.rounded(Theme.ACCENT,
-                dp(c, 1.5f), 0, 0));
-        head.addView(bar, new LinearLayout.LayoutParams(dp(c, 2), dp(c, 12)));
-        TextView h = text(c, title, 12, Theme.TEXT_2, true);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        tlp.leftMargin = dp(c, 8);
-        head.addView(h, tlp);
+        TextView h = text(c, title, 13, Theme.TEXT_2, true);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        hlp.leftMargin = dp(c, 4);
-        hlp.topMargin = dp(c, 6);
-        hlp.bottomMargin = dp(c, 4);
-        wrap.addView(head, hlp);
+        hlp.leftMargin = dp(c, 6);
+        hlp.topMargin = dp(c, 18);
+        hlp.bottomMargin = dp(c, 8);
+        wrap.addView(h, hlp);
 
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -139,7 +197,8 @@ public final class Ui {
                 LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         Math.max(1, dp(c, 1)));
-                llp.setMargins(dp(c, 12), 0, dp(c, 12), 0);
+                llp.setMargins(dp(c, Theme.CARD_PAD), 0,
+                        dp(c, Theme.CARD_PAD), 0);
                 box.addView(line, llp);
             }
             box.addView(rows[i]);
@@ -186,8 +245,10 @@ public final class Ui {
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT));
             row.setMinimumHeight(dp(c, Theme.ROW_SELECT));
-            int p = dp(c, 12);
-            row.setPadding(dp(c, 5), 0, p, 0);
+            row.setPadding(dp(c, Theme.CARD_PAD), dp(c, 6),
+                    dp(c, Theme.CARD_PAD), dp(c, 6));
+
+            row.addView(iconTile(c, labelText), tileLp(c));
 
             mark = new View(c);
             mark.setBackgroundDrawable(Theme.rounded(Theme.ACCENT,
@@ -355,13 +416,20 @@ public final class Ui {
                                          int min, int max, int cur,
                                          final Fmt fmt, final OnValue cb) {
         LinearLayout r = new LinearLayout(c);
-        r.setOrientation(LinearLayout.VERTICAL);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(Gravity.CENTER_VERTICAL);
         r.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
         r.setMinimumHeight(dp(c, Theme.ROW_SLIDER));
-        int p = dp(c, 12);
-        r.setPadding(p, dp(c, 4), p, dp(c, 4));
+        int p = dp(c, Theme.CARD_PAD);
+        r.setPadding(p, dp(c, 8), p, dp(c, 8));
+        r.addView(iconTile(c, label), tileLp(c));
+
+        LinearLayout stack = new LinearLayout(c);
+        stack.setOrientation(LinearLayout.VERTICAL);
+        r.addView(stack, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         LinearLayout head = new LinearLayout(c);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -369,7 +437,7 @@ public final class Ui {
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         final TextView val = value(c, fmt.text(cur));
         head.addView(val);
-        r.addView(head, new LinearLayout.LayoutParams(
+        stack.addView(head, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
@@ -402,7 +470,7 @@ public final class Ui {
             public void onStopTrackingTouch(SeekBar s) {
             }
         });
-        r.addView(sb, new LinearLayout.LayoutParams(
+        stack.addView(sb, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 36)));
         return r;
     }
@@ -451,6 +519,7 @@ public final class Ui {
     public static LinearLayout switchRow(Context c, String label,
                                          boolean checked, final OnToggle cb) {
         LinearLayout r = newRow(c, Theme.ROW_SWITCH);
+        r.addView(iconTile(c, label), tileLp(c));
         r.addView(body(c, label), new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         final Switch sw = makeSwitch(c);
@@ -477,10 +546,12 @@ public final class Ui {
     public static LinearLayout actionRow(Context c, String label, int glyph,
                                          final Runnable onClick) {
         LinearLayout r = newRow(c, Theme.ROW_ACTION);
+        r.addView(iconTile(c, label), tileLp(c));
         r.addView(body(c, label), new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        GlyphView g = new GlyphView(c, glyph);
-        r.addView(g, new LinearLayout.LayoutParams(dp(c, 28), dp(c, 28)));
+        GlyphView g = new GlyphView(c, GlyphView.CHEVRON);
+        g.setTint(Theme.TEXT_3);
+        r.addView(g, new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
         r.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -498,13 +569,8 @@ public final class Ui {
 
     public static LinearLayout plainRow(Context c, String label) {
         LinearLayout r = newRow(c, Theme.ROW_PLAIN);
-        View dot = new View(c);
-        int sz = dp(c, 8);
-        dot.setBackgroundDrawable(Theme.circle(Theme.SUCCESS, dp(c, 4), 0, 0));
-        r.addView(dot, new LinearLayout.LayoutParams(sz, sz));
-        TextView t = body(c, label);
-        t.setPadding(dp(c, 10), 0, 0, 0);
-        r.addView(t, new LinearLayout.LayoutParams(
+        r.addView(iconTile(c, label), tileLp(c));
+        r.addView(body(c, label), new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         return r;
     }
@@ -672,12 +738,12 @@ public final class Ui {
         Button b = new Button(c);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(14);
+        b.setTextSize(16);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setTextColor(Theme.ON_ACCENT);
         b.setBackgroundDrawable(Theme.rounded(Theme.ACCENT,
-                dp(c, Theme.CTRL_R), 0, 0));
-        b.setMinimumHeight(dp(c, 48));
+                dp(c, 26), 0, 0));
+        b.setMinimumHeight(dp(c, 52));
         return b;
     }
 
@@ -685,12 +751,12 @@ public final class Ui {
         Button b = new Button(c);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(12);
+        b.setTextSize(14);
         b.setTextColor(Theme.TEXT);
-        b.setBackgroundDrawable(Theme.rounded(Theme.SURFACE_2,
-                dp(c, Theme.CTRL_R), 0, 0));
-        b.setMinimumHeight(dp(c, 36));
-        b.setPadding(dp(c, 8), 0, dp(c, 8), 0);
+        b.setBackgroundDrawable(Theme.rounded(Theme.RAISED,
+                dp(c, 26), Theme.DIVIDER, dp(c, 1)));
+        b.setMinimumHeight(dp(c, 42));
+        b.setPadding(dp(c, 14), 0, dp(c, 14), 0);
         return b;
     }
 
@@ -722,18 +788,66 @@ public final class Ui {
         v.setGravity(Gravity.CENTER);
         v.setBackgroundDrawable(Theme.rounded(
                 active ? Theme.ACCENT_SOFT : Theme.TRANSPARENT,
-                dp(c, 12), 0, 0));
-        v.setPadding(dp(c, 6), dp(c, 6), dp(c, 6), dp(c, 6));
+                dp(c, 18), 0, 0));
+        v.setPadding(dp(c, 8), dp(c, 8), dp(c, 8), dp(c, 8));
         GlyphView g = new GlyphView(c, glyph);
         g.setBackgroundDrawable(null);
-        g.setTint(active ? Theme.ACCENT : Theme.TEXT_3);
-        v.addView(g, new LinearLayout.LayoutParams(dp(c, 20), dp(c, 20)));
-        TextView l = text(c, label, 11,
+        g.setTint(active ? Theme.ACCENT : Theme.TEXT_2);
+        v.addView(g, new LinearLayout.LayoutParams(dp(c, 22), dp(c, 22)));
+        TextView l = text(c, label, 12,
                 active ? Theme.ACCENT : Theme.TEXT_2, active);
         l.setGravity(Gravity.CENTER);
         v.addView(l);
         v.setMinimumHeight(dp(c, 52));
         return v;
+    }
+
+    public static final class FabBall extends android.widget.FrameLayout {
+
+        private final GlyphView plus;
+        private final View dot;
+        private boolean on = true;
+
+        public FabBall(Context c) {
+            super(c);
+            setLayoutParams(new LinearLayout.LayoutParams(
+                    dp(c, Theme.FAB), dp(c, Theme.FAB)));
+            setElevation(dp(c, 4));
+            plus = new GlyphView(c, GlyphView.PLUS);
+            plus.setBackgroundDrawable(null);
+            android.widget.FrameLayout.LayoutParams plp =
+                    new android.widget.FrameLayout.LayoutParams(
+                            dp(c, 26), dp(c, 26));
+            plp.gravity = Gravity.CENTER;
+            addView(plus, plp);
+            dot = new View(c);
+            dot.setBackgroundDrawable(Theme.circle(Theme.SUCCESS,
+                    dp(c, 4), Theme.RAISED, dp(c, 1)));
+            android.widget.FrameLayout.LayoutParams dlp =
+                    new android.widget.FrameLayout.LayoutParams(
+                            dp(c, 8), dp(c, 8));
+            dlp.gravity = Gravity.BOTTOM | Gravity.RIGHT;
+            dlp.setMargins(0, 0, dp(c, 7), dp(c, 7));
+            addView(dot, dlp);
+            setOn(true);
+        }
+
+        public void setOn(boolean v) {
+            on = v;
+            setBackgroundDrawable(Theme.circle(
+                    v ? Theme.ACCENT : Theme.RAISED,
+                    dp(getContext(), Theme.FAB_R),
+                    v ? Theme.ACCENT : Theme.DIVIDER,
+                    dp(getContext(), 1)));
+            plus.setTint(v ? Theme.ON_ACCENT : Theme.TEXT_3);
+            dot.setVisibility(v ? View.VISIBLE : View.GONE);
+            setContentDescription(v ? "悬浮球已开启，点一下关闭"
+                    : "悬浮球已关闭，点一下开启");
+        }
+
+        public boolean isOn() {
+            return on;
+        }
     }
 
     public static final class GlyphView extends View {
@@ -746,6 +860,18 @@ public final class Ui {
         public static final int NAV_MORE = 7;
         public static final int CHEVRON = 8;
         public static final int CHECK = 9;
+        public static final int SPEAKER = 10;
+        public static final int SLIDER = 11;
+        public static final int CLIP = 12;
+        public static final int PALETTE = 13;
+        public static final int SETTINGS = 14;
+        public static final int DOC = 15;
+        public static final int SHIELD = 16;
+        public static final int SEARCH = 17;
+        public static final int POWER = 18;
+        public static final int LINK = 19;
+        public static final int BELL = 20;
+        public static final int PLUS = 21;
 
         private final int kind;
         private final Paint paint;
@@ -775,7 +901,7 @@ public final class Ui {
             paint.setColor(tint != 0 ? tint : Theme.ACCENT);
             float cx = getWidth() / 2f;
             float cy = getHeight() / 2f;
-            float r = getWidth() * 0.22f;
+            float r = getWidth() * 0.30f;
             Paint fill = new Paint(paint);
             fill.setStyle(Paint.Style.FILL);
 
@@ -824,6 +950,109 @@ public final class Ui {
                 canvas.drawLine(cx - r * 0.8f, cy, cx - r * 0.1f, cy + r * 0.6f, paint);
                 canvas.drawLine(cx - r * 0.1f, cy + r * 0.6f,
                         cx + r * 0.9f, cy - r * 0.65f, paint);
+            } else if (kind == SPEAKER) {
+                float s = r * 0.85f;
+                canvas.drawRect(cx - s * 1.1f, cy - s * 0.38f,
+                        cx - s * 0.42f, cy + s * 0.38f, fill);
+                android.graphics.Path p = new android.graphics.Path();
+                p.moveTo(cx - s * 0.42f, cy - s * 0.38f);
+                p.lineTo(cx + s * 0.18f, cy - s * 1.0f);
+                p.lineTo(cx + s * 0.18f, cy + s * 1.0f);
+                p.lineTo(cx - s * 0.42f, cy + s * 0.38f);
+                p.close();
+                canvas.drawPath(p, fill);
+                canvas.drawArc(new RectF(cx + s * 0.05f, cy - s * 0.7f,
+                        cx + s * 0.95f, cy + s * 0.7f), -65f, 130f, false, paint);
+            } else if (kind == SLIDER) {
+                canvas.drawLine(cx - r, cy - r * 0.5f, cx + r, cy - r * 0.5f, paint);
+                canvas.drawLine(cx - r, cy + r * 0.5f, cx + r, cy + r * 0.5f, paint);
+                canvas.drawCircle(cx - r * 0.35f, cy - r * 0.5f, r * 0.24f, fill);
+                canvas.drawCircle(cx + r * 0.45f, cy + r * 0.5f, r * 0.24f, fill);
+            } else if (kind == CLIP) {
+                float s = r * 0.85f;
+                canvas.drawRoundRect(new RectF(cx - s, cy - s * 0.85f,
+                                cx + s, cy + s),
+                        Ui.dp(getContext(), 2), Ui.dp(getContext(), 2), paint);
+                canvas.drawRect(cx - s * 0.42f, cy - s * 1.12f,
+                        cx + s * 0.42f, cy - s * 0.7f, fill);
+                canvas.drawLine(cx - s * 0.5f, cy, cx + s * 0.5f, cy, paint);
+                canvas.drawLine(cx - s * 0.5f, cy + s * 0.42f,
+                        cx + s * 0.15f, cy + s * 0.42f, paint);
+            } else if (kind == PALETTE) {
+                canvas.drawCircle(cx, cy, r, paint);
+                canvas.drawCircle(cx - r * 0.4f, cy - r * 0.35f, r * 0.18f, fill);
+                canvas.drawCircle(cx + r * 0.38f, cy - r * 0.3f, r * 0.18f, fill);
+                canvas.drawCircle(cx, cy + r * 0.42f, r * 0.18f, fill);
+            } else if (kind == SETTINGS) {
+                float outer = r * 1.02f;
+                float inner = r * 0.70f;
+                android.graphics.Path gear = new android.graphics.Path();
+                for (int i = 0; i < 8; i++) {
+                    double a = Math.toRadians(i * 45 - 90);
+                    double[] deg = new double[]{-17, -11, 11, 17};
+                    float[] rad = new float[]{inner, outer, outer, inner};
+                    for (int j = 0; j < 4; j++) {
+                        double t = Math.toRadians(deg[j]) + a;
+                        float gx = cx + (float) (Math.cos(t) * rad[j]);
+                        float gy = cy + (float) (Math.sin(t) * rad[j]);
+                        if (i == 0 && j == 0) {
+                            gear.moveTo(gx, gy);
+                        } else {
+                            gear.lineTo(gx, gy);
+                        }
+                    }
+                }
+                gear.close();
+                canvas.drawPath(gear, paint);
+                canvas.drawCircle(cx, cy, r * 0.32f, paint);
+            } else if (kind == DOC) {
+                float s = r * 0.9f;
+                canvas.drawRoundRect(new RectF(cx - s * 0.8f, cy - s,
+                                cx + s * 0.8f, cy + s),
+                        Ui.dp(getContext(), 2), Ui.dp(getContext(), 2), paint);
+                canvas.drawLine(cx - s * 0.42f, cy - s * 0.4f,
+                        cx + s * 0.42f, cy - s * 0.4f, paint);
+                canvas.drawLine(cx - s * 0.42f, cy, cx + s * 0.42f, cy, paint);
+                canvas.drawLine(cx - s * 0.42f, cy + s * 0.4f,
+                        cx + s * 0.2f, cy + s * 0.4f, paint);
+            } else if (kind == SHIELD) {
+                android.graphics.Path p = new android.graphics.Path();
+                p.moveTo(cx, cy - r);
+                p.lineTo(cx + r * 0.82f, cy - r * 0.62f);
+                p.lineTo(cx + r * 0.82f, cy + r * 0.1f);
+                p.lineTo(cx, cy + r);
+                p.lineTo(cx - r * 0.82f, cy + r * 0.1f);
+                p.lineTo(cx - r * 0.82f, cy - r * 0.62f);
+                p.close();
+                canvas.drawPath(p, paint);
+                canvas.drawLine(cx - r * 0.3f, cy, cx - r * 0.05f, cy + r * 0.3f, paint);
+                canvas.drawLine(cx - r * 0.05f, cy + r * 0.3f,
+                        cx + r * 0.38f, cy - r * 0.32f, paint);
+            } else if (kind == SEARCH) {
+                canvas.drawCircle(cx - r * 0.2f, cy - r * 0.2f, r * 0.72f, paint);
+                canvas.drawLine(cx + r * 0.32f, cy + r * 0.32f,
+                        cx + r, cy + r, paint);
+            } else if (kind == POWER) {
+                canvas.drawArc(new RectF(cx - r * 0.8f, cy - r * 0.8f,
+                        cx + r * 0.8f, cy + r * 0.8f), 125f, 290f, false, paint);
+                canvas.drawLine(cx, cy - r, cx, cy - r * 0.15f, paint);
+            } else if (kind == LINK) {
+                canvas.drawCircle(cx - r * 0.4f, cy, r * 0.55f, paint);
+                canvas.drawCircle(cx + r * 0.4f, cy, r * 0.55f, paint);
+            } else if (kind == PLUS) {
+                float a = r * 0.82f;
+                float t = Ui.dp(getContext(), 2.2f);
+                canvas.drawRect(cx - a, cy - t / 2f, cx + a, cy + t / 2f, fill);
+                canvas.drawRect(cx - t / 2f, cy - a, cx + t / 2f, cy + a, fill);
+            } else if (kind == BELL) {
+                android.graphics.Path p = new android.graphics.Path();
+                p.moveTo(cx - r * 0.75f, cy + r * 0.55f);
+                p.lineTo(cx - r * 0.5f, cy - r * 0.45f);
+                p.quadTo(cx, cy - r * 1.15f, cx + r * 0.5f, cy - r * 0.45f);
+                p.lineTo(cx + r * 0.75f, cy + r * 0.55f);
+                p.close();
+                canvas.drawPath(p, paint);
+                canvas.drawCircle(cx, cy + r * 0.78f, r * 0.16f, fill);
             } else {
                 for (int k = 0; k < 3; k++) {
                     canvas.drawCircle(cx - r + k * r, cy,

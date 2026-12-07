@@ -1,3 +1,81 @@
+> **3.9.25 修订 · 拿到了那个「+」的精髓（同一版本，未额外发版）**
+>
+> 反馈：「下面的四五个选项卡、右下角那个加号是不是很适合作为我们的悬浮窗开关？
+> 它跟左边的选项卡是不连在一起的，你是没看懂吗？」—— 上一版确实没看懂：
+> 把四个 tab 全塞进一条 320dp 胶囊、顶部又摆了个 Switch，等于把这套设计的
+> **分离结构**抹平了。
+>
+> **重做**
+> - `bottomNav()` 改水平：左侧 `navRow` 白胶囊占 `weight=1`（渲染约 252dp）装四个 tab，
+>   右侧 `Ui.FabBall` 是**独立的** 56dp 蓝色圆 + 按钮，中间 `rightMargin=12dp`，
+>   `setElevation(4dp)` 浮起。`fabBall` 与 `navRow` 是兄弟节点，不在胶囊里。
+> - `Ui.FabBall`（新组件，`FrameLayout`）：`GlyphView.PLUS` 画十字，
+>   `setOn(boolean)` 切换开 / 关两态 —— 开启蓝底白 + 且右下角绿点表示服务运行中，
+>   关闭白底描边灰 +；`contentDescription` 同步，无障碍可读。
+> - 这个 + 是**悬浮球唯一开关**：点击 `setBallOn(!prefs.ballOn())` → `refreshStatus()`。
+>   原来 `swBall` 的 `OnCheckedChangeListener` 整段逻辑一字不漏搬进 `setBallOn(boolean)`：
+>   `prefs.setBallOn` 读写、`ComboService.refresh()`、`accOn()` 校验、
+>   `ComboService.isRunning()` 校验、`openAccSettings()` 两条提示、`postRefresh`、
+>   `syncSwitch` 回环保护全保留。`Ui.makeSwitch()` 仍供设置页开关使用。
+> - `masterControl()` 删掉 Switch，改成图标方块 + 主标题 + 副标题
+>   「两个独立小球 · 右下角 + 一键开关」+ 右侧绿点「已连接」的状态卡，
+>   `refreshStatus()` 按 `acc && running` 控制徽标显隐。顶部不再重复开关。
+> - `Theme.java` 加 `FAB = 56` / `FAB_R = 28`；`GlyphView` 加 `PLUS = 21`。
+>
+> **画出来看、不合适改了**：`tools/render_ui.py` 的 `bottom_nav()` 重画成分离结构，
+> 新增 `fab_states()` 产出 `ui_3925_fab.png` / `ui_3925_dark_fab.png` 两态说明图。
+> 逐张看完修了三处：预览里状态卡还画着旧 Switch（代码已删，图文不一致）、
+> 两态标签文字重叠、说明图底部文字被裁（画布 420→460dp）。
+> 定稿共 14 张预览，已挂到 Pages 的「看得见的改动」区块。
+>
+> `verify_ui.py` 新增「独立 + FAB 是悬浮球唯一开关，业务电路一条不少」13 项断言，
+> 并把旧的主开关断言改成 FAB 断言；`verify_pages.py` 校验落地页挂了 FAB 图。
+> 四个改动 Java 文件用 Java 解析器逐文件语法通过。
+
+> **3.9.25 · 设置界面整套重做，对齐 FluxDown 风格（versionCode 55，可覆盖安装）**
+>
+> 反馈：「这个软件的前端交互和 UI 设计我很喜欢，我们的 UI 要对齐这一边，前端 UI 要重做」，
+> 附 6 张界面截图（账户 / 新建下载 / 设置 / 设备 / 订阅源 / 下载）。
+> 并明确要求「做出来以后用代码把那个图画出来给你看一下，不合适改掉再交付」。
+>
+> **从截图里提炼的设计语言**：极浅冷灰底 `#F6F8FB` + 纯白大圆角卡片（20dp）、
+> 分组小标题在卡片外、每行左侧 40dp 圆角图标方块 + 线性图标、超大页面标题（32sp）、
+> 主标题 / 灰色副标题两行层级、蓝色实心胶囊按钮与描边胶囊次按钮、
+> 三列统计卡片、底部**悬浮白胶囊导航**（选中态浅蓝圆角高亮），整体大留白、无重色块。
+>
+> **代码改了什么**
+> - `Theme.java` 换成 FluxDown 色板：`BASE #F6F8FB` / `RAISED #FFFFFF` /
+>   `ICON_BG #F1F5FB` / `DIVIDER #EDF0F5` / `ACCENT #2F6BFF` / `ACCENT_SOFT #E8F0FF` /
+>   `TEXT #171B22` / `TEXT_2 #8A93A0`；深色主题对应一套深色 token。
+>   圆角 `CARD_R 12→20`、组距 `GAP_GROUP 8→18`、行高 `ROW_* 44→56`、
+>   滑块行 `48→64`、命中区 `HIT 44→48`；新增 `TILE/TILE_R/TITLE_XL/CARD_PAD/NAV_H`。
+> - `Ui.java`：新增 `pageTitle()` 超大标题、`iconTile()` 图标方块、`glyphFor()` 标签→图标映射、
+>   `tileLp()`；`GlyphView` 扩展 11 种线性图标（喇叭 / 滑杆 / 剪贴板 / 调色 / 齿轮 /
+>   文档 / 盾 / 搜索 / 电源 / 链接 / 铃），图标尺度 `0.22→0.30` 让 20dp 里更清楚。
+>   `group()` 去掉蓝色竖条，改成卡片外灰色组标题 + 白卡片 + 16dp 内缩分割线。
+>   `body 13→16` / `caption 11→12` / `value 13→15`；主按钮改蓝色胶囊、次按钮改描边胶囊；
+>   `navItem()` 选中态改浅蓝圆角胶囊。下拉、开关、滑块、动作、普通行全部自带图标方块。
+> - `sliderRow` 重构成「图标 + 纵向内容」两段式，滑块不再被固定行高裁切（延续 3.9.21 教训）。
+> - `MainActivity.java`：四个页面各加大标题；`masterControl()` 改成图标方块 +
+>   主副标题 + 开关的大卡片；`bottomNav()` 从贴底白条 + 分割线改成悬浮白胶囊；
+>   root 留白 `12→20dp`。
+> - **业务电路零改动**：`OnToggle` 回调、`syncSwitch`、`Prefs` 读写、无障碍开关流程、
+>   `ComboService.refresh()`、TTS 音色接线、诊断日志、抓字、放大、球心对齐、
+>   四态形态、剪贴板链路、两个独立球，全部原样。
+>
+> **画出来看、看到不合适就改了**：新增 `tools/render_ui.py`，从 `Theme.java`
+> 读回色值（带 `check_tokens()` 一致性校验），用 PIL 代码自绘四个页面 +
+> 改前/改后对照 + 四页总览，共 12 张图。逐张看完修了五轮：
+> ① 描边圆被填成黑心，图标方块和底部导航全变黑球 → `circle()` 支持无填充；
+> ② 悬浮导航压住「剪贴板」「行为」组 → 渲染器按内容高度裁切，导航画在内容之后；
+> ③ 值与右侧箭头挤在一起、对照图把改后导航裁掉 → 值右对齐内收、对照画布按新图实际高度定。
+> 定稿图见 `docs/preview/ui_3925_*.png`，已挂到 Pages。
+>
+> `verify_ui.py` 重写 3 条过时断言并新增 2 条（FluxDown 风格 12 项逐条校验、
+> 渲染器与 Theme 同源 + 12 张预览图存在），`verify_all` 仍 10 套三轮 + CI 构建前一步。
+> 全站页面（README 中英 / 落地页 / 安全页 / 开发者文档 / 推广素材 / 仓库简介 /
+> Release 说明）同步到 3.9.25，新增 [docs/app-ui.md](docs/app-ui.md) 记录设计依据。
+
 > **3.9.24 · 设置页开关有了椭圆底（versionCode 54，可覆盖安装）**
 >
 > 反馈：「软件里的这些开关开启和关闭状态下没有椭圆底，按钮不明显」。
