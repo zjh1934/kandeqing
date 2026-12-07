@@ -1,3 +1,50 @@
+> **3.9.27 · 弹层按开源源码重做：Wrap 矮卡 + 灰色小条可往下扒收起（versionCode 57）**
+>
+> 反馈：「那个下载器它完全是开源的」「卡就这么高一点，你覆盖层却覆盖了几乎满屏」
+> 「人家上面那个小灰色的小条是可以往下扒收起的，回头你也扒不动」。
+>
+> **先认两句错**：① 上一版我写「那个下载器闭源，拿不到源码」是错的。
+> 已核实 **FluxDown 完全开源**：`https://github.com/zerx-lab/FluxDown`，AGPL-3.0，
+> Rust 引擎 + Kotlin/Compose Android 端，6.4k stars。② 之前确实没读它的代码，
+> 只对着截图猜。这回真去读了：
+> - `mobile/Android/fluxui/src/main/java/com/fluxdown/fluxui/overlay/FluxSheet.kt`
+> - `mobile/Android/app/src/main/java/com/fluxdown/app/feature/devices/AddHostSheet.kt`
+>
+> **源码里写得很清楚**：
+> - `FluxSheetDetent.Wrap` 是默认档，`fill = detent != Wrap`，
+>   测量用 `Constraints(sheetW, sheetW, 0, maxH)` → **卡片按内容量高度，不写死**；
+>   `AddHostSheet` 传 `detent = if (pairMode) Full else Wrap`。
+> - 「把手 + 头」整体是个 `.draggable(Orientation.Vertical)` 的 Column，
+>   把手容器 **24dp 高**、小灰条 38×4dp，不是个只能看的装饰。
+> - `dismissPx = 90.dp`、`flingPx = 600.dp/s`；`onDragStopped` 里
+>   `raw > 0 && (raw > dismissPx || velocity > flingPx)` → 收起，
+>   否则 `animate(raw, 0f)` 回弹；向上拖 `raw < 0` 时 `/5f` 阻尼。
+> - 遮罩是 `Modifier.fillMaxSize()` 全屏半透明（**全屏遮罩是它的原设计**），
+>   真正要改的是白卡高度，这点按源码对齐。
+>
+> **按源码改的（`Ui.SelectRow`）**
+> - 删掉 `visible * 56 + 12` 写死高度和多余的「取消」footer；
+>   卡片改 `WRAP_CONTENT` 贴底，3 个选项就 3 个选项高（约 250dp）；
+>   只有超过 6 项才封顶到屏高 60%，`ScrollView` 可滚。
+> - 把手放进 24dp 高容器，和标题行合成 `dragRegion`，整体装 `OnTouchListener`：
+>   下拉 1:1 跟手、上拖 5 倍阻尼、遮罩 `ColorDrawable.setAlpha` 跟着渐隐；
+>   松手位移 >90dp 或速度 >600dp/s 就下滑收起，否则动画回弹到 0。
+> - 右上 X、点遮罩、拖够都走同一个 `dismissSheet()`，
+>   带 `sheetDismissing` 防重入、`reduceMotion` 直通；
+>   打开与收起各一次 `Haptics.tap()`（对应源码 `gestureStart/gestureEnd`）。
+> - 选项行 56 → 52dp，卡片更紧凑；**回调 `cb.on(pos)`、单开 `sOpen` 保护一条没动**。
+>
+> **画出来看、不合适改了**：`tools/render_ui.py` 重画 **20 张**（新增
+> `ui_3927_sheet.png` / `ui_3927_sheet_drag.png` 及深色两版）。
+> 逐张看完修了三处：① 第一版遮罩画成不透明灰，整屏看不见底层页面 → 改真半透明合成；
+> ② 说明文字压在底层「音调」行上 → 移到顶部空白区；
+> ③ 深色拖动版漏挂 → 补进 `main()` 并重出。
+>
+> `verify_ui.py` 新增「按 FluxSheet.kt：Wrap / 把手下拉 / 90dp 与 600dp/s / 回弹」
+> 11 项断言，旧「取消胶囊」断言反转为禁止；`verify_all` 10 套三轮全绿。
+> 中英 README、落地页、SECURITY、开发者文档、推广素材、设计文档、CI 说明、
+> Release 说明全部同步。固定签名不变，可直接覆盖安装。
+
 > **3.9.26 · 砍掉没用的大字与常驻卡片，补上真正的切页交互（versionCode 56）**
 >
 > 反馈：「那个大字你留有什么意义呢」「悬浮球、无障碍权限这么大一块常驻顶部是做

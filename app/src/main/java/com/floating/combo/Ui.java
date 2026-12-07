@@ -10,6 +10,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CompoundButton;
@@ -161,6 +162,10 @@ public final class Ui {
         private OnSelected cb;
         private android.widget.FrameLayout sheet;
         private LinearLayout sheetItems;
+        private LinearLayout sheetCard;
+        private android.widget.ScrollView sheetScroll;
+        private android.graphics.drawable.ColorDrawable sheetScrim;
+        private boolean sheetDismissing = false;
 
         private static java.lang.ref.WeakReference<SelectRow> sOpen;
 
@@ -281,6 +286,10 @@ public final class Ui {
             }
             sheet = null;
             sheetItems = null;
+            sheetCard = null;
+            sheetScroll = null;
+            sheetScrim = null;
+            sheetDismissing = false;
         }
 
         private View decorView() {
@@ -299,20 +308,22 @@ public final class Ui {
             closeSheet();
 
             sheet = new android.widget.FrameLayout(c);
-            sheet.setBackgroundColor(Theme.SCRIM);
+            sheetScrim = new android.graphics.drawable.ColorDrawable(Theme.SCRIM);
+            sheet.setBackgroundDrawable(sheetScrim);
             sheet.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    setExpanded(false);
+                    dismissSheet();
                 }
             });
 
-            LinearLayout card = new LinearLayout(c);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setBackgroundDrawable(Theme.rounded(Theme.RAISED,
+            // FluxSheetDetent.Wrap：卡片按内容量高度，不再写死 visible*56 把白卡拉满半屏。
+            sheetCard = new LinearLayout(c);
+            sheetCard.setOrientation(LinearLayout.VERTICAL);
+            sheetCard.setBackgroundDrawable(Theme.rounded(Theme.RAISED,
                     dp(c, 22), 0, 0));
-            card.setPadding(dp(c, 20), dp(c, 10), dp(c, 20), dp(c, 20));
-            card.setOnClickListener(new View.OnClickListener() {
+            sheetCard.setPadding(dp(c, 20), 0, dp(c, 20), dp(c, 18));
+            sheetCard.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                 }
@@ -323,18 +334,26 @@ public final class Ui {
                             android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                             Gravity.BOTTOM);
 
+            // 可拖动区 = 24dp 把手容器 + 标题行（对齐 FluxSheet.kt 里 .draggable 的 Column）。
+            LinearLayout dragRegion = new LinearLayout(c);
+            dragRegion.setOrientation(LinearLayout.VERTICAL);
+
+            android.widget.FrameLayout handleBox = new android.widget.FrameLayout(c);
             View handle = new View(c);
             handle.setBackgroundDrawable(Theme.rounded(Theme.DIVIDER,
                     dp(c, 2), 0, 0));
-            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
-                    dp(c, 36), dp(c, 4));
-            hlp.gravity = Gravity.CENTER_HORIZONTAL;
-            hlp.bottomMargin = dp(c, 14);
-            card.addView(handle, hlp);
+            android.widget.FrameLayout.LayoutParams hlp =
+                    new android.widget.FrameLayout.LayoutParams(
+                            dp(c, 38), dp(c, 4), Gravity.CENTER);
+            handleBox.addView(handle, hlp);
+            handleBox.setContentDescription("往下拖可收起面板");
+            dragRegion.addView(handleBox, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 24)));
 
             LinearLayout head = new LinearLayout(c);
             head.setOrientation(LinearLayout.HORIZONTAL);
             head.setGravity(Gravity.CENTER_VERTICAL);
+            head.setPadding(0, dp(c, 4), 0, dp(c, 12));
             TextView title = text(c, labelText, 20, Theme.TEXT, true);
             head.addView(title, new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -347,49 +366,138 @@ public final class Ui {
             close.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    setExpanded(false);
+                    dismissSheet();
                 }
             });
-            card.addView(head);
+            dragRegion.addView(head);
+            sheetCard.addView(dragRegion);
+            attachSheetDrag(dragRegion);
 
             sheetItems = new LinearLayout(c);
             sheetItems.setOrientation(LinearLayout.VERTICAL);
-            android.widget.ScrollView scroll = new android.widget.ScrollView(c);
-            scroll.setVerticalScrollBarEnabled(false);
-            scroll.addView(sheetItems, new android.widget.FrameLayout.LayoutParams(
+            sheetScroll = new android.widget.ScrollView(c);
+            sheetScroll.setVerticalScrollBarEnabled(false);
+            sheetScroll.addView(sheetItems, new android.widget.FrameLayout.LayoutParams(
                     android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                     android.widget.FrameLayout.LayoutParams.WRAP_CONTENT));
-            int visible = Math.max(1, Math.min(items.size(), 6));
-            card.addView(scroll, new LinearLayout.LayoutParams(
+            sheetCard.addView(sheetScroll, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    dp(c, visible * 56 + 12)));
-
-            TextView cancel = text(c, "取消", 15, Theme.TEXT, true);
-            cancel.setGravity(Gravity.CENTER);
-            cancel.setBackgroundDrawable(Theme.rounded(Theme.RAISED,
-                    dp(c, 24), Theme.DIVIDER, dp(c, 1)));
-            LinearLayout.LayoutParams cap = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 48));
-            cap.topMargin = dp(c, 14);
-            card.addView(cancel, cap);
-            cancel.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    setExpanded(false);
-                }
-            });
+                    LinearLayout.LayoutParams.WRAP_CONTENT));
 
             rebuildSheet();
 
-            sheet.addView(card, clp);
+            sheet.addView(sheetCard, clp);
             host.addView(sheet, new android.widget.FrameLayout.LayoutParams(
                     android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                     android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+            Haptics.tap();   // 对应 FluxSheet.kt 的 haptics.gestureStart()
+        }
+
+        // 对应 FluxSheet.kt: rememberDraggableState / onDragStopped 的
+        // dismissPx=90dp、flingPx=600dp/s、上拖 5 倍阻尼、未达阈值 animate(raw, 0f) 回弹。
+        private void attachSheetDrag(View region) {
+            region.setOnTouchListener(new View.OnTouchListener() {
+                private float downY;
+                private float prevY;
+                private long prevT;
+                private float velocity;
+                private boolean dragging;
+
+                @Override
+                public boolean onTouch(View v, MotionEvent ev) {
+                    if (sheetCard == null) {
+                        return true;
+                    }
+                    switch (ev.getActionMasked()) {
+                        case MotionEvent.ACTION_DOWN:
+                            downY = ev.getRawY();
+                            prevY = downY;
+                            prevT = android.os.SystemClock.uptimeMillis();
+                            velocity = 0f;
+                            dragging = true;
+                            sheetCard.animate().cancel();
+                            return true;
+                        case MotionEvent.ACTION_MOVE:
+                            if (!dragging) {
+                                return true;
+                            }
+                            float dy = ev.getRawY() - downY;
+                            // 向下 1:1 跟手，向上 5 倍阻尼（源码 raw<0 时 /5）
+                            sheetCard.setTranslationY(dy >= 0f ? dy : dy / 5f);
+                            if (sheetScrim != null && dy > 0f
+                                    && sheetCard.getHeight() > 0) {
+                                float p = Math.min(1f, dy / sheetCard.getHeight());
+                                sheetScrim.setAlpha((int) (102 * (1f - p)));
+                            }
+                            long now = android.os.SystemClock.uptimeMillis();
+                            long dt = now - prevT;
+                            if (dt > 0) {
+                                velocity = (ev.getRawY() - prevY) * 1000f / dt;
+                            }
+                            prevY = ev.getRawY();
+                            prevT = now;
+                            return true;
+                        case MotionEvent.ACTION_UP:
+                        case MotionEvent.ACTION_CANCEL:
+                            if (!dragging) {
+                                return true;
+                            }
+                            dragging = false;
+                            float total = ev.getRawY() - downY;
+                            boolean far = total > dp(c, 90);
+                            boolean fling = total > dp(c, 24)
+                                    && velocity > dp(c, 600);
+                            if (far || fling) {
+                                dismissSheet();
+                            } else {
+                                if (sheetScrim != null) {
+                                    sheetScrim.setAlpha(102);
+                                }
+                                sheetCard.animate().translationY(0f)
+                                        .setDuration(Theme.DUR_STANDARD).start();
+                            }
+                            return true;
+                        default:
+                            return true;
+                    }
+                }
+            });
+        }
+
+        private void dismissSheet() {
+            if (sheetDismissing) {
+                return;
+            }
+            sheetDismissing = true;
+            Haptics.tap();   // 对应 FluxSheet.kt 的 haptics.gestureEnd()
+            if (sheetCard == null || reduceMotion(c)) {
+                setExpanded(false);
+                return;
+            }
+            sheetCard.animate()
+                    .translationY(dp(c, 360))
+                    .alpha(0.7f)
+                    .setDuration(Theme.DUR_STANDARD)
+                    .withEndAction(new Runnable() {
+                        @Override
+                        public void run() {
+                            setExpanded(false);
+                        }
+                    }).start();
         }
 
         private void rebuildSheet() {
             if (sheetItems == null) {
                 return;
+            }
+            if (sheetScroll != null) {
+                // Wrap：内容少就矮；只有长列表才封顶到屏高 60%（等价 maxH 约束）
+                int maxH = (int) (c.getResources().getDisplayMetrics().heightPixels * 0.6f);
+                int h = items.size() > 6
+                        ? Math.min(dp(c, 6 * 52 + 8), maxH)
+                        : LinearLayout.LayoutParams.WRAP_CONTENT;
+                sheetScroll.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, h));
             }
             sheetItems.removeAllViews();
             for (int i = 0; i < items.size(); i++) {
@@ -398,7 +506,7 @@ public final class Ui {
                 LinearLayout item = new LinearLayout(c);
                 item.setOrientation(LinearLayout.HORIZONTAL);
                 item.setGravity(Gravity.CENTER_VERTICAL);
-                item.setMinimumHeight(dp(c, 56));
+                item.setMinimumHeight(dp(c, 52));
                 int pad = dp(c, 14);
                 item.setPadding(pad, dp(c, 6), pad, dp(c, 6));
                 if (on) {

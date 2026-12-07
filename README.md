@@ -6,7 +6,7 @@
 
 **不联网 · 不上传 · 不用 OCR · 不学手势 · 两个球 · 免费开源**
 
-[![版本](https://img.shields.io/badge/version-3.9.26-2F6BFF)](https://github.com/zjh1934/kandeqing/releases/latest)
+[![版本](https://img.shields.io/badge/version-3.9.27-2F6BFF)](https://github.com/zjh1934/kandeqing/releases/latest)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84)](https://github.com/zjh1934/kandeqing)
 [![网络权限](https://img.shields.io/badge/no%20internet%20permission-0-critical)](https://github.com/zjh1934/kandeqing/blob/main/app/src/main/AndroidManifest.xml)
 [![协议](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -39,6 +39,15 @@
 Android 10 起系统不允许后台应用读剪贴板，所以绿球点击时靠无障碍焦点窗口
 临时取得读取资格，不截图、不走 OCR、不联网；剪贴板内容只在本地交给语音引擎，
 日志不记正文。Android 13 起系统自己会弹「已读取剪贴板」提示，属系统行为。
+
+**3.9.27 弹层按开源源码重做**：先更正——参照的 FluxDown 是**完全开源**的
+（[zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown)，AGPL-3.0），上一版说它闭源是错的。
+这回真读了 `FluxSheet.kt` 与 `AddHostSheet.kt`：底部弹层改回 `detent=Wrap`，
+**卡片按内容量高度**（3 个选项就 3 个选项高），删掉写死高度和多余的「取消」；
+顶部 24dp 灰色把手连标题行整体**可往下扒收起**，下拉 1:1 跟手、上拖 5 倍阻尼，
+松手过 90dp 或快速一甩收起，没到就回弹；遮罩随手指渐隐，底层页面一直看得见。
+参数对应源码 `dismissPx=90.dp` / `flingPx=600.dp/s`。20 张代码自绘预览含收起过程图，
+见 [docs/app-ui.md](docs/app-ui.md)。**所有开关与回调电路仍逐条核对、一条没断**。
 
 **3.9.26 界面收紧与切页交互**：按「大字没意义、悬浮球和无障碍权限不该每页常驻当尚方宝剑」重排 —— 四个页面删掉 32sp 超大标题，顶部不再挂状态大卡；悬浮球状态、无障碍权限收进**「更多 → 设置」**，更多页重排成「设置 / 关于 / 分享 / 其他」四个模块，状态卡里不再重复摆开关（右下角红绿球仍是唯一开关）。新增**左右滑动切换选项卡**：落在滑块上不抢手势、折叠弹层打开时不切页、竖向滚动优先、到边界不越界；每次切换一次轻震动，受「震动反馈」开关控制；切走再切回保留该页滚动位置。顺手删掉已无调用的 `iconTile/glyphFor/tileLp` 三个方法，代码继续做减法。**所有开关与回调电路逐条核对、一条没断**（`verify_ui` 28 项电路断言）。18 张代码自绘预览含改前/改后、红绿两态、底部弹层与滑动示意，见 [docs/app-ui.md](docs/app-ui.md)。
 
@@ -121,7 +130,7 @@ flowchart LR
 
 ## 装上就能用
 
-**👉 [下载最新版 APK](https://github.com/zjh1934/kandeqing/releases/latest)**（在 Assets 里点 `kandeqing-v3.9.26.apk`）
+**👉 [下载最新版 APK](https://github.com/zjh1934/kandeqing/releases/latest)**（在 Assets 里点 `kandeqing-v3.9.27.apk`）
 
 1. 点开下载好的文件 → 提示「未知来源」时选 **允许 / 继续**（安卓对所有非商店应用的统一提醒，不是软件有问题）
 2. 装完打开 → 按首页提示去 **设置 → 无障碍 → 看得清 → 打开**
@@ -263,7 +272,7 @@ flowchart LR
 
 **② 「直接下载 / 新建下载任务」框**（文件直链，不是 feed）：
 
-- **主推**（实测已是 3.9.26、无 CDN 缓存滞后、不重定向、链接永不变）：[https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk](https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk)
+- **主推**（实测已是 3.9.27、无 CDN 缓存滞后、不重定向、链接永不变）：[https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk](https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk)
 - 备用（jsDelivr）：[https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk) —— 同名文件在 CDN 边缘可能滞后一版；要最新版就从订阅里选第一条 3.9.23，那条走版本化路径，不受缓存影响
 - 备用 B（GitHub Pages 托管）：[https://zjh1934.github.io/kandeqing/kandeqing-latest.apk](https://zjh1934.github.io/kandeqing/kandeqing-latest.apk)
 - Release 资产直链（会 302 到签名地址）：[https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk](https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk)

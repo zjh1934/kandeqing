@@ -1,11 +1,11 @@
-# 看得清 · App 内 UI 设计说明（3.9.26）
+# 看得清 · App 内 UI 设计说明（3.9.27）
 
 > 这份文档记录 **Android 设置界面** 的重做依据，和 [主页设计说明](design.md) 分开：
 > 那个是 GitHub Pages 的 HTML 落地页，这个是 `Ui.java` / `Theme.java` / `MainActivity.java`
 > 用代码画出来的原生界面。改 App UI 之前先读它。
 >
-> 3.9.25 学到配色、圆角、独立 FAB、底部弹层；**3.9.26 把没用的东西收掉，并补上交互**。
-> 下面写的是 3.9.26 定稿，旧做法只作为「别再退回去」的反例出现。
+> 3.9.25 学到配色、圆角、独立 FAB、底部弹层；3.9.26 收掉大字与常驻卡片、补上左右滑切页；
+> **3.9.27 按开源源码把底部弹层做对**。下面写的是 3.9.27 定稿。
 
 ---
 
@@ -15,9 +15,12 @@
 订阅源、下载，以及后续补的「切换主机」弹层、BitTorrent 设置、诊断页。
 下面把它简称 FluxDown。
 
-**先认一句实话**：那个 App 是闭源的，拿不到它的源码。能逐张看的只有截图，
-实现是按截图的交互意图 + Android 平台通用做法自己写的（GestureDetector / Haptics /
-ScrollView），不是抄它的代码。之前说「对齐设计语言」指的是视觉层级，不是源码移植。
+**更正**：3.9.26 版这里写过「那个 App 闭源、拿不到源码」，是错的。
+FluxDown 完全开源：`https://github.com/zerx-lab/FluxDown`（AGPL-3.0，Rust 引擎 +
+Kotlin/Compose Android 端）。3.9.27 真去读了源码，主要是
+`mobile/Android/fluxui/src/main/java/com/fluxdown/fluxui/overlay/FluxSheet.kt`
+和 `mobile/Android/app/src/main/java/com/fluxdown/app/feature/devices/AddHostSheet.kt`。
+之前只对着截图猜交互，这次按源码参数对齐（见第三节）。
 
 逐张看完抽出来的设计语言：
 
@@ -32,7 +35,7 @@ ScrollView），不是抄它的代码。之前说「对齐设计语言」指的�
 | 按钮 | 实心蓝胶囊 + 描边胶囊 | 已达 | 保持 |
 | 无障碍 / 权限 | 一条：左标题 + 灰副标题 + 右侧小胶囊 | 3.9.25 已改成一条行，但还挂在每页顶部 | 一条行，放进「设置」模块 |
 | 底部导航 | 四 tab 悬浮胶囊（白胶囊）+ 右侧独立圆按钮，不相连 | 已达 | 保持；红绿球仍是**唯一**开关 |
-| 折叠菜单 | 底部弹层：遮罩 / handle / X / 浅蓝选中蓝对勾 / 取消 | 已达 | 保持 |
+| 折叠菜单 | 底部弹层：`detent=Wrap` 按内容量高度 / 24dp 把手整体可下拉收起 / X / 浅蓝选中蓝对勾 | 写死 `visible*56`、把手是死装饰、还多一个「取消」 | **按 FluxSheet.kt 改对**，见第三节 |
 | **切页交互** | 左右滑动切 tab、切换有轻震动、每页独立滚动位置 | 只能点底部导航，一律滚回顶部 | **左右滑 + 轻震动 + 每页滚动位置保留** |
 
 **没搬的**：账户登录、云同步、多设备配对、下载队列 —— 那是下载器的业务。
@@ -78,7 +81,22 @@ ScrollView），不是抄它的代码。之前说「对齐设计语言」指的�
 
 ---
 
-## 三、设计 token（`Theme.java`）
+## 三、底部弹层：`FluxSheet.kt` 的 Wrap 与 draggable
+
+源码里三条硬参数，逐条对上：
+
+| 源码 | 含义 | 我们的实现 |
+|---|---|---|
+| `detent = FluxSheetDetent.Wrap`（默认）、`fill = detent != Wrap`、`Constraints(..., 0, maxH)` | 卡片按内容量高度，不写死 | `sheetCard` / `sheetScroll` 全用 `WRAP_CONTENT`，删掉 `visible*56+12` 与「取消」footer；>6 项才封顶屏高 60% |
+| `Column(Modifier.draggable(Orientation.Vertical, ...))`，把手容器 `height(24.dp)`、灰条 `38×4.dp` | 把手+标题整体可拖，不只是装饰 | `dragRegion` = 24dp `handleBox` + `head`，整体 `OnTouchListener` |
+| `dismissPx=90.dp`、`flingPx=600.dp/s`，`raw<0` 时 `/5f` 阻尼，未达阈值 `animate(raw,0f)` | 下拉收起 / 上拖阻尼 / 回弹 | `dp(c,90)`、`dp(c,600)`、`dy>=0 ? dy : dy/5f`、`translationY(0f)` 回弹 |
+
+另外：全屏半透明遮罩是源码 `Box(Modifier.fillMaxSize())` 的原设计，**不是 bug**；
+我们让 `ColorDrawable.setAlpha` 随下拉渐隐，底层页面一直看得见。打开与收起各一次
+`Haptics.tap()` 对应源码 `gestureStart()` / `gestureEnd()`；X、点遮罩、拖够都走同一个
+`dismissSheet()`，带防重入与 `reduceMotion` 直通。
+
+## 四、设计 token（`Theme.java`）
 
 浅色主用：`BASE #F6F8FB` / `RAISED #FFFFFF` / `DIVIDER #EDF0F5` /
 `ACCENT #2F6BFF` / `ACCENT_SOFT #E8F0FF` / `SUCCESS #00B578` /
@@ -89,7 +107,7 @@ ScrollView），不是抄它的代码。之前说「对齐设计语言」指的�
 
 ---
 
-## 四、预览渲染器
+## 五、预览渲染器
 
 `tools/render_ui.py` 用 PIL 代码自绘预览，**不是真机截图、不是生图模型**。
 `check_tokens()` 从 `Theme.java` 读回浅深两套色值校验，`set_palette(dark)` 重绑定全局色。
@@ -99,10 +117,11 @@ ScrollView），不是抄它的代码。之前说「对齐设计语言」指的�
 python3 tools/render_ui.py
 ```
 
-产出 **18 张**：浅色四页 + 总览 + 改前改后 + 红绿两态 + 底部弹层 + 滑动示意 +
-浅深对照；深色对应四页 + 两态 + 弹层 + 滑动示意 + 总览。
+产出 **20 张**：浅色四页 + 总览 + 改前改后 + 红绿两态 + 底部弹层 + **下拉收起过程** +
+滑动示意 + 浅深对照；深色对应四页 + 两态 + 弹层 + 下拉收起 + 滑动示意 + 总览。
 
-**画出来看、看到不合适就改了**（3.9.26 这轮修了三处）：
+**画出来看、看到不合适就改了**（3.9.27 这轮修了三处）：
+0. 遮罩第一版画成不透明灰，整屏看不见底层页面 → 改真半透明合成；说明文字压住「音调」行 → 移顶部空白区；深色拖动版漏挂 → 补进 `main()`。
 1. 四页总览里底部导航的图标和代码里的 `NAV_*` 对不上 → 逐页复核 glyph 分支。
 2. 改前/改后对照的「改前」侧还画着旧密排版，**没画出用户骂的那两个东西**
    （32sp 大字、每页常驻状态卡）→ 重画成 3.9.25 真实样子，对照才成立。
@@ -110,7 +129,7 @@ python3 tools/render_ui.py
 
 ---
 
-## 五、防退化门禁
+## 六、防退化门禁
 
 `verify_ui.py` 与 3.9.26 相关：
 - `层级收紧`：`pageTitle` / `Theme.TITLE_XL` 不得回来
@@ -120,6 +139,7 @@ python3 tools/render_ui.py
 - `UI 重做后功能电路逐条接回`：28 项
 - `预览渲染器与 Theme 深浅同源`：18 张图都在
 
+`按 FluxSheet.kt：Wrap 高度 / 把手可下拉收起 / 90dp 与 600dp/s / 回弹` 11 项断言；
 `verify_pages.py` 把本文件、新预览图、当前版本号一起纳入 `verify_all.py` 10 套三轮
 + CI 构建前一步。绿色只证明结构对齐，**不证明好看、也不证明真机手感**；
 视觉改动仍要人眼在浅色 / 深色各看一遍，手势与震动只有真机能验。

@@ -292,7 +292,7 @@
         <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
         <a class="btn btn-s" href="#how">60 秒看懂怎么用 →</a>
       </div>
-      <p class="trust"><span>当前版本 <b>3.9.26</b></span><span>Android 7.0+</span>
+      <p class="trust"><span>当前版本 <b>3.9.27</b></span><span>Android 7.0+</span>
         <span>零 INTERNET 权限</span><span>MIT</span></p>
     </div>
 
@@ -491,7 +491,22 @@
 <section id="whatsnew" class="block" aria-labelledby="new-title">
   <div class="wrap">
     <div class="block-head">
-      <h2 id="new-title">3.9.23 → 3.9.26 · 看得见的改动</h2>
+      <h2 id="new-title">3.9.23 → 3.9.27 · 看得见的改动</h2>
+      <div class="note"><b>3.9.27 · 更正并按开源源码把弹层做对</b>：参照的 FluxDown
+      <b>完全开源</b>（<a href="https://github.com/zerx-lab/FluxDown" style="color:var(--blue)">zerx-lab/FluxDown</a>，AGPL-3.0），
+      上一版说它闭源是错的。这次真读了 <code>FluxSheet.kt</code> / <code>AddHostSheet.kt</code>：
+      弹层改回 <code>detent=Wrap</code>，<b>卡片按内容量高度</b>，3 个选项就 3 个选项高，
+      删掉写死高度和多余的「取消」；顶部灰色小条连标题行整体<b>可往下扒收起</b>，
+      过 90dp 或快速一甩收起、没到就回弹，遮罩随手指渐隐，底层页面一直看得见。
+      参数对应源码 <code>dismissPx=90.dp</code> / <code>flingPx=600.dp/s</code>。
+      <b>28 条控件→回调→存值→生效链路仍逐条核对，一条没断</b>。</div>
+    <div class="shots" style="margin:0 0 20px">
+      <figure><img src="preview/ui_3927_sheet.png" alt="Wrap 矮卡：3 个选项只占下方一小块，半透明遮罩能看到底层页面" loading="lazy">
+        <figcaption>弹层 · Wrap 按内容量高度，不再半屏糊着</figcaption></figure>
+      <figure><img src="preview/ui_3927_sheet_drag.png" alt="按住灰色小条往下扒，卡片下移、遮罩变淡、底层页面露出" loading="lazy">
+        <figcaption>按住小灰条往下扒 → 收起；没到 90dp 会回弹</figcaption></figure>
+    </div>
+
       <div class="note"><b>3.9.26 · 把没用的大字和常驻卡片收掉，补上真正的切页交互</b>：
       四个页面删掉 32sp 超大标题，<b>悬浮球状态与无障碍权限不再每页顶部常驻</b>，收进
       「更多 → 设置」；更多页重排成「设置 / 关于 / 分享 / 其他」四个模块。状态卡里不再重复摆开关，
@@ -499,10 +514,10 @@
       折叠弹层打开时不切页、竖向滚动优先、到边界不越界，每次切换一次轻震动（受「震动反馈」开关控制），
       切走再切回保留该页滚动位置。<b>28 条控件→回调→存值→生效链路逐条核对，一条没断</b>。
       顺手删掉已无调用的三个图标方法，代码继续做减法。改前/改后对照与滑动示意都在下面。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3926_before_after.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3927_before_after.png"
       alt="3.9.25 有大字和每页常驻状态卡，3.9.26 收紧后的对照" loading="lazy">
       <figcaption>改前 / 改后 · 32sp 大字与尚方宝剑卡片已清掉（代码自绘，非真机截图）</figcaption></figure>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3926_swipe.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3927_swipe.png"
       alt="左右滑动切换选项卡示意：滑块避让、弹层避让、竖向滚动优先、切换轻震动" loading="lazy">
       <figcaption>新增交互 · 左右滑切页 + 轻震动 + 三道防误触保险</figcaption></figure>
 
@@ -525,18 +540,18 @@
       <b>业务电路一行没动</b>：开关回调、Prefs、无障碍校验、服务刷新、抓字、放大、球心对齐、
       剪贴板链路、TTS、诊断日志全原样。设计依据、token 表与渲染器见
       <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/app-ui.md" style="color:var(--blue)">docs/app-ui.md</a>。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3926_all.png" alt="重做后的四个设置页：朗读、放大、悬浮球、更多" loading="lazy">
+    <figure style="margin:0 0 20px"><img src="preview/ui_3927_all.png" alt="重做后的四个设置页：朗读、放大、悬浮球、更多" loading="lazy">
       <figcaption>3.9.25 · 四个页面一览：无重复图标、无障碍一行、红绿开 / 关球（代码自绘，非真机截图）</figcaption></figure>
     <div class="shots" style="margin:0 0 20px">
-      <figure><img src="preview/ui_3926_before_after.png" alt="改前密排小字贴底导航与改后大标题白卡片无重复图标悬浮导航的对照" loading="lazy">
+      <figure><img src="preview/ui_3927_before_after.png" alt="改前密排小字贴底导航与改后大标题白卡片无重复图标悬浮导航的对照" loading="lazy">
         <figcaption>改前 / 改后对照 · 大标题、白卡片、悬浮胶囊导航</figcaption></figure>
-      <figure><img src="preview/ui_3926_themes.png" alt="同一朗读页在浅色与深色主题下的对照" loading="lazy">
+      <figure><img src="preview/ui_3927_themes.png" alt="同一朗读页在浅色与深色主题下的对照" loading="lazy">
         <figcaption>浅色 / 深色两套主题都逐页画过，深色不崩</figcaption></figure>
     </div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3926_fab.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3927_fab.png"
       alt="四个选项卡在白胶囊里，右下角独立红绿球是悬浮球开关，含绿台开与红台关两态" loading="lazy">
       <figcaption>精髓：红绿球与四 tab 胶囊分离，独立浮起，是悬浮球唯一开关</figcaption></figure>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3926_sheet.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3927_sheet.png"
       alt="折叠菜单改成底部弹层：灰色遮罩、圆角白卡、选中项浅蓝底蓝色对勾、取消胶囊" loading="lazy">
       <figcaption>折叠菜单 · 灰遮罩 + 底部白卡 + 浅蓝选中项 + 蓝色对勾 + 取消胶囊</figcaption></figure>
     <div class="note"><b>3.9.24 · 开关终于有椭圆底了</b>：旧版开关靠系统 tint 染色，轨道淡到几乎透明，
@@ -627,7 +642,7 @@
         <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">直接下载最新版 · APK</a>
         <a class="btn btn-s" href="https://github.com/zjh1934/kandeqing/releases/latest">去 Releases 挑版本</a>
       </div>
-      <p class="small" style="margin:16px 0 0">当前版本 3.9.26 · 文件名 <code>kandeqing-v3.9.26.apk</code> · 固定签名，覆盖安装不丢设置</p>
+      <p class="small" style="margin:16px 0 0">当前版本 3.9.27 · 文件名 <code>kandeqing-v3.9.27.apk</code> · 固定签名，覆盖安装不丢设置</p>
     </div>
 
     <details>
@@ -650,7 +665,7 @@
 
         <h4>② 文件直链 —— 填进「新建下载任务」框</h4>
         <span class="code">https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk</span>
-        <p>实测已是 3.9.26，不重定向、链接永不变。要指定历史版本，从上面订阅里选对应条目最稳
+        <p>实测已是 3.9.27，不重定向、链接永不变。要指定历史版本，从上面订阅里选对应条目最稳
           （版本化路径不受同名 CDN 缓存影响）。备用：
           <code>https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk</code>、
           <code>https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk</code>。
@@ -682,7 +697,7 @@
       <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
       <a class="btn btn-s" href="https://github.com/zjh1934/kandeqing/blob/main/使用说明.md">给长辈的图文说明</a>
     </div>
-    <p class="small" style="margin:18px auto 0">当前版本 3.9.26 · Android 7.0+ · MIT · 固定签名，可直接覆盖安装</p>
+    <p class="small" style="margin:18px auto 0">当前版本 3.9.27 · Android 7.0+ · MIT · 固定签名，可直接覆盖安装</p>
   </div>
 </section>
 
@@ -714,7 +729,7 @@
     </div>
     <div class="foot-bottom">
       <span>如果它帮到了你，去 GitHub 点个 ⭐ Star —— 没有推广预算，这是它唯一能被更多需要的人看见的方式。</span>
-      <span>当前版本 3.9.26 · Android 7.0+</span>
+      <span>当前版本 3.9.27 · Android 7.0+</span>
     </div>
   </div>
 </footer>

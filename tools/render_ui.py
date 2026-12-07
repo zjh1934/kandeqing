@@ -386,7 +386,7 @@ def status_card(c, y):
     return y + 132
 
 
-def page_read(active=0, name="ui_3926_read.png"):
+def page_read(active=0, name="ui_3927_read.png"):
     c = Canvas()
     c.statusbar()
     y = 64
@@ -440,7 +440,7 @@ def page_read(active=0, name="ui_3926_read.png"):
     return c.save(name)
 
 
-def page_zoom(name="ui_3926_zoom.png"):
+def page_zoom(name="ui_3927_zoom.png"):
     c = Canvas()
     c.statusbar()
     y = 64
@@ -467,7 +467,7 @@ def page_zoom(name="ui_3926_zoom.png"):
     return c.save(name)
 
 
-def page_ball(name="ui_3926_ball.png"):
+def page_ball(name="ui_3927_ball.png"):
     c = Canvas()
     c.statusbar()
     y = 64
@@ -511,7 +511,7 @@ def page_ball(name="ui_3926_ball.png"):
     return c.save(name)
 
 
-def page_more(name="ui_3926_more.png"):
+def page_more(name="ui_3927_more.png"):
     """3.9.26：更多页是模块列表，不是一页大字。"""
     c = Canvas()
     c.statusbar()
@@ -572,7 +572,7 @@ def page_more(name="ui_3926_more.png"):
     return c.save(name)
 
 
-def fab_states(name="ui_3926_fab.png"):
+def fab_states(name="ui_3927_fab.png"):
     c = Canvas(360, 460)
     c.text(24, 28, "悬浮球开关", 28, TEXT, bold=True)
     c.text(24, 70, "不再是胶囊里的第五个 tab，也不在顶部卡片里。", 13, TEXT_2)
@@ -597,7 +597,7 @@ def fab_states(name="ui_3926_fab.png"):
     return c.save(name)
 
 
-def swipe(name="ui_3926_swipe.png"):
+def swipe(name="ui_3927_swipe.png"):
     """3.9.26 新增的交互：左右滑切 tab + 每次切换轻震动，滑块上不抢手势。"""
     c = Canvas(360, 520)
     c.text(24, 28, "切页交互", 26, TEXT, bold=True)
@@ -631,44 +631,80 @@ def swipe(name="ui_3926_swipe.png"):
     return c.save(name)
 
 
-def sheet(name="ui_3926_sheet.png"):
-    """学截图里的折叠菜单：灰色遮罩 + 底部白卡 + 浅蓝选中项 + 蓝色对勾。"""
-    c = Canvas(360, 560)
-    # 背景：一张被压暗的设置页
-    c.rect(0, 0, 360, 560, mix(BASE, 0x000000, .35))
-    c.text(24, 34, "朗读", 32, mix(TEXT, 0x000000, .35), bold=True)
-    c.rect(20, 92, 320, 132, mix(RAISED, 0x000000, .18), radius=20)
-    c.text(36, 118, "悬浮球", 16, mix(TEXT, 0x000000, .35))
-    y = 190
-    # 底部白卡
-    c.rect(0, y, 360, 560 - y, RAISED, radius=22)
-    c.rect(162, y + 10, 36, 4, DIVIDER, radius=2)
-    c.text(24, y + 30, "语音引擎", 20, TEXT, bold=True)
-    c.circle(326, y + 42, 16, ICON_BG)
-    c.line(320, y + 36, 332, y + 48, TEXT_2, width=1.6)
-    c.line(332, y + 36, 320, y + 48, TEXT_2, width=1.6)
-    # 选项列表
-    opts = ["跟随系统默认", "系统 TTS", "其他引擎"]
+def sheet(name="ui_3927_sheet.png", drag=False):
+    """按 zerx-lab/FluxDown 的 FluxSheet.kt: detent=Wrap，卡片按内容量高度。
+    drag=True 画「按住灰色小条往下扒」的收起过程。"""
+    c = Canvas(360, 720)
+    # 背景：被压暗的朗读页（3.9.27 已无大字、无常驻卡）
+    c.rect(0, 0, 360, 720, BASE)
+    c.statusbar()
+    c.group_label(64, "声音")
+    c.rect(20, 90, 320, 56 * 3 + 2, RAISED, radius=20)
+    for i, (lab, val) in enumerate([("语音引擎", "跟随系统默认"),
+                                    ("音色", "云希 · 男声"),
+                                    ("读多少", "读到屏底")]):
+        yy = 90 + i * 56
+        c.text(36, yy + 18, lab, 16, TEXT)
+        c.text(292, yy + 19, val, 15, ACCENT, bold=True, anchor="ra")
+        c.chevron(306, yy + 18)
+        if i < 2:
+            c.divider(yy + 56)
+    c.rect(20, 270, 320, 52, ACCENT, radius=26)
+    c.text(180, 284, "试听一句", 16, ON_ACCENT, bold=True, anchor="ma")
+    c.group_label(340, "调节")
+    c.rect(20, 366, 320, 128, RAISED, radius=20)
+    for i, (lab, val, frac) in enumerate([("语速", "3.00", 1.0), ("音调", "1.00", .34)]):
+        yy = 366 + i * 64
+        c.text(36, yy + 12, lab, 16, TEXT)
+        c.text(324, yy + 12, val, 15, ACCENT, bold=True, anchor="ra")
+        c.slider(36, yy + 38, 288, val, frac)
+
+    # 遮罩：真半透明，能看到下层页面（不是一整块不透明灰盖住满屏）
+    alpha = int(255 * (.18 if drag else .40))
+    ov = Image.new("RGBA", c.im.size, (0, 0, 0, alpha))
+    c.im = Image.alpha_composite(c.im.convert("RGBA"), ov).convert("RGB")
+    c.d = ImageDraw.Draw(c.im)
+
+    # 卡片：handle 24 + 标题 52 + 3 项 × 52 + 底部 18 = 250dp，只占下方 1/3
+    card_h = 24 + 52 + 3 * 52 + 18
+    shift = 110 if drag else 0
+    y = 720 - card_h + shift
+    c.rect(0, y, 360, card_h, RAISED, radius=22)
+
+    c.rect(161, y + 10, 38, 4, DIVIDER, radius=2)
+    c.text(24, y + 34, "语音引擎", 20, TEXT, bold=True)
+    c.circle(326, y + 50, 16, ICON_BG)
+    c.line(320, y + 44, 332, y + 56, TEXT_2, width=1.6)
+    c.line(332, y + 44, 320, y + 56, TEXT_2, width=1.6)
+
+    opts = ["跟随系统默认", "系统语音引擎", "MultiTTS"]
     for i, lab in enumerate(opts):
-        ry = y + 76 + i * 56
+        ry = y + 76 + i * 52
         on = (i == 0)
         if on:
-            c.rect(16, ry, 328, 52, ACCENT_SOFT, radius=14)
-        else:
-            if i > 0:
-                c.line(36, ry - 2, 324, ry - 2, DIVIDER, width=1)
-        c.text(36, ry + 16, lab, 16, ACCENT if on else TEXT, bold=on)
+            c.rect(16, ry, 328, 48, ACCENT_SOFT, radius=14)
+        elif i > 0:
+            c.line(36, ry - 2, 324, ry - 2, DIVIDER, width=1)
+        c.text(36, ry + 15, lab, 16, ACCENT if on else TEXT, bold=on)
         if on:
-            c.text(316, ry + 16, "✓", 18, ACCENT, bold=True, anchor="ra")
+            c.text(316, ry + 15, "✓", 18, ACCENT, bold=True, anchor="ra")
         else:
-            c.circle(310, ry + 26, 9, None, outline=DIVIDER, width=1.5)
-    c.rect(20, y + 258, 320, 48, RAISED, radius=24, outline=DIVIDER, width=1)
-    c.text(180, y + 272, "取消", 15, TEXT, bold=True, anchor="ma")
-    c.text(24, y + 318, "选中项浅蓝底 + 蓝色对勾，未选中是空心圆。", 12, TEXT_2)
+            c.circle(310, ry + 24, 9, None, outline=DIVIDER, width=1.5)
+
+    if drag:
+        c.circle(180, y - 34, 18, ACCENT)
+        c.text(180, y - 34, "↓", 20, ON_ACCENT, bold=True, anchor="mm")
+        c.text(20, 34, "往下扒 >90dp 或快速一甩 → 收起", 11,
+               ON_ACCENT, bold=True)
+        c.text(20, 50, "没到阈值松手回弹 · 遮罩跟着一起变淡", 11, ON_ACCENT)
+    else:
+        c.text(20, 34, "Wrap：3 个选项就只有 3 个选项高，不铺满屏", 11, ON_ACCENT)
+        c.text(20, 50, "按住顶部灰色小条可往下拖收起", 11,
+               ON_ACCENT, bold=True)
     return c.save(name)
 
 
-def before_after(name="ui_3926_before_after.png"):
+def before_after(name="ui_3927_before_after.png"):
     """Old dense UI vs the new one, side by side."""
     new = Image.open(page_read(name="_tmp_read.png"))
     H = max(dp(820), new.height + dp(36))
@@ -728,31 +764,33 @@ def main():
     check_tokens()
     set_palette(False)
     paths = [page_read(), page_zoom(), page_ball(), page_more(),
-             fab_states(), sheet(), swipe(), before_after()]
+             fab_states(), sheet(), sheet("ui_3927_sheet_drag.png", True),
+             swipe(), before_after()]
 
     # 深色主题：同样四个页面各画一遍，防止只顾浅色把深色画崩
     set_palette(True)
-    paths += [fab_states("ui_3926_dark_fab.png"),
-              sheet("ui_3926_dark_sheet.png"),
-              swipe("ui_3926_dark_swipe.png"),
-              page_read(0, "ui_3926_dark_read.png"),
-              page_zoom("ui_3926_dark_zoom.png"),
-              page_ball("ui_3926_dark_ball.png"),
-              page_more("ui_3926_dark_more.png")]
-    dark_names = ["ui_3926_dark_read.png", "ui_3926_dark_zoom.png",
-                  "ui_3926_dark_ball.png", "ui_3926_dark_more.png"]
+    paths += [fab_states("ui_3927_dark_fab.png"),
+              sheet("ui_3927_dark_sheet.png"),
+              sheet("ui_3927_dark_sheet_drag.png", True),
+              swipe("ui_3927_dark_swipe.png"),
+              page_read(0, "ui_3927_dark_read.png"),
+              page_zoom("ui_3927_dark_zoom.png"),
+              page_ball("ui_3927_dark_ball.png"),
+              page_more("ui_3927_dark_more.png")]
+    dark_names = ["ui_3927_dark_read.png", "ui_3927_dark_zoom.png",
+                  "ui_3927_dark_ball.png", "ui_3927_dark_more.png"]
     dark_h = max(Image.open(os.path.join(OUT, n)).height for n in dark_names)
     dark_sheet = Image.new("RGB", (dp(360) * 4, dark_h), rgb(BASE))
     for i, n in enumerate(dark_names):
         im = Image.open(os.path.join(OUT, n))
         dark_sheet.paste(im.crop((0, 0, dp(360), min(dark_h, im.height))),
                          (dp(360) * i, 0))
-    dark_sheet.save(os.path.join(OUT, "ui_3926_dark_all.png"))
-    paths.append(os.path.join(OUT, "ui_3926_dark_all.png"))
+    dark_sheet.save(os.path.join(OUT, "ui_3927_dark_all.png"))
+    paths.append(os.path.join(OUT, "ui_3927_dark_all.png"))
 
     # 浅深对照：同一页并排
-    light_im = Image.open(os.path.join(OUT, "ui_3926_read.png"))
-    dark_im = Image.open(os.path.join(OUT, "ui_3926_dark_read.png"))
+    light_im = Image.open(os.path.join(OUT, "ui_3927_read.png"))
+    dark_im = Image.open(os.path.join(OUT, "ui_3927_dark_read.png"))
     HH = max(light_im.height, dark_im.height) + dp(30)
     themes = Image.new("RGB", (dp(360) * 2 + dp(20), HH), rgb(PRESSED))
     themes.paste(light_im, (0, 0))
@@ -760,13 +798,13 @@ def main():
     td = ImageDraw.Draw(themes)
     td.text((dp(10), HH - dp(20)), "浅色 · LIGHT", font=F(13), fill=rgb(TEXT_2))
     td.text((dp(390), HH - dp(20)), "深色 · DARK", font=F(13), fill=rgb(TEXT_2))
-    themes.save(os.path.join(OUT, "ui_3926_themes.png"))
-    paths.append(os.path.join(OUT, "ui_3926_themes.png"))
+    themes.save(os.path.join(OUT, "ui_3927_themes.png"))
+    paths.append(os.path.join(OUT, "ui_3927_themes.png"))
 
     set_palette(False)
     # contact sheet of the four light pages
-    names = ["ui_3926_read.png", "ui_3926_zoom.png",
-             "ui_3926_ball.png", "ui_3926_more.png"]
+    names = ["ui_3927_read.png", "ui_3927_zoom.png",
+             "ui_3927_ball.png", "ui_3927_more.png"]
     thumbs = []
     for n in names:
         im = Image.open(os.path.join(OUT, n))
@@ -777,8 +815,8 @@ def main():
     x = 0
     for t in thumbs:
         contact.paste(t, (x, 0)); x += t.width
-    contact.save(os.path.join(OUT, "ui_3926_all.png"))
-    for p in paths + [os.path.join(OUT, "ui_3926_all.png")]:
+    contact.save(os.path.join(OUT, "ui_3927_all.png"))
+    for p in paths + [os.path.join(OUT, "ui_3927_all.png")]:
         print(os.path.basename(p), os.path.getsize(p), "B")
 
 

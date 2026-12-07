@@ -6,7 +6,7 @@
 
 **No internet permission · No OCR · No account · No gestures to memorize · Two balls · Free & open source**
 
-[![version](https://img.shields.io/badge/version-3.9.26-2F6BFF)](https://github.com/zjh1934/kandeqing/releases/latest)
+[![version](https://img.shields.io/badge/version-3.9.27-2F6BFF)](https://github.com/zjh1934/kandeqing/releases/latest)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84)](https://github.com/zjh1934/kandeqing)
 [![no internet permission](https://img.shields.io/badge/no%20internet%20permission-0-critical)](https://github.com/zjh1934/kandeqing/blob/main/app/src/main/AndroidManifest.xml)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -40,6 +40,18 @@ Android 10+ blocks background clipboard reads, so the green ball briefly obtains
 an accessibility focus window to read. No screenshots, no OCR, no network;
 clipboard text stays on device and is never written to logs. Android 13+ may show
 its own "app read clipboard" toast — that is a system behavior.
+
+**3.9.27 bottom sheet rebuilt from the open source**: correction — FluxDown **is fully open
+source** ([zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown), AGPL-3.0); saying it was
+closed-source in 3.9.26 was wrong. This time `FluxSheet.kt` and `AddHostSheet.kt` were read:
+the sheet now uses `detent=Wrap`, so the card is only as tall as its content (3 options =
+3 rows), with the hard-coded height and the redundant Cancel footer gone. The 24dp grey handle
+plus the header form one draggable region: pull down to dismiss (1:1 tracking, 5x damping
+upward, >90dp or a fast fling closes it, otherwise it springs back), and the scrim fades as
+you drag so the page behind stays visible. Thresholds mirror `dismissPx=90.dp` /
+`flingPx=600.dp/s`. 20 code-drawn previews include the drag-in-progress frame: see
+[docs/app-ui.md](docs/app-ui.md). **Every switch and callback circuit is still checked one by
+one and none was broken.**
 
 **3.9.26 tighter layout & tab gestures**: the oversized 32sp page titles are gone, and the
 status/permission card no longer sits on top of every screen like a permanent banner.
@@ -139,7 +151,7 @@ same file but may still show the old single-entry feed — always subscribe with
 
 **2) "New download / direct file" field** (a file URL, not a feed):
 
-- **Recommended** (verified 3.9.26, no CDN staleness, no redirect, permanent): [https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk](https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk)
+- **Recommended** (verified 3.9.27, no CDN staleness, no redirect, permanent): [https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk](https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk)
 - Fallback (jsDelivr): [https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk](https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk) — a same-named file can be one release behind at the CDN edge; for the newest, pick the first entry (3.9.23) in the feed, which uses a versioned path with no cache.
 - Fallback B (GitHub Pages): [https://zjh1934.github.io/kandeqing/kandeqing-latest.apk](https://zjh1934.github.io/kandeqing/kandeqing-latest.apk)
 - Release asset (302 to a signed URL): [https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk](https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk)
@@ -194,7 +206,7 @@ That is a chosen boundary, not an unfinished feature — use an OCR-based tool i
 
 ## Install
 
-**[Download the latest APK](https://github.com/zjh1934/kandeqing/releases/latest)** (`kandeqing-v3.9.26.apk` under Assets).
+**[Download the latest APK](https://github.com/zjh1934/kandeqing/releases/latest)** (`kandeqing-v3.9.27.apk` under Assets).
 
 1. Open the downloaded file; if Android warns about unknown sources, choose **Allow / Continue** (standard for any sideloaded app).
 2. Open the app, then go to **Settings → Accessibility → KanDeQing → On**.

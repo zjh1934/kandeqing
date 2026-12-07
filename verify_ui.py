@@ -115,6 +115,33 @@ def c_page():
             and 'Ui.group(this, "声音",\n                spEngine, spVoice, spScope, btnTry)' in t
             and t.count("btnTry = Ui.primaryButton") == 1), ""
 
+@case("按 FluxSheet.kt：Wrap 高度 / 把手可下拉收起 / 90dp 与 600dp/s / 回弹")
+def c_sheet_drag():
+    u = rd("Ui.java")
+    seg = u[u.find("private void openSheet()"):u.find("private void rebuildSheet()")]
+    checks = {
+        "Wrap 卡片不再写死高度": "WRAP_CONTENT" in seg
+                       and "Gravity.BOTTOM" in seg
+                       and "visible * 56" not in seg,
+        "24dp 可拖动区": "dragRegion" in seg and "dp(c, 24)" in seg
+                   and "attachSheetDrag(dragRegion)" in seg,
+        "下拉 1:1 跟手 / 上拖 5 倍阻尼": "setTranslationY" in seg
+                          and "dy >= 0f ? dy : dy / 5f" in seg,
+        "90dp 与 600dp/s 关闭阈值": "dp(c, 90)" in seg
+                          and "dp(c, 600)" in seg and "velocity >" in seg,
+        "未达阈值回弹": "translationY(0f)" in seg
+                  and "setDuration(Theme.DUR_STANDARD)" in seg,
+        "遮罩跟随渐隐": "sheetScrim.setAlpha" in seg,
+        "收起下滑动画": "withEndAction" in seg and "setExpanded(false)" in seg,
+        "触感两端": seg.count("Haptics.tap()") == 2,
+        "尊重减少动效": "reduceMotion(c)" in seg,
+        "X / 遮罩 / 拖够都走 dismiss": seg.count("dismissSheet()") >= 3,
+        "无多余取消 footer": '"取消"' not in seg,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, bad
+
+
 @case("滑块不再被固定行高裁切（3.9.21 回归点）")
 def c_slider():
     t = rd("Ui.java")
@@ -124,7 +151,7 @@ def c_slider():
             and "dp(c, 36)" in seg
             and "rowLp(c, Theme.ROW_SLIDER)" not in seg), ""
 
-@case("折叠菜单改成底部弹层：灰遮罩 / drag handle / 大标题+X / 浅蓝选中+对勾 / 取消胶囊")
+@case("底部弹层：灰遮罩 / 24dp 把手 / 大标题+X / 浅蓝选中+对勾 / Wrap 高度")
 def c_select():
     t = rd("Ui.java")
     seg = t[t.find("public SelectRow(Context"):t.find("public static LinearLayout sliderRow")]
@@ -132,17 +159,24 @@ def c_select():
         "主行不被裁": "WRAP_CONTENT" in seg and "row.setMinimumHeight(dp(c, Theme.ROW_SELECT))" in seg
                   and "rowLp(c, Theme.ROW_SELECT)" not in seg,
         "不再内联下拉": "menu.setVisibility" not in seg and "rebuildMenu" not in seg,
-        "灰遮罩": "Theme.SCRIM" in seg and "sheet.setBackgroundColor" in seg,
+        "灰遮罩": "Theme.SCRIM" in seg and "ColorDrawable" in seg
+                 and "sheet.setBackgroundDrawable(sheetScrim)" in seg,
         "挂到 decor": "decorView()" in seg and "host.addView(sheet" in seg,
         "底部圆角白卡": "Gravity.BOTTOM" in seg and "dp(c, 22)" in seg,
-        "drag handle": "handle" in seg and "Gravity.CENTER_HORIZONTAL" in seg,
+        "24dp 拖动把手": "handleBox" in seg and "dp(c, 38), dp(c, 4)" in seg
+                     and "Gravity.CENTER" in seg and "往下拖可收起面板" in seg,
         "大标题与 X": 'text(c, labelText, 20, Theme.TEXT, true)' in seg
                  and "GlyphView.CLOSE" in seg,
         "浅蓝选中项": "Theme.ACCENT_SOFT" in seg and "InsetDrawable" in seg,
         "蓝色对勾": "GlyphView.CHECK" in seg and "setTint(Theme.ACCENT)" in seg,
         "未选中空心圆": "Theme.TRANSPARENT" in seg,
-        "取消胶囊": '"取消"' in seg and "dp(c, 24), Theme.DIVIDER" in seg,
-        "选项多时可滚": "ScrollView" in seg and "Math.min(items.size(), 6)" in seg,
+        "不再有多余取消 footer": '"取消"' not in seg,
+        "Wrap 高度": "WRAP_CONTENT" in seg and "visible * 56" not in seg
+                   and "items.size() > 6" in seg,
+        "可拖动区 24dp": "handleBox" in seg and "dp(c, 24)" in seg
+                   and "attachSheetDrag(dragRegion)" in seg,
+        "选项多时可滚": "ScrollView" in seg and "items.size() > 6" in seg
+                   and "heightPixels * 0.6f" in seg,
         "回调没丢": "cb.on(pos)" in seg and "setSelection(pos)" in seg,
         "同时只开一个": "sOpen" in seg and "prev.setExpanded(false)" in seg,
     }
@@ -305,10 +339,10 @@ def c_swipe():
     return not bad, bad
 
 
-@case("版本 3.9.26 / versionCode 56")
+@case("版本 3.9.27 / versionCode 57")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
-    return ("versionCode 56" in g and 'versionName "3.9.26"' in g), ""
+    return ("versionCode 57" in g and 'versionName "3.9.27"' in g), ""
 
 @case("对齐 FluxDown：只在状态卡留一个图标 / 无重复图标 / 胶囊导航 / 分组卡片")
 def c_fluxdown():
@@ -354,20 +388,21 @@ def c_fluxdown():
     bad = [k for k,v in checks.items() if not v]
     return not bad, bad
 
-@case("预览渲染器与 Theme 深浅同源，且 18 张预览图都已产出")
+@case("预览渲染器与 Theme 深浅同源，且 20 张预览图都已产出")
 def c_preview():
     r = os.path.join(ROOT, "tools", "render_ui.py")
     if not os.path.exists(r):
         return False, "缺 tools/render_ui.py"
     t = io.open(r, encoding="utf-8").read()
-    names = ["ui_3926_read.png", "ui_3926_zoom.png", "ui_3926_ball.png",
-             "ui_3926_more.png", "ui_3926_all.png", "ui_3926_before_after.png",
-             "ui_3926_dark_read.png", "ui_3926_dark_zoom.png",
-             "ui_3926_dark_ball.png", "ui_3926_dark_more.png",
-             "ui_3926_dark_all.png", "ui_3926_themes.png",
-             "ui_3926_fab.png", "ui_3926_dark_fab.png",
-             "ui_3926_sheet.png", "ui_3926_dark_sheet.png",
-             "ui_3926_swipe.png", "ui_3926_dark_swipe.png"]
+    names = ["ui_3927_read.png", "ui_3927_zoom.png", "ui_3927_ball.png",
+             "ui_3927_more.png", "ui_3927_all.png", "ui_3927_before_after.png",
+             "ui_3927_dark_read.png", "ui_3927_dark_zoom.png",
+             "ui_3927_dark_ball.png", "ui_3927_dark_more.png",
+             "ui_3927_dark_all.png", "ui_3927_themes.png",
+             "ui_3927_fab.png", "ui_3927_dark_fab.png",
+             "ui_3927_sheet.png", "ui_3927_dark_sheet.png",
+             "ui_3927_sheet_drag.png", "ui_3927_dark_sheet_drag.png",
+             "ui_3927_swipe.png", "ui_3927_dark_swipe.png"]
     missing = [n for n in names
                if not os.path.exists(os.path.join(ROOT, "docs", "preview", n))]
     return ("check_tokens()" in t and "TOKEN_EXPECT" in t
