@@ -840,22 +840,6 @@ public final class Ui {
         return r;
     }
 
-    public static LinearLayout previewRow(Context c, View preview) {
-        LinearLayout r = newRow(c, Theme.ROW_PREVIEW);
-        LinearLayout box = new LinearLayout(c);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(Gravity.CENTER_VERTICAL);
-        box.setBackgroundDrawable(Theme.rounded(Theme.OVERLAY,
-                dp(c, Theme.CTRL_R), 0, 0));
-        box.addView(preview, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(c, Theme.ROW_PREVIEW - 16)));
-        r.addView(box, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(c, Theme.ROW_PREVIEW - 16)));
-        return r;
-    }
-
     public static LinearLayout qrRow(Context c, int qrResId, String wxId) {
         LinearLayout r = new LinearLayout(c);
         r.setOrientation(LinearLayout.VERTICAL);

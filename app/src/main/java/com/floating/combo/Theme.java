@@ -60,7 +60,6 @@ public final class Theme {
     public static final int ROW_CHIPS = 64;
     public static final int ROW_BALL_PREVIEW = 96;
     public static final int ROW_SEGMENT = 52;
-    public static final int ROW_PREVIEW = 60;
     public static final int ROW_RESET = 52;
     public static final int ROW_QR = 140;
     public static final int SWITCH_W = 48;

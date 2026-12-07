@@ -62,7 +62,6 @@ public class MainActivity extends Activity
     private String shownEngine = null;
     private String shownVoice = null;
 
-    private ZoomPreview zoomPreview;
     private BallPreview ballPreview;
     private int colorIndex = 0;
 
@@ -728,11 +727,6 @@ public class MainActivity extends Activity
 
     private LinearLayout pageZoom() {
         LinearLayout page = pageColumn();
-        zoomPreview = new ZoomPreview(this);
-        zoomPreview.apply(prefs.scale());
-        page.addView(Ui.group(this, "实时预览",
-                Ui.previewRow(this, zoomPreview)), groupLp());
-
         page.addView(Ui.group(this, "参数",
                 Ui.sliderRow(this, "倍率", 15, 50,
                         (int) (prefs.scale() * 10),
@@ -747,7 +741,6 @@ public class MainActivity extends Activity
                             public void on(int v) {
                                 float s = v / 10f;
                                 prefs.setScale(s);
-                                zoomPreview.apply(s);
                             }
                         }),
                 Ui.sliderRow(this, "触发时长", 120, 600, prefs.holdMs(),
@@ -937,7 +930,7 @@ public class MainActivity extends Activity
                 })), groupLp());
 
         page.addView(Ui.group(this, "关于",
-                Ui.plainRow(this, "看得清 3.9.27 · 零网络权限"),
+                Ui.plainRow(this, "看得清 3.9.28 · 零网络权限"),
                 Ui.plainRow(this, "本地处理 · 不联网 · 不上传"),
                 logSection()), groupLp());
 

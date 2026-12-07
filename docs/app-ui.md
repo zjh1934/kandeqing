@@ -1,11 +1,11 @@
-# 看得清 · App 内 UI 设计说明（3.9.27）
+# 看得清 · App 内 UI 设计说明（3.9.28）
 
 > 这份文档记录 **Android 设置界面** 的重做依据，和 [主页设计说明](design.md) 分开：
 > 那个是 GitHub Pages 的 HTML 落地页，这个是 `Ui.java` / `Theme.java` / `MainActivity.java`
 > 用代码画出来的原生界面。改 App UI 之前先读它。
 >
 > 3.9.25 学到配色、圆角、独立 FAB、底部弹层；3.9.26 收掉大字与常驻卡片、补上左右滑切页；
-> **3.9.27 按开源源码把底部弹层做对**。下面写的是 3.9.27 定稿。
+> **3.9.28 删掉放大页「实时预览」整块**。下面写的是 3.9.28 定稿。
 
 ---
 
@@ -81,7 +81,22 @@ Kotlin/Compose Android 端）。3.9.27 真去读了源码，主要是
 
 ---
 
-## 三、底部弹层：`FluxSheet.kt` 的 Wrap 与 draggable
+## 三、3.9.28：放大页不再有「实时预览」
+
+用户圈出放大页顶部「实时预览」组（示例文字「清晨的阳光落在书页上」+ 右侧蓝色小圈），
+一句「删掉，没有意义」。它唯一的作用是拖倍率滑块时把那一行字按比例缩放，
+既不能预览真实屏幕内容，也不帮人判断该调多少，还常驻占掉首屏一块。
+
+删干净的范围：`MainActivity.pageZoom()` 的分组与 `zoomPreview.apply(s)` 回调、
+字段 `zoomPreview`、`Ui.previewRow()`、整个 `ZoomPreview.java`、
+`Theme.ROW_PREVIEW` 常量、AOCI 认知卷里的对应条目。
+**保留**：`prefs.setScale(s)`、`prefs.setHoldMs(v)`、「放大时悬浮球跟着变大」开关，
+以及 `Theme.OVERLAY / CTRL_R`（别处仍在用）。
+
+`tools/render_ui.py` 新增 `zoom_before_after()`，画 3.9.27 改前 / 3.9.28 改后两列对照，
+逐张看完修了两处：底部两列说明文字互相重叠 → 拆成各自两行；说明压住底部导航 → 移到中部空白。
+
+## 四、底部弹层：`FluxSheet.kt` 的 Wrap 与 draggable
 
 源码里三条硬参数，逐条对上：
 
@@ -96,7 +111,7 @@ Kotlin/Compose Android 端）。3.9.27 真去读了源码，主要是
 `Haptics.tap()` 对应源码 `gestureStart()` / `gestureEnd()`；X、点遮罩、拖够都走同一个
 `dismissSheet()`，带防重入与 `reduceMotion` 直通。
 
-## 四、设计 token（`Theme.java`）
+## 五、设计 token（`Theme.java`）
 
 浅色主用：`BASE #F6F8FB` / `RAISED #FFFFFF` / `DIVIDER #EDF0F5` /
 `ACCENT #2F6BFF` / `ACCENT_SOFT #E8F0FF` / `SUCCESS #00B578` /
@@ -107,7 +122,7 @@ Kotlin/Compose Android 端）。3.9.27 真去读了源码，主要是
 
 ---
 
-## 五、预览渲染器
+## 六、预览渲染器
 
 `tools/render_ui.py` 用 PIL 代码自绘预览，**不是真机截图、不是生图模型**。
 `check_tokens()` 从 `Theme.java` 读回浅深两套色值校验，`set_palette(dark)` 重绑定全局色。
@@ -117,7 +132,7 @@ Kotlin/Compose Android 端）。3.9.27 真去读了源码，主要是
 python3 tools/render_ui.py
 ```
 
-产出 **20 张**：浅色四页 + 总览 + 改前改后 + 红绿两态 + 底部弹层 + **下拉收起过程** +
+产出 **22 张**：浅色四页 + 总览 + 改前改后 + 红绿两态 + 底部弹层 + **下拉收起过程** +
 滑动示意 + 浅深对照；深色对应四页 + 两态 + 弹层 + 下拉收起 + 滑动示意 + 总览。
 
 **画出来看、看到不合适就改了**（3.9.27 这轮修了三处）：
@@ -129,7 +144,7 @@ python3 tools/render_ui.py
 
 ---
 
-## 六、防退化门禁
+## 七、防退化门禁
 
 `verify_ui.py` 与 3.9.26 相关：
 - `层级收紧`：`pageTitle` / `Theme.TITLE_XL` 不得回来
@@ -139,6 +154,7 @@ python3 tools/render_ui.py
 - `UI 重做后功能电路逐条接回`：28 项
 - `预览渲染器与 Theme 深浅同源`：18 张图都在
 
+`放大页「实时预览」整块删净` 9 项防复活断言、
 `按 FluxSheet.kt：Wrap 高度 / 把手可下拉收起 / 90dp 与 600dp/s / 回弹` 11 项断言；
 `verify_pages.py` 把本文件、新预览图、当前版本号一起纳入 `verify_all.py` 10 套三轮
 + CI 构建前一步。绿色只证明结构对齐，**不证明好看、也不证明真机手感**；

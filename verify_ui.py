@@ -339,6 +339,28 @@ def c_swipe():
     return not bad, bad
 
 
+@case("放大页「实时预览」整块删净：无组件 / 无类 / 无常量 / 无文字")
+def c_no_zoom_preview():
+    m = rd("MainActivity.java")
+    u = rd("Ui.java")
+    t = rd("Theme.java")
+    dead = os.path.join(ROOT, "app", "src", "main", "java",
+                        "com", "floating", "combo", "ZoomPreview.java")
+    checks = {
+        "无实时预览分组": '"实时预览"' not in m,
+        "无 ZoomPreview 字段与调用": "ZoomPreview" not in m,
+        "无 previewRow 组件": "previewRow" not in u and "previewRow" not in m,
+        "无示例文字": "清晨的阳光" not in m and "清晨的阳光" not in u,
+        "死类文件已删": not os.path.exists(dead),
+        "死常量已删": "ROW_PREVIEW" not in t,
+        "倍率回调仍存值": "prefs.setScale(s);" in m,
+        "触发时长回调未动": "prefs.setHoldMs(v);" in m,
+        "行为组未动": "放大时悬浮球跟着变大" in m,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, bad
+
+
 @case("App 内「关于」页版本号跟 build.gradle 走，不残留旧版本")
 def c_about_version():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
@@ -348,10 +370,10 @@ def c_about_version():
             and "3.9.26 · 零网络权限" not in m, []
 
 
-@case("版本 3.9.27 / versionCode 57")
+@case("版本 3.9.28 / versionCode 58")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
-    return ("versionCode 57" in g and 'versionName "3.9.27"' in g), ""
+    return ("versionCode 58" in g and 'versionName "3.9.28"' in g), ""
 
 @case("对齐 FluxDown：只在状态卡留一个图标 / 无重复图标 / 胶囊导航 / 分组卡片")
 def c_fluxdown():
@@ -397,21 +419,23 @@ def c_fluxdown():
     bad = [k for k,v in checks.items() if not v]
     return not bad, bad
 
-@case("预览渲染器与 Theme 深浅同源，且 20 张预览图都已产出")
+@case("预览渲染器与 Theme 深浅同源，且 22 张预览图都已产出")
 def c_preview():
     r = os.path.join(ROOT, "tools", "render_ui.py")
     if not os.path.exists(r):
         return False, "缺 tools/render_ui.py"
     t = io.open(r, encoding="utf-8").read()
-    names = ["ui_3927_read.png", "ui_3927_zoom.png", "ui_3927_ball.png",
-             "ui_3927_more.png", "ui_3927_all.png", "ui_3927_before_after.png",
-             "ui_3927_dark_read.png", "ui_3927_dark_zoom.png",
-             "ui_3927_dark_ball.png", "ui_3927_dark_more.png",
-             "ui_3927_dark_all.png", "ui_3927_themes.png",
-             "ui_3927_fab.png", "ui_3927_dark_fab.png",
-             "ui_3927_sheet.png", "ui_3927_dark_sheet.png",
-             "ui_3927_sheet_drag.png", "ui_3927_dark_sheet_drag.png",
-             "ui_3927_swipe.png", "ui_3927_dark_swipe.png"]
+    names = ["ui_3928_read.png", "ui_3928_zoom.png", "ui_3928_ball.png",
+             "ui_3928_more.png", "ui_3928_all.png", "ui_3928_before_after.png",
+             "ui_3928_dark_read.png", "ui_3928_dark_zoom.png",
+             "ui_3928_dark_ball.png", "ui_3928_dark_more.png",
+             "ui_3928_dark_all.png", "ui_3928_themes.png",
+             "ui_3928_fab.png", "ui_3928_dark_fab.png",
+             "ui_3928_sheet.png", "ui_3928_dark_sheet.png",
+             "ui_3928_sheet_drag.png", "ui_3928_dark_sheet_drag.png",
+             "ui_3928_zoom_before_after.png",
+             "ui_3928_dark_zoom_before_after.png",
+             "ui_3928_swipe.png", "ui_3928_dark_swipe.png"]
     missing = [n for n in names
                if not os.path.exists(os.path.join(ROOT, "docs", "preview", n))]
     return ("check_tokens()" in t and "TOKEN_EXPECT" in t
