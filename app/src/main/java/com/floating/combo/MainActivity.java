@@ -32,7 +32,6 @@ public class MainActivity extends Activity
     private Prefs prefs;
 
     private Ui.FabBall fabBall;
-    private View tvConn;
     private TextView tvAccState;
     private LinearLayout accRow;
     private boolean syncSwitch = false;
@@ -190,40 +189,6 @@ public class MainActivity extends Activity
         super.onDestroy();
     }
 
-    private View ballStateRow() {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(Ui.dp(this, Theme.ROW_SELECT));
-        int pad = Ui.dp(this, Theme.CARD_PAD);
-        row.setPadding(pad, Ui.dp(this, 8), pad, Ui.dp(this, 8));
-
-        LinearLayout texts = new LinearLayout(this);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        row.addView(texts, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        texts.addView(Ui.body(this, "悬浮球"));
-        texts.addView(Ui.text(this, "两个独立小球 · 右下角红绿球一键开关",
-                12, Theme.TEXT_2, false));
-        texts.addView(Ui.text(this, "开关在右下角，不在这里重复摆",
-                12, Theme.TEXT_3, false));
-
-        LinearLayout badge = new LinearLayout(this);
-        badge.setOrientation(LinearLayout.HORIZONTAL);
-        badge.setGravity(Gravity.CENTER_VERTICAL);
-        View d = new View(this);
-        int ds = Ui.dp(this, 4);
-        d.setBackgroundDrawable(Theme.circle(Theme.SUCCESS,
-                Ui.dp(this, 4), 0, 0));
-        badge.addView(d, new LinearLayout.LayoutParams(ds, ds));
-        TextView ct = Ui.text(this, "已连接", 12, Theme.SUCCESS, true);
-        ct.setPadding(Ui.dp(this, 6), 0, 0, 0);
-        badge.addView(ct);
-        row.addView(badge);
-        tvConn = badge;
-        return row;
-    }
-
     private View accessRow() {
         accRow = new LinearLayout(this);
         accRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -312,8 +277,6 @@ public class MainActivity extends Activity
         syncSwitch = true;
         fabBall.setOn(acc && prefs.ballOn());
         syncSwitch = false;
-        tvConn.setVisibility(acc && running ? View.VISIBLE : View.GONE);
-
         if (acc && running) {
             tvAccState.setText("✓ 已开启");
             tvAccState.setTextColor(Theme.SUCCESS);
@@ -538,9 +501,7 @@ public class MainActivity extends Activity
         });
         btnTry = Ui.primaryButton(this, "试听一句");
         page.addView(Ui.group(this, "声音",
-                spEngine, spVoice, spScope, btnTry), groupLp());
-
-        page.addView(Ui.group(this, "调节",
+                spEngine, spVoice, spScope,
                 Ui.sliderRow(this, "语速", 50, 300,
                         (int) (prefs.rate() * 100),
                         new Fmt() {
@@ -568,7 +529,8 @@ public class MainActivity extends Activity
                             public void on(int v) {
                                 prefs.setPitch(v / 100f);
                             }
-                        })), groupLp());
+                        }),
+                btnTry), groupLp());
 
         page.addView(Ui.group(this, "剪贴板",
                 Ui.switchRow(this, "复制朗读", "打开后多一个绿球，复制完点它就能听",
@@ -588,12 +550,6 @@ public class MainActivity extends Activity
                                 prefs.setClipAutoRead(on);
                             }
                         })), groupLp());
-
-        TextView clipHint = Ui.caption(this,
-                "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容");
-        clipHint.setPadding(Ui.dp(this, 6), Ui.dp(this, 8),
-                Ui.dp(this, 6), Ui.dp(this, 8));
-        page.addView(clipHint);
 
         btnTry.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -917,8 +873,7 @@ public class MainActivity extends Activity
     private LinearLayout pageMore() {
         LinearLayout page = pageColumn();
 
-        page.addView(Ui.group(this, "设置",
-                ballStateRow(),
+        page.addView(Ui.group(this, null,
                 accessRow(),
                 Ui.segmentRow(this, prefs.themeMode(), new OnValue() {
                     @Override
@@ -930,7 +885,7 @@ public class MainActivity extends Activity
                 })), groupLp());
 
         page.addView(Ui.group(this, "关于",
-                Ui.plainRow(this, "看得清 3.9.28 · 零网络权限"),
+                Ui.plainRow(this, "看得清 3.9.29 · 零网络权限"),
                 Ui.plainRow(this, "本地处理 · 不联网 · 不上传"),
                 logSection()), groupLp());
 

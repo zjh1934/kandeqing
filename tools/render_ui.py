@@ -370,57 +370,44 @@ def action_row(c, y, label, glyph="doc"):
     return y + 56
 
 
-def status_card(c, y):
-    """3.9.26：状态与权限不再是每页顶部的尚方宝剑，收进「更多 → 设置」。"""
-    c.rect(20, y, 320, 132, RAISED, radius=20)
-    c.text(36, y + 14, "悬浮球", 16, TEXT)
-    c.text(36, y + 34, "两个独立小球 · 右下角红绿球一键开关", 12, TEXT_2)
-    c.text(36, y + 52, "开关在右下角，不在这里重复摆", 12, TEXT_3)
-    c.circle(292, y + 30, 4, SUCCESS)
-    c.text(302, y + 22, "已连接", 12, SUCCESS, bold=True)
-    c.line(36, y + 68, 324, y + 68, DIVIDER, width=1)
-    c.text(36, y + 80, "无障碍权限", 16, TEXT)
-    c.text(36, y + 100, "按住放大、点字朗读都靠它", 12, TEXT_2)
-    c.rect(262, y + 84, 62, 26, SUCCESS_SOFT, radius=13)
-    c.text(293, y + 90, "✓ 已开启", 12, SUCCESS, bold=True, anchor="ma")
-    return y + 132
-
-
-def page_read(active=0, name="ui_3928_read.png"):
+def page_read(active=0, name="ui_3929_read.png"):
+    """3.9.29：语速/音调并进「声音」组紧跟读多少，删「调节」标题与剪贴板长说明。"""
     c = Canvas()
     c.statusbar()
     y = 64
 
     c.group_label(y, "声音")
     y += 26
-    c.rect(20, y, 320, 56 * 4 + 3, RAISED, radius=20)
+    select_h = 3 * 56 + 3          # 3 行 + 3 条分隔
+    slider_h = 2 * 64 + 1          # 2 行 + 1 条分隔
+    btn_h = 6 + 52
+    card_h = select_h + slider_h + btn_h
+    c.rect(20, y, 320, card_h, RAISED, radius=20)
     yy = y
-    for lab, val, g in [("语音引擎", "跟随系统默认", "speaker"),
-                        ("音色", "晓晓 · 女声", "speaker"),
-                        ("读多少", "读到屏底", "doc")]:
+    for i, (lab, val) in enumerate([("语音引擎", "跟随系统默认"),
+                                    ("音色", "晓晓 · 女声"),
+                                    ("读多少", "读到屏底")]):
         c.text(36, yy + 18, lab, 16, TEXT)
         c.text(292, yy + 19, val, 15, ACCENT, bold=True, anchor="ra")
         c.chevron(306, yy + 18)
         yy += 56
-        c.divider(yy)
-        yy += 1
-    c.rect(36, yy, 288, 52, ACCENT, radius=26)
-    c.text(180, yy + 14, "试听一句", 16, ON_ACCENT, bold=True, anchor="ma")
-    y = yy + 52
-
-    c.group_label(y + 18, "调节")
-    y += 44
-    c.rect(20, y, 320, 64 * 2 + 1, RAISED, radius=20)
-    yy = y
-    for lab, val, frac in [("语速", "2.02", .62), ("音调", "1.00", .34)]:
+        if i < 2:
+            c.divider(yy)
+            yy += 1
+    c.divider(yy)
+    yy += 1
+    for i, (lab, val, frac) in enumerate([("语速", "2.02", .62),
+                                          ("音调", "1.00", .34)]):
         c.text(36, yy + 12, lab, 16, TEXT)
         c.text(324, yy + 12, val, 15, ACCENT, bold=True, anchor="ra")
         c.slider(36, yy + 38, 288, val, frac)
         yy += 64
-        if lab == "语速":
+        if i < 1:
             c.divider(yy)
             yy += 1
-    y = yy
+    c.rect(36, yy + 6, 288, 52, ACCENT, radius=26)
+    c.text(180, yy + 20, "试听一句", 16, ON_ACCENT, bold=True, anchor="ma")
+    y += card_h
 
     c.group_label(y + 18, "剪贴板")
     y += 44
@@ -435,12 +422,11 @@ def page_read(active=0, name="ui_3928_read.png"):
         if lab == "复制朗读":
             c.divider(yy)
             yy += 1
-    c.text(26, yy + 10, "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容", 12, TEXT_2)
-    c.finish(active, yy + 28)
+    c.finish(active, yy + 16)
     return c.save(name)
 
 
-def page_zoom(name="ui_3928_zoom.png"):
+def page_zoom(name="ui_3929_zoom.png"):
     c = Canvas()
     c.statusbar()
     y = 64
@@ -467,7 +453,7 @@ def page_zoom(name="ui_3928_zoom.png"):
     return c.save(name)
 
 
-def page_ball(name="ui_3928_ball.png"):
+def page_ball(name="ui_3929_ball.png"):
     c = Canvas()
     c.statusbar()
     y = 64
@@ -511,30 +497,34 @@ def page_ball(name="ui_3928_ball.png"):
     return c.save(name)
 
 
-def page_more(name="ui_3928_more.png"):
+def page_more(name="ui_3929_more.png"):
     """3.9.26：更多页是模块列表，不是一页大字。"""
     c = Canvas()
     c.statusbar()
     y = 64
 
-    c.group_label(y, "设置")
-    y += 26
-    y = status_card(c, y) + 8
-    c.rect(20, y, 320, 56, RAISED, radius=20)
-    c.text(36, y + 18, "主题", 16, TEXT)
+    # 3.9.29：删「设置」两字与整块悬浮球状态卡；只剩无障碍权限 + 主题同一张卡片
+    c.rect(20, y, 320, 56 * 2 + 1, RAISED, radius=20)
+    c.text(36, y + 11, "无障碍权限", 16, TEXT)
+    c.text(36, y + 33, "按住放大、点字朗读都靠它", 12, TEXT_2)
+    c.rect(262, y + 14, 62, 26, SUCCESS_SOFT, radius=13)
+    c.text(293, y + 20, "✓ 已开启", 12, SUCCESS, bold=True, anchor="ma")
+    c.divider(y + 56)
+    yy = y + 57
+    c.text(36, yy + 18, "主题", 16, TEXT)
     for i, (lab, on) in enumerate([("跟随系统", True), ("浅色", False), ("深色", False)]):
         sx = 168 + i * 54
         if on:
-            c.rect(sx, y + 12, 52, 32, ACCENT_SOFT, radius=10)
-        c.text(sx + 26, y + 20, lab, 11, ACCENT if on else TEXT_2,
+            c.rect(sx, yy + 12, 52, 32, ACCENT_SOFT, radius=10)
+        c.text(sx + 26, yy + 20, lab, 11, ACCENT if on else TEXT_2,
                bold=on, anchor="ma")
-    y += 56
+    y += 56 * 2 + 1
 
     c.group_label(y + 18, "关于")
     y += 44
     c.rect(20, y, 320, 56 * 3 + 2, RAISED, radius=20)
     yy = y
-    for i, lab in enumerate(["看得清 3.9.28 · 零网络权限",
+    for i, lab in enumerate(["看得清 3.9.29 · 零网络权限",
                              "本地处理 · 不联网 · 不上传"]):
         c.text(36, yy + 18, lab, 14, TEXT_2)
         yy += 56
@@ -572,7 +562,7 @@ def page_more(name="ui_3928_more.png"):
     return c.save(name)
 
 
-def fab_states(name="ui_3928_fab.png"):
+def fab_states(name="ui_3929_fab.png"):
     c = Canvas(360, 460)
     c.text(24, 28, "悬浮球开关", 28, TEXT, bold=True)
     c.text(24, 70, "不再是胶囊里的第五个 tab，也不在顶部卡片里。", 13, TEXT_2)
@@ -597,7 +587,7 @@ def fab_states(name="ui_3928_fab.png"):
     return c.save(name)
 
 
-def swipe(name="ui_3928_swipe.png"):
+def swipe(name="ui_3929_swipe.png"):
     """3.9.26 新增的交互：左右滑切 tab + 每次切换轻震动，滑块上不抢手势。"""
     c = Canvas(360, 520)
     c.text(24, 28, "切页交互", 26, TEXT, bold=True)
@@ -631,7 +621,7 @@ def swipe(name="ui_3928_swipe.png"):
     return c.save(name)
 
 
-def sheet(name="ui_3928_sheet.png", drag=False):
+def sheet(name="ui_3929_sheet.png", drag=False):
     """按 zerx-lab/FluxDown 的 FluxSheet.kt: detent=Wrap，卡片按内容量高度。
     drag=True 画「按住灰色小条往下扒」的收起过程。"""
     c = Canvas(360, 720)
@@ -639,25 +629,32 @@ def sheet(name="ui_3928_sheet.png", drag=False):
     c.rect(0, 0, 360, 720, BASE)
     c.statusbar()
     c.group_label(64, "声音")
-    c.rect(20, 90, 320, 56 * 3 + 2, RAISED, radius=20)
+    top = 90
+    c.rect(20, top, 320, 3 * 56 + 3 + 2 * 64 + 1 + 58, RAISED, radius=20)
+    yy = top
     for i, (lab, val) in enumerate([("语音引擎", "跟随系统默认"),
                                     ("音色", "云希 · 男声"),
                                     ("读多少", "读到屏底")]):
-        yy = 90 + i * 56
         c.text(36, yy + 18, lab, 16, TEXT)
         c.text(292, yy + 19, val, 15, ACCENT, bold=True, anchor="ra")
         c.chevron(306, yy + 18)
+        yy += 56
         if i < 2:
-            c.divider(yy + 56)
-    c.rect(20, 270, 320, 52, ACCENT, radius=26)
-    c.text(180, 284, "试听一句", 16, ON_ACCENT, bold=True, anchor="ma")
-    c.group_label(340, "调节")
-    c.rect(20, 366, 320, 128, RAISED, radius=20)
-    for i, (lab, val, frac) in enumerate([("语速", "3.00", 1.0), ("音调", "1.00", .34)]):
-        yy = 366 + i * 64
+            c.divider(yy)
+            yy += 1
+    c.divider(yy)
+    yy += 1
+    for i, (lab, val, frac) in enumerate([("语速", "3.00", 1.0),
+                                          ("音调", "1.00", .34)]):
         c.text(36, yy + 12, lab, 16, TEXT)
         c.text(324, yy + 12, val, 15, ACCENT, bold=True, anchor="ra")
         c.slider(36, yy + 38, 288, val, frac)
+        yy += 64
+        if i < 1:
+            c.divider(yy)
+            yy += 1
+    c.rect(36, yy + 6, 288, 52, ACCENT, radius=26)
+    c.text(180, yy + 20, "试听一句", 16, ON_ACCENT, bold=True, anchor="ma")
 
     # 遮罩：真半透明，能看到下层页面（不是一整块不透明灰盖住满屏）
     alpha = int(255 * (.18 if drag else .40))
@@ -694,17 +691,17 @@ def sheet(name="ui_3928_sheet.png", drag=False):
     if drag:
         c.circle(180, y - 34, 18, ACCENT)
         c.text(180, y - 34, "↓", 20, ON_ACCENT, bold=True, anchor="mm")
-        c.text(20, 34, "往下扒 >90dp 或快速一甩 → 收起", 11,
+        c.text(20, 26, "往下扒 >90dp 或快速一甩 → 收起", 11,
                ON_ACCENT, bold=True)
-        c.text(20, 50, "没到阈值松手回弹 · 遮罩跟着一起变淡", 11, ON_ACCENT)
+        c.text(20, 42, "没到阈值松手回弹 · 遮罩跟着一起变淡", 11, ON_ACCENT)
     else:
-        c.text(20, 34, "Wrap：3 个选项就只有 3 个选项高，不铺满屏", 11, ON_ACCENT)
-        c.text(20, 50, "按住顶部灰色小条可往下拖收起", 11,
+        c.text(20, 26, "Wrap：3 个选项就只有 3 个选项高，不铺满屏", 11, ON_ACCENT)
+        c.text(20, 42, "按住顶部灰色小条可往下拖收起", 11,
                ON_ACCENT, bold=True)
     return c.save(name)
 
 
-def zoom_before_after(name="ui_3928_zoom_before_after.png"):
+def zoom_before_after(name="ui_3929_zoom_before_after.png"):
     """3.9.28 专门对照：放大页顶部的「实时预览」整块删掉，前后一眼看清。"""
     H = 880
     im = Image.new("RGB", (dp(360 * 2 + 40), dp(H)), rgb(PRESSED))
@@ -762,7 +759,7 @@ def zoom_before_after(name="ui_3928_zoom_before_after.png"):
            fill=rgb(TEXT_2), anchor="la")
     d.text((dp(20), ty), "拖倍率只缩放一行示例字，没有意义", font=F(12),
            fill=rgb(TEXT_2), anchor="la")
-    d.text((dp(400), ty - dp(18)), "3.9.28 改后 · 直接从「参数」开始", font=F(12),
+    d.text((dp(400), ty - dp(18)), "3.9.29 改后 · 直接从「参数」开始", font=F(12),
            fill=rgb(TEXT_2), anchor="la")
     d.text((dp(400), ty), "倍率 / 触发时长照旧能调，一屏更紧凑", font=F(12),
            fill=rgb(TEXT_2), anchor="la")
@@ -771,7 +768,122 @@ def zoom_before_after(name="ui_3928_zoom_before_after.png"):
     return out
 
 
-def before_after(name="ui_3928_before_after.png"):
+def tidy_before_after(name="ui_3929_tidy_before_after.png"):
+    """3.9.28 改前 / 3.9.29 改后：用户点名的五处，左右一眼看清。"""
+    H = 900
+    im = Image.new("RGB", (dp(360 * 2 + 40), dp(H)), rgb(PRESSED))
+    d = ImageDraw.Draw(im)
+
+    def col(x0, old):
+        c = Canvas(360, H)
+        c.statusbar()
+        y = 64
+        c.group_label(y, "声音")
+        y += 26
+        # 声音组：改后把语速/音调并进来，紧跟读多少
+        n_slider = 0 if old else 2
+        card_h = 3 * 56 + 3 + n_slider * 65 + (6 + 52)
+        c.rect(20, y, 320, card_h, RAISED, radius=20)
+        yy = y
+        for i, (lab, val) in enumerate([("语音引擎", "跟随系统默认"),
+                                        ("音色", "晓晓 · 女声"),
+                                        ("读多少", "读到屏底")]):
+            c.text(36, yy + 18, lab, 16, TEXT)
+            c.text(292, yy + 19, val, 15, ACCENT, bold=True, anchor="ra")
+            c.chevron(306, yy + 18)
+            yy += 56
+            if i < 2:
+                c.divider(yy); yy += 1
+        c.divider(yy); yy += 1
+        if not old:
+            for i, (lab, val, frac) in enumerate([("语速", "2.02", .62),
+                                                  ("音调", "1.00", .34)]):
+                c.text(36, yy + 12, lab, 16, TEXT)
+                c.text(324, yy + 12, val, 15, ACCENT, bold=True, anchor="ra")
+                c.slider(36, yy + 38, 288, val, frac)
+                yy += 64
+                if i < 1:
+                    c.divider(yy); yy += 1
+        c.rect(36, yy + 6, 288, 52, ACCENT, radius=26)
+        c.text(180, yy + 20, "试听一句", 16, ON_ACCENT, bold=True, anchor="ma")
+        y = y + card_h
+
+        if old:
+            # 改前：独立「调节」组 + 两条滑块
+            c.group_label(y + 18, "调节")
+            y += 44
+            c.rect(20, y, 320, 64 * 2 + 1, RAISED, radius=20)
+            yy = y
+            for lab, val, frac in [("语速", "2.02", .62), ("音调", "1.00", .34)]:
+                c.text(36, yy + 12, lab, 16, TEXT)
+                c.text(324, yy + 12, val, 15, ACCENT, bold=True, anchor="ra")
+                c.slider(36, yy + 38, 288, val, frac)
+                yy += 64
+                c.divider(yy); yy += 1
+            y = yy
+        else:
+            # 改后：语速/音调已在声音组里，这里直接是剪贴板
+            y += 8
+
+        c.group_label(y + 18, "剪贴板")
+        y += 44
+        c.rect(20, y, 320, 64 * 2 + 1, RAISED, radius=20)
+        yy = y
+        for lab, sub, on in [("复制朗读", "打开后多一个绿球，复制完点它就能听", False),
+                             ("复制后自动朗读", "检测到新内容自动念，受系统限制", True)]:
+            c.text(36, yy + 11, lab, 16, TEXT)
+            c.text(36, yy + 33, sub, 12, TEXT_2)
+            c.switch(284, yy + 18, on)
+            yy += 64
+            if lab == "复制朗读":
+                c.divider(yy); yy += 1
+        if old:
+            c.text(26, yy + 10, "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容",
+                   12, TEXT_2)
+        y = yy + (28 if old else 12)
+
+        # 更多页顶部（用一条分割线示意切换）
+        c.line(20, y + 8, 340, y + 8, DIVIDER, width=1)
+        c.text(20, y + 18, "更多页顶部", 12, TEXT_2, bold=True)
+        my = y + 36
+        if old:
+            c.group_label(my, "设置")
+            my += 26
+            c.rect(20, my, 320, 132, RAISED, radius=20)
+            c.text(36, my + 14, "悬浮球", 16, TEXT)
+            c.text(36, my + 34, "两个独立小球 · 右下角红绿球一键开关", 12, TEXT_2)
+            c.text(36, my + 52, "开关在右下角，不在这里重复摆", 12, TEXT_3)
+            c.circle(292, my + 30, 4, SUCCESS)
+            c.text(302, my + 22, "已连接", 12, SUCCESS, bold=True)
+            c.line(36, my + 68, 324, my + 68, DIVIDER, width=1)
+            c.text(36, my + 80, "无障碍权限", 16, TEXT)
+        else:
+            c.rect(20, my, 320, 56, RAISED, radius=20)
+            c.text(36, my + 11, "无障碍权限", 16, TEXT)
+            c.text(36, my + 33, "按住放大、点字朗读都靠它", 12, TEXT_2)
+            c.rect(262, my + 14, 62, 26, SUCCESS_SOFT, radius=13)
+            c.text(293, my + 20, "✓ 已开启", 12, SUCCESS, bold=True, anchor="ma")
+
+        im.paste(c.im.crop((0, 0, dp(360), min(dp(H), c.im.height))), (dp(x0), 0))
+        return c
+
+    col(0, True)
+    col(380, False)
+    ty = dp(H - 44)
+    d.text((dp(20), ty), "3.9.28 改前 ·「调节」独立成组", font=F(11),
+           fill=rgb(TEXT_2), anchor="la")
+    d.text((dp(20), ty + dp(18)), "长说明 /「设置」/ 状态卡 / 已连接 全在", font=F(11),
+           fill=rgb(TEXT_2), anchor="la")
+    d.text((dp(400), ty), "3.9.29 改后 · 语速音调紧跟读多少", font=F(11),
+           fill=rgb(ACCENT), anchor="la")
+    d.text((dp(400), ty + dp(18)), "上述四块全删，功能一个没少", font=F(11),
+           fill=rgb(ACCENT), anchor="la")
+    out = os.path.join(OUT, name)
+    im.save(out)
+    return out
+
+
+def before_after(name="ui_3929_before_after.png"):
     """Old dense UI vs the new one, side by side."""
     new = Image.open(page_read(name="_tmp_read.png"))
     H = max(dp(820), new.height + dp(36))
@@ -818,7 +930,7 @@ def before_after(name="ui_3928_before_after.png"):
     ty = H - dp(16)
     d.text((dp(20), ty), "3.9.25 · 32sp 大字 / 状态卡常驻每页顶部 / 更多页没分模块", font=F(13),
            fill=rgb(TEXT_2), anchor="la")
-    d.text((dp(380), ty), "3.9.28 · 无大字 / 无常驻尚方宝剑 / 放大页不再有实时预览",
+    d.text((dp(380), ty), "3.9.29 · 无大字 / 无常驻卡 / 语速音调并进声音组 / 更多页无状态卡",
            font=F(13), fill=rgb(TEXT_2), anchor="la")
     p = os.path.join(OUT, name)
     im.save(p)
@@ -831,34 +943,36 @@ def main():
     check_tokens()
     set_palette(False)
     paths = [page_read(), page_zoom(), page_ball(), page_more(),
-             fab_states(), sheet(), sheet("ui_3928_sheet_drag.png", True),
-             swipe(), before_after(), zoom_before_after()]
+             fab_states(), sheet(), sheet("ui_3929_sheet_drag.png", True),
+             swipe(), before_after(), zoom_before_after(),
+             tidy_before_after()]
 
     # 深色主题：同样四个页面各画一遍，防止只顾浅色把深色画崩
     set_palette(True)
-    paths += [zoom_before_after("ui_3928_dark_zoom_before_after.png"),
-              fab_states("ui_3928_dark_fab.png"),
-              sheet("ui_3928_dark_sheet.png"),
-              sheet("ui_3928_dark_sheet_drag.png", True),
-              swipe("ui_3928_dark_swipe.png"),
-              page_read(0, "ui_3928_dark_read.png"),
-              page_zoom("ui_3928_dark_zoom.png"),
-              page_ball("ui_3928_dark_ball.png"),
-              page_more("ui_3928_dark_more.png")]
-    dark_names = ["ui_3928_dark_read.png", "ui_3928_dark_zoom.png",
-                  "ui_3928_dark_ball.png", "ui_3928_dark_more.png"]
+    paths += [tidy_before_after("ui_3929_dark_tidy_before_after.png"),
+              zoom_before_after("ui_3929_dark_zoom_before_after.png"),
+              fab_states("ui_3929_dark_fab.png"),
+              sheet("ui_3929_dark_sheet.png"),
+              sheet("ui_3929_dark_sheet_drag.png", True),
+              swipe("ui_3929_dark_swipe.png"),
+              page_read(0, "ui_3929_dark_read.png"),
+              page_zoom("ui_3929_dark_zoom.png"),
+              page_ball("ui_3929_dark_ball.png"),
+              page_more("ui_3929_dark_more.png")]
+    dark_names = ["ui_3929_dark_read.png", "ui_3929_dark_zoom.png",
+                  "ui_3929_dark_ball.png", "ui_3929_dark_more.png"]
     dark_h = max(Image.open(os.path.join(OUT, n)).height for n in dark_names)
     dark_sheet = Image.new("RGB", (dp(360) * 4, dark_h), rgb(BASE))
     for i, n in enumerate(dark_names):
         im = Image.open(os.path.join(OUT, n))
         dark_sheet.paste(im.crop((0, 0, dp(360), min(dark_h, im.height))),
                          (dp(360) * i, 0))
-    dark_sheet.save(os.path.join(OUT, "ui_3928_dark_all.png"))
-    paths.append(os.path.join(OUT, "ui_3928_dark_all.png"))
+    dark_sheet.save(os.path.join(OUT, "ui_3929_dark_all.png"))
+    paths.append(os.path.join(OUT, "ui_3929_dark_all.png"))
 
     # 浅深对照：同一页并排
-    light_im = Image.open(os.path.join(OUT, "ui_3928_read.png"))
-    dark_im = Image.open(os.path.join(OUT, "ui_3928_dark_read.png"))
+    light_im = Image.open(os.path.join(OUT, "ui_3929_read.png"))
+    dark_im = Image.open(os.path.join(OUT, "ui_3929_dark_read.png"))
     HH = max(light_im.height, dark_im.height) + dp(30)
     themes = Image.new("RGB", (dp(360) * 2 + dp(20), HH), rgb(PRESSED))
     themes.paste(light_im, (0, 0))
@@ -866,13 +980,13 @@ def main():
     td = ImageDraw.Draw(themes)
     td.text((dp(10), HH - dp(20)), "浅色 · LIGHT", font=F(13), fill=rgb(TEXT_2))
     td.text((dp(390), HH - dp(20)), "深色 · DARK", font=F(13), fill=rgb(TEXT_2))
-    themes.save(os.path.join(OUT, "ui_3928_themes.png"))
-    paths.append(os.path.join(OUT, "ui_3928_themes.png"))
+    themes.save(os.path.join(OUT, "ui_3929_themes.png"))
+    paths.append(os.path.join(OUT, "ui_3929_themes.png"))
 
     set_palette(False)
     # contact sheet of the four light pages
-    names = ["ui_3928_read.png", "ui_3928_zoom.png",
-             "ui_3928_ball.png", "ui_3928_more.png"]
+    names = ["ui_3929_read.png", "ui_3929_zoom.png",
+             "ui_3929_ball.png", "ui_3929_more.png"]
     thumbs = []
     for n in names:
         im = Image.open(os.path.join(OUT, n))
@@ -883,8 +997,8 @@ def main():
     x = 0
     for t in thumbs:
         contact.paste(t, (x, 0)); x += t.width
-    contact.save(os.path.join(OUT, "ui_3928_all.png"))
-    for p in paths + [os.path.join(OUT, "ui_3928_all.png")]:
+    contact.save(os.path.join(OUT, "ui_3929_all.png"))
+    for p in paths + [os.path.join(OUT, "ui_3929_all.png")]:
         print(os.path.basename(p), os.path.getsize(p), "B")
 
 

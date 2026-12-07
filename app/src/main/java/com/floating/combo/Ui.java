@@ -111,14 +111,16 @@ public final class Ui {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        TextView h = text(c, title, 13, Theme.TEXT_2, true);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        hlp.leftMargin = dp(c, 6);
-        hlp.topMargin = dp(c, 18);
-        hlp.bottomMargin = dp(c, 8);
-        wrap.addView(h, hlp);
+        if (title != null && title.length() > 0) {
+            TextView h = text(c, title, 13, Theme.TEXT_2, true);
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            hlp.leftMargin = dp(c, 6);
+            hlp.topMargin = dp(c, 18);
+            hlp.bottomMargin = dp(c, 8);
+            wrap.addView(h, hlp);
+        }
 
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);

@@ -292,7 +292,7 @@
         <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
         <a class="btn btn-s" href="#how">60 秒看懂怎么用 →</a>
       </div>
-      <p class="trust"><span>当前版本 <b>3.9.28</b></span><span>Android 7.0+</span>
+      <p class="trust"><span>当前版本 <b>3.9.29</b></span><span>Android 7.0+</span>
         <span>零 INTERNET 权限</span><span>MIT</span></p>
     </div>
 
@@ -491,13 +491,23 @@
 <section id="whatsnew" class="block" aria-labelledby="new-title">
   <div class="wrap">
     <div class="block-head">
-      <h2 id="new-title">3.9.23 → 3.9.28 · 看得见的改动</h2>
+      <h2 id="new-title">3.9.23 → 3.9.29 · 看得见的改动</h2>
+      <div class="note"><b>3.9.29 · 五处按反馈清理</b>：朗读页删掉「<b>调节</b>」两个字，
+      <b>语速、音调上移到「读多少」下面</b>，和语音引擎、音色、试听同在一张卡片；
+      剪贴板下面那行「复制后点绿球最稳…」长说明删掉；更多页删掉「<b>设置</b>」两字，
+      顶部「两个独立小球 / 已连接」整块状态卡也删掉，只剩无障碍权限与主题一条。
+      <b>倍率、触发时长、语速、音调、无障碍校验、复制朗读两个开关全部照旧能调、能存值、能刷新</b>。
+      改前 / 改后对照就在下面。</div>
+    <figure style="margin:0 0 20px"><img src="preview/ui_3929_tidy_before_after.png"
+      alt="3.9.28 改前有调节组与状态卡，3.9.29 改后语速音调并进声音组、状态卡整块删除" loading="lazy">
+      <figcaption>朗读页 / 更多页 · 五处清理前后（代码自绘，非真机截图）</figcaption></figure>
+
       <div class="note"><b>3.9.28 · 放大页「实时预览」整块删掉</b>：那块示例文字
       「清晨的阳光落在书页上」加一个蓝色小圈，拖倍率只是把这一行字缩放，对调设置没有帮助，
       还白占一整块。现在放大页直接从「参数」开始，<b>倍率、触发时长、行为开关一个没动</b>，
       连带把只服务它的 <code>ZoomPreview</code> 类、<code>previewRow</code> 组件和死常量一起清掉。
       改前 / 改后对照就在下面。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3928_zoom_before_after.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3929_zoom_before_after.png"
       alt="放大页改前有实时预览块，3.9.28 改后直接从参数开始" loading="lazy">
       <figcaption>放大页 · 实时预览删前 / 删后（代码自绘，非真机截图）</figcaption></figure>
 
@@ -510,9 +520,9 @@
       参数对应源码 <code>dismissPx=90.dp</code> / <code>flingPx=600.dp/s</code>。
       <b>28 条控件→回调→存值→生效链路仍逐条核对，一条没断</b>。</div>
     <div class="shots" style="margin:0 0 20px">
-      <figure><img src="preview/ui_3928_sheet.png" alt="Wrap 矮卡：3 个选项只占下方一小块，半透明遮罩能看到底层页面" loading="lazy">
+      <figure><img src="preview/ui_3929_sheet.png" alt="Wrap 矮卡：3 个选项只占下方一小块，半透明遮罩能看到底层页面" loading="lazy">
         <figcaption>弹层 · Wrap 按内容量高度，不再半屏糊着</figcaption></figure>
-      <figure><img src="preview/ui_3928_sheet_drag.png" alt="按住灰色小条往下扒，卡片下移、遮罩变淡、底层页面露出" loading="lazy">
+      <figure><img src="preview/ui_3929_sheet_drag.png" alt="按住灰色小条往下扒，卡片下移、遮罩变淡、底层页面露出" loading="lazy">
         <figcaption>按住小灰条往下扒 → 收起；没到 90dp 会回弹</figcaption></figure>
     </div>
 
@@ -523,10 +533,10 @@
       折叠弹层打开时不切页、竖向滚动优先、到边界不越界，每次切换一次轻震动（受「震动反馈」开关控制），
       切走再切回保留该页滚动位置。<b>28 条控件→回调→存值→生效链路逐条核对，一条没断</b>。
       顺手删掉已无调用的三个图标方法，代码继续做减法。改前/改后对照与滑动示意都在下面。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3928_before_after.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3929_before_after.png"
       alt="3.9.25 有大字和每页常驻状态卡，3.9.26 收紧后的对照" loading="lazy">
       <figcaption>改前 / 改后 · 32sp 大字与尚方宝剑卡片已清掉（代码自绘，非真机截图）</figcaption></figure>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3928_swipe.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3929_swipe.png"
       alt="左右滑动切换选项卡示意：滑块避让、弹层避让、竖向滚动优先、切换轻震动" loading="lazy">
       <figcaption>新增交互 · 左右滑切页 + 轻震动 + 三道防误触保险</figcaption></figure>
 
@@ -549,18 +559,18 @@
       <b>业务电路一行没动</b>：开关回调、Prefs、无障碍校验、服务刷新、抓字、放大、球心对齐、
       剪贴板链路、TTS、诊断日志全原样。设计依据、token 表与渲染器见
       <a href="https://github.com/zjh1934/kandeqing/blob/main/docs/app-ui.md" style="color:var(--blue)">docs/app-ui.md</a>。</div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3928_all.png" alt="重做后的四个设置页：朗读、放大、悬浮球、更多" loading="lazy">
+    <figure style="margin:0 0 20px"><img src="preview/ui_3929_all.png" alt="重做后的四个设置页：朗读、放大、悬浮球、更多" loading="lazy">
       <figcaption>3.9.25 · 四个页面一览：无重复图标、无障碍一行、红绿开 / 关球（代码自绘，非真机截图）</figcaption></figure>
     <div class="shots" style="margin:0 0 20px">
-      <figure><img src="preview/ui_3928_before_after.png" alt="改前密排小字贴底导航与改后大标题白卡片无重复图标悬浮导航的对照" loading="lazy">
+      <figure><img src="preview/ui_3929_before_after.png" alt="改前密排小字贴底导航与改后大标题白卡片无重复图标悬浮导航的对照" loading="lazy">
         <figcaption>改前 / 改后对照 · 大标题、白卡片、悬浮胶囊导航</figcaption></figure>
-      <figure><img src="preview/ui_3928_themes.png" alt="同一朗读页在浅色与深色主题下的对照" loading="lazy">
+      <figure><img src="preview/ui_3929_themes.png" alt="同一朗读页在浅色与深色主题下的对照" loading="lazy">
         <figcaption>浅色 / 深色两套主题都逐页画过，深色不崩</figcaption></figure>
     </div>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3928_fab.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3929_fab.png"
       alt="四个选项卡在白胶囊里，右下角独立红绿球是悬浮球开关，含绿台开与红台关两态" loading="lazy">
       <figcaption>精髓：红绿球与四 tab 胶囊分离，独立浮起，是悬浮球唯一开关</figcaption></figure>
-    <figure style="margin:0 0 20px"><img src="preview/ui_3928_sheet.png"
+    <figure style="margin:0 0 20px"><img src="preview/ui_3929_sheet.png"
       alt="折叠菜单改成底部弹层：灰色遮罩、圆角白卡、选中项浅蓝底蓝色对勾、取消胶囊" loading="lazy">
       <figcaption>折叠菜单 · 灰遮罩 + 底部白卡 + 浅蓝选中项 + 蓝色对勾 + 取消胶囊</figcaption></figure>
     <div class="note"><b>3.9.24 · 开关终于有椭圆底了</b>：旧版开关靠系统 tint 染色，轨道淡到几乎透明，
@@ -651,7 +661,7 @@
         <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">直接下载最新版 · APK</a>
         <a class="btn btn-s" href="https://github.com/zjh1934/kandeqing/releases/latest">去 Releases 挑版本</a>
       </div>
-      <p class="small" style="margin:16px 0 0">当前版本 3.9.28 · 文件名 <code>kandeqing-v3.9.28.apk</code> · 固定签名，覆盖安装不丢设置</p>
+      <p class="small" style="margin:16px 0 0">当前版本 3.9.29 · 文件名 <code>kandeqing-v3.9.29.apk</code> · 固定签名，覆盖安装不丢设置</p>
     </div>
 
     <details>
@@ -674,7 +684,7 @@
 
         <h4>② 文件直链 —— 填进「新建下载任务」框</h4>
         <span class="code">https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk</span>
-        <p>实测已是 3.9.28，不重定向、链接永不变。要指定历史版本，从上面订阅里选对应条目最稳
+        <p>实测已是 3.9.29，不重定向、链接永不变。要指定历史版本，从上面订阅里选对应条目最稳
           （版本化路径不受同名 CDN 缓存影响）。备用：
           <code>https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk</code>、
           <code>https://github.com/zjh1934/kandeqing/releases/latest/download/kandeqing-latest.apk</code>。
@@ -706,7 +716,7 @@
       <a class="btn btn-p" href="https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk">下载安装包 · APK</a>
       <a class="btn btn-s" href="https://github.com/zjh1934/kandeqing/blob/main/使用说明.md">给长辈的图文说明</a>
     </div>
-    <p class="small" style="margin:18px auto 0">当前版本 3.9.28 · Android 7.0+ · MIT · 固定签名，可直接覆盖安装</p>
+    <p class="small" style="margin:18px auto 0">当前版本 3.9.29 · Android 7.0+ · MIT · 固定签名，可直接覆盖安装</p>
   </div>
 </section>
 
@@ -738,7 +748,7 @@
     </div>
     <div class="foot-bottom">
       <span>如果它帮到了你，去 GitHub 点个 ⭐ Star —— 没有推广预算，这是它唯一能被更多需要的人看见的方式。</span>
-      <span>当前版本 3.9.28 · Android 7.0+</span>
+      <span>当前版本 3.9.29 · Android 7.0+</span>
     </div>
   </div>
 </footer>

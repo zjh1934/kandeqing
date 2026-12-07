@@ -95,7 +95,7 @@ def c_type():
             and "hlp.topMargin = dp(c, 18);" in u
             and "dp(c, 2), dp(c, 12)" not in u), ""
 
-@case("状态与权限不再常驻每页顶部，收进「更多 → 设置」")
+@case("五处清理：语速音调并组 / 无调节与长说明 / 更多页无设置标题与状态卡")
 def c_page():
     t = rd("MainActivity.java")
     seg = t[t.find("protected void onCreate"):t.find("private void setupWindow")]
@@ -103,16 +103,21 @@ def c_page():
     return ("masterControl()" not in seg
             and "root.addView(masterControl" not in seg
             and "Ui.pageTitle" not in t
-            and '"设置"' in more and "ballStateRow()" in more and "accessRow()" in more
+            and '"设置"' not in more and "ballStateRow()" not in more
+            and 'Ui.group(this, null' in more and "accessRow()" in more
             and '"关于"' in more and '"分享"' in more and '"其他"' in more
-            and "两个独立小球 · 右下角红绿球一键开关" in t
-            and "已连接" in t
+            and "两个独立小球 · 右下角红绿球一键开关" not in t
+            and "已连接" not in t and "tvConn" not in t
             and "无障碍权限" in t
             and "按住放大、点字朗读都靠它" in t
             and '"✓ 已开启"' in t and '"去开启"' in t and '"去重启"' in t
             and "bAcc" not in t and "tvState" not in t
-            and "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容" in t
-            and 'Ui.group(this, "声音",\n                spEngine, spVoice, spScope, btnTry)' in t
+            and "复制后点绿球最稳 · 自动读受系统限制 · 不联网不记内容" not in t
+            and '"调节"' not in t
+            and 'Ui.group(this, "声音",\n                spEngine, spVoice, spScope,' in t
+            and t.count('Ui.sliderRow(this, "语速"') == 1
+            and t.count('Ui.sliderRow(this, "音调"') == 1
+            and "prefs.setRate(v / 100f)" in t and "prefs.setPitch(v / 100f)" in t
             and t.count("btnTry = Ui.primaryButton") == 1), ""
 
 @case("按 FluxSheet.kt：Wrap 高度 / 把手可下拉收起 / 90dp 与 600dp/s / 回弹")
@@ -226,7 +231,8 @@ def c_fab():
         "服务刷新没丢": "ComboService.refresh();" in m and "ComboService.isRunning()" in m,
         "设置/回读没丢": "prefs.setBallOn(false)" in m and "prefs.setBallOn(true)" in m,
         "回环保护没丢": "syncSwitch" in m and "fabBall.setOn(acc && prefs.ballOn());" in m,
-        "状态卡不再重复开关": "tvConn.setVisibility" in m and "Ui.makeSwitch(this)" not in m,
+        "状态卡整块已删": "tvConn" not in m and "ballStateRow" not in m
+                   and "Ui.makeSwitch(this)" not in m,
         "设置页开关仍用工厂": "makeSwitch(c)" in u and "switchRow" in u,
     }
     bad = [k for k, v in checks.items() if not v]
@@ -339,6 +345,32 @@ def c_swipe():
     return not bad, bad
 
 
+@case("3.9.29 五处清理逐条钉死，且倍率/语速/音调/无障碍回调一条没断")
+def c_tidy_3929():
+    m = rd("MainActivity.java")
+    u = rd("Ui.java")
+    checks = {
+        "无「调节」分组": '"调节"' not in m,
+        "语速音调紧跟读多少": 'spEngine, spVoice, spScope,' in m
+                     and 'Ui.sliderRow(this, "语速"' in m
+                     and 'Ui.sliderRow(this, "音调"' in m,
+        "删剪贴板长说明": "复制后点绿球最稳" not in m and "clipHint" not in m,
+        "更多页无「设置」标题": 'Ui.group(this, null' in m,
+        "无悬浮球状态卡": "ballStateRow" not in m and "已连接" not in m
+                   and "两个独立小球" not in m and "tvConn" not in m,
+        "group 支持无标题": "title != null && title.length() > 0" in u,
+        "倍率仍存值": "prefs.setScale(s);" in m,
+        "触发时长仍存值": "prefs.setHoldMs(v);" in m,
+        "语速仍存值": "prefs.setRate(v / 100f);" in m,
+        "音调仍存值": "prefs.setPitch(v / 100f);" in m,
+        "无障碍行仍在": "accessRow()" in m and '"✓ 已开启"' in m,
+        "复制朗读开关仍在": "prefs.setClipRead(on)" in m
+                    and "prefs.setClipAutoRead(on)" in m,
+    }
+    bad = [k for k, v in checks.items() if not v]
+    return not bad, bad
+
+
 @case("放大页「实时预览」整块删净：无组件 / 无类 / 无常量 / 无文字")
 def c_no_zoom_preview():
     m = rd("MainActivity.java")
@@ -370,10 +402,10 @@ def c_about_version():
             and "3.9.26 · 零网络权限" not in m, []
 
 
-@case("版本 3.9.28 / versionCode 58")
+@case("版本 3.9.29 / versionCode 59")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
-    return ("versionCode 58" in g and 'versionName "3.9.28"' in g), ""
+    return ("versionCode 59" in g and 'versionName "3.9.29"' in g), ""
 
 @case("对齐 FluxDown：只在状态卡留一个图标 / 无重复图标 / 胶囊导航 / 分组卡片")
 def c_fluxdown():
@@ -419,23 +451,25 @@ def c_fluxdown():
     bad = [k for k,v in checks.items() if not v]
     return not bad, bad
 
-@case("预览渲染器与 Theme 深浅同源，且 22 张预览图都已产出")
+@case("预览渲染器与 Theme 深浅同源，且 24 张预览图都已产出")
 def c_preview():
     r = os.path.join(ROOT, "tools", "render_ui.py")
     if not os.path.exists(r):
         return False, "缺 tools/render_ui.py"
     t = io.open(r, encoding="utf-8").read()
-    names = ["ui_3928_read.png", "ui_3928_zoom.png", "ui_3928_ball.png",
-             "ui_3928_more.png", "ui_3928_all.png", "ui_3928_before_after.png",
-             "ui_3928_dark_read.png", "ui_3928_dark_zoom.png",
-             "ui_3928_dark_ball.png", "ui_3928_dark_more.png",
-             "ui_3928_dark_all.png", "ui_3928_themes.png",
-             "ui_3928_fab.png", "ui_3928_dark_fab.png",
-             "ui_3928_sheet.png", "ui_3928_dark_sheet.png",
-             "ui_3928_sheet_drag.png", "ui_3928_dark_sheet_drag.png",
-             "ui_3928_zoom_before_after.png",
-             "ui_3928_dark_zoom_before_after.png",
-             "ui_3928_swipe.png", "ui_3928_dark_swipe.png"]
+    names = ["ui_3929_read.png", "ui_3929_zoom.png", "ui_3929_ball.png",
+             "ui_3929_more.png", "ui_3929_all.png", "ui_3929_before_after.png",
+             "ui_3929_dark_read.png", "ui_3929_dark_zoom.png",
+             "ui_3929_dark_ball.png", "ui_3929_dark_more.png",
+             "ui_3929_dark_all.png", "ui_3929_themes.png",
+             "ui_3929_fab.png", "ui_3929_dark_fab.png",
+             "ui_3929_sheet.png", "ui_3929_dark_sheet.png",
+             "ui_3929_sheet_drag.png", "ui_3929_dark_sheet_drag.png",
+             "ui_3929_zoom_before_after.png",
+             "ui_3929_dark_zoom_before_after.png",
+             "ui_3929_tidy_before_after.png",
+             "ui_3929_dark_tidy_before_after.png",
+             "ui_3929_swipe.png", "ui_3929_dark_swipe.png"]
     missing = [n for n in names
                if not os.path.exists(os.path.join(ROOT, "docs", "preview", n))]
     return ("check_tokens()" in t and "TOKEN_EXPECT" in t

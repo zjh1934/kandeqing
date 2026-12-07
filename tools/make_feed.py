@@ -100,16 +100,15 @@ def collect(apk_dir, repo, token):
 
 def atom(items, repo, feed_atom):
     now = items[0]["date"] if items else datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    latest = "https://cdn.jsdelivr.net/gh/%s@main/apk/%s" % (repo, LATEST_ALIAS)
     head = """<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>看得清 KanDeQing · 全部历史安装包</title>
-  <subtitle>共 %d 个版本，最新在最前；每条条目直接指向该版本 APK 文件，不指向 Release 网页。永久最新直链：%s</subtitle>
-  <id>https://github.com/%s/releases</id>
+  <subtitle>共 %d 个版本，最新在最前；每条条目只有一个附件，直接指向该版本 APK 文件，不指向任何网页。</subtitle>
+  <id>tag:github.com,2026:%s:feed</id>
   <link rel="self" type="application/atom+xml" href="%s" />
   <updated>%s</updated>
   <author><name>zjh1934</name></author>
-""" % (len(items), latest, repo, feed_atom, now)
+""" % (len(items), repo, feed_atom, now)
     parts = [head]
     for it in items:
         title = ("kandeqing-v%s.apk · 看得清 %s%s"
@@ -122,25 +121,22 @@ def atom(items, repo, feed_atom):
     <id>tag:github.com,2026:%s:%s</id>
     <updated>%s</updated>
     <summary type="text">%s</summary>
-    <link rel="alternate" type="%s" href="%s" />
     <link rel="enclosure" type="%s" length="%d" href="%s" />
     <content type="text">%s</content>
   </entry>
 """ % (title, repo, it["ver"], it["date"], summary,
-       APK_TYPE, it["url"], APK_TYPE, it["size"], it["url"], it["url"]))
+       APK_TYPE, it["size"], it["url"], summary))
     parts.append("</feed>\n")
     return "".join(parts)
 
 
 def jsonfeed(items, repo, feed_json):
-    latest = "https://cdn.jsdelivr.net/gh/%s@main/apk/%s" % (repo, LATEST_ALIAS)
     return {
         "version": "https://jsonfeed.org/version/1.1",
         "title": "看得清 KanDeQing · 全部历史安装包",
-        "home_page_url": "https://github.com/" + repo,
         "feed_url": feed_json,
-        "description": ("共 %d 个版本，最新在最前；每条附件直接指向该版本 APK 文件，"
-                        "不指向 Release 网页。永久最新直链：%s" % (len(items), latest)),
+        "description": ("共 %d 个版本，最新在最前；每条附件只有一个，直接指向该版本 APK 文件，"
+                        "不指向任何网页。" % len(items)),
         "items": [{
             "id": it["ver"],
             "title": ("kandeqing-v%s.apk · 看得清 %s%s"
@@ -148,7 +144,6 @@ def jsonfeed(items, repo, feed_json):
             "date_modified": it["date"],
             "content_text": ("看得清 %s 安装包 · %d 字节 · SHA256 %s"
                              % (it["ver"], it["size"], it["sha"])),
-            "url": it["url"],
             "attachments": [{
                 "url": it["url"],
                 "mime_type": APK_TYPE,
