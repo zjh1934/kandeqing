@@ -3,12 +3,34 @@
   "title": "看得清 KanDeQing · 全部历史安装包",
   "home_page_url": "https://github.com/zjh1934/kandeqing",
   "feed_url": "https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.json",
-  "description": "共 43 个版本，最新在最前；每条附件直接指向该版本 APK 文件，不指向 Release 网页。永久最新直链：https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk",
+  "description": "共 44 个版本，最新在最前；每条附件直接指向该版本 APK 文件，不指向 Release 网页。永久最新直链：https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-latest.apk",
   "items": [
+    {
+      "id": "3.9.27",
+      "title": "kandeqing-v3.9.27.apk · 看得清 3.9.27",
+      "date_modified": "2026-12-07T13:44:07Z",
+      "content_text": "看得清 3.9.27 安装包 · 665029 字节 · SHA256 23ad4873e6a0af9dbbbed716a938d592db7020b5d81f52b1e946d1768e294ddf",
+      "url": "https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-v3.9.27.apk",
+      "attachments": [
+        {
+          "url": "https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-v3.9.27.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "size_in_bytes": 665029,
+          "title": "kandeqing-v3.9.27.apk"
+        }
+      ],
+      "_kandeqing": {
+        "version": "3.9.27",
+        "sha256": "23ad4873e6a0af9dbbbed716a938d592db7020b5d81f52b1e946d1768e294ddf",
+        "size": 665029,
+        "file": "kandeqing-v3.9.27.apk",
+        "legacy": false
+      }
+    },
     {
       "id": "3.9.26",
       "title": "kandeqing-v3.9.26.apk · 看得清 3.9.26",
-      "date_modified": "2026-12-07T11:56:00Z",
+      "date_modified": "2026-12-07T11:56:06Z",
       "content_text": "看得清 3.9.26 安装包 · 665029 字节 · SHA256 76748652c3a47082a95e6e7672d8203bc11c3cd2b7f26e7d4f315f162317b669",
       "url": "https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-v3.9.26.apk",
       "attachments": [
