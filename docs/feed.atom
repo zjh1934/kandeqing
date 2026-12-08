@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>看得清 KanDeQing · 全部历史安装包</title>
-  <subtitle>共 46 个版本，最新在最前；每条条目只有一个附件，直接指向该版本 APK 文件，不指向任何网页。</subtitle>
+  <subtitle>共 47 个版本，最新在最前；每条条目只有一个附件，直接指向该版本 APK 文件，不指向任何网页。</subtitle>
   <id>tag:github.com,2026:zjh1934/kandeqing:feed</id>
   <link rel="self" type="application/atom+xml" href="https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.atom" />
-  <updated>2026-12-07T14:34:36Z</updated>
+  <updated>2026-12-08T06:30:13Z</updated>
   <author><name>zjh1934</name></author>
+  <entry>
+    <title>kandeqing-v3.9.30.apk · 看得清 3.9.30</title>
+    <id>tag:github.com,2026:zjh1934/kandeqing:3.9.30</id>
+    <updated>2026-12-08T06:30:13Z</updated>
+    <summary type="text">kandeqing-v3.9.30.apk · 看得清 3.9.30 · 665029 字节 · SHA256 f14c3e55d79c47d8b598e84c272f9c3ac780057c4cbae3586cdacdaace5d9846</summary>
+    <link rel="enclosure" type="application/vnd.android.package-archive" length="665029" href="https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-v3.9.30.apk" />
+    <content type="text">kandeqing-v3.9.30.apk · 看得清 3.9.30 · 665029 字节 · SHA256 f14c3e55d79c47d8b598e84c272f9c3ac780057c4cbae3586cdacdaace5d9846</content>
+  </entry>
   <entry>
     <title>kandeqing-v3.9.29.apk · 看得清 3.9.29</title>
     <id>tag:github.com,2026:zjh1934/kandeqing:3.9.29</id>
