@@ -301,13 +301,13 @@ class Canvas:
             col = ACCENT if i == active else TEXT_2
             self.glyph(g, cx - 10, y + 12, 20, col)
             self.text(cx, y + 38, lab, 12, col, bold=(i == active), anchor="ma")
-        self.fab(284, y + 3, fab_on)
+        self.fab(284, y, fab_on)
 
     def fab(self, x, y, on=True):
-        cx, cy, r = x + 28, y + 28, 28
+        cx, cy, r = x + 31, y + 31, 28
         base = SUCCESS if on else DANGER
-        for k in range(6, 0, -1):
-            self.circle(cx, cy, r + k * .8, mix(BASE, base, .10))
+        for k in range(3, 0, -1):
+            self.circle(cx, cy, r + k, mix(BASE, base, .10))
         for k in range(14, 0, -1):
             rr = r * k / 14
             self.circle(cx, cy, rr, mix(base, 0xFFFFFFFF, .40 * (1 - k / 14)))
@@ -524,7 +524,7 @@ def page_more(name="ui_3929_more.png"):
     y += 44
     c.rect(20, y, 320, 56 * 3 + 2, RAISED, radius=20)
     yy = y
-    for i, lab in enumerate(["看得清 3.9.29 · 零网络权限",
+    for i, lab in enumerate(["看得清 3.9.30 · 零网络权限",
                              "本地处理 · 不联网 · 不上传"]):
         c.text(36, yy + 18, lab, 14, TEXT_2)
         yy += 56
@@ -883,6 +883,66 @@ def tidy_before_after(name="ui_3929_tidy_before_after.png"):
     return out
 
 
+def fab_align_before_after(name="ui_3930_fab_align.png"):
+    """3.9.30：右下角总开关与胶囊导航的对齐 / 尺寸，改前改后一眼看清。"""
+    W, H = dp(360 * 2 + 40), dp(360)
+    im = Image.new("RGB", (W, H), rgb(BASE))
+    d = ImageDraw.Draw(im)
+
+    def capsule(x0, y, w, h):
+        d.rounded_rectangle((dp(x0), dp(y), dp(x0 + w), dp(y + h)),
+                            radius=dp(24), fill=rgb(RAISED), outline=rgb(DIVIDER),
+                            width=dp(1))
+        for i, lab in enumerate(["朗读", "放大", "悬浮球", "更多"]):
+            cx = x0 + 6 + (w - 12) / 8 * (2 * i + 1)
+            if i == 0:
+                d.rounded_rectangle((dp(cx - 30), dp(y + 6), dp(cx + 30), dp(y + 56)),
+                                    radius=dp(18), fill=rgb(ACCENT_SOFT))
+            d.text((dp(cx), dp(y + 38)), lab, font=F(12),
+                   fill=rgb(ACCENT if i == 0 else TEXT_2), anchor="mm")
+
+    def ball(x, y, size, on=True, glow=True, clipped=False):
+        cx, cy, r = x + size / 2, y + size / 2, size / 2 - 3
+        base = SUCCESS if on else DANGER
+        if glow:
+            for k in range(3, 0, -1):
+                rr = r + k
+                d.ellipse((dp(cx - rr), dp(cy - rr), dp(cx + rr), dp(cy + rr)),
+                          fill=rgb(mix(BASE, base, .10)))
+        d.ellipse((dp(cx - r), dp(cy - r), dp(cx + r), dp(cy + r)), fill=rgb(base))
+        d.text((dp(cx), dp(cy)), "开" if on else "关", font=F(21),
+               fill=rgb(ON_ACCENT), anchor="mm")
+        return cx, cy
+
+    y = 70
+    capsule(20, y, 252, 62)
+    # 改前：56dp 球，与胶囊底部对齐 → 顶部低 6dp、整体偏小
+    bx, by = 284, y + (62 - 56)
+    ball(bx, by, 56)
+    d.line((dp(20), dp(y + 62), dp(340), dp(y + 62)), fill=rgb(DANGER), width=dp(1))
+    d.text((dp(20), dp(y + 82)), "56dp · BOTTOM 底部对齐", font=F(12), fill=rgb(DANGER))
+    d.text((dp(20), dp(y + 102)), "球比胶囊矮 6dp，顶部明显低一截", font=F(12), fill=rgb(TEXT_2))
+    d.text((dp(20), dp(y + 122)), "光晕超出边界被裁，左右不对称", font=F(12), fill=rgb(TEXT_2))
+
+    x0 = 380
+    capsule(x0 + 20, y, 252, 62)
+    # 改后：62dp 球，与胶囊等高且居中
+    ball(x0 + 284, y, 62)
+    d.line((dp(x0 + 20), dp(y + 31), dp(x0 + 340), dp(y + 31)),
+           fill=rgb(SUCCESS), width=dp(1))
+    d.text((dp(x0 + 20), dp(y + 82)), "62dp · CENTER_VERTICAL 居中对齐", font=F(12), fill=rgb(SUCCESS))
+    d.text((dp(x0 + 20), dp(y + 102)), "与胶囊等高，同一水平中线", font=F(12), fill=rgb(TEXT_2))
+    d.text((dp(x0 + 20), dp(y + 122)), "光晕收进边界，四周完整", font=F(12), fill=rgb(TEXT_2))
+
+    d.text((dp(20), dp(24)), "改前 · 真机截图里的问题", font=F(15), fill=rgb(TEXT))
+    d.text((dp(400), dp(24)), "改后 · 3.9.30", font=F(15), fill=rgb(ACCENT))
+    d.text((dp(20), dp(300)), "胶囊 62dp 不变 · 间距 12dp 不变 · 业务电路一行没动",
+           font=F(12), fill=rgb(TEXT_3))
+    out = os.path.join(OUT, name)
+    im.save(out)
+    return out
+
+
 def before_after(name="ui_3929_before_after.png"):
     """Old dense UI vs the new one, side by side."""
     new = Image.open(page_read(name="_tmp_read.png"))
@@ -945,7 +1005,7 @@ def main():
     paths = [page_read(), page_zoom(), page_ball(), page_more(),
              fab_states(), sheet(), sheet("ui_3929_sheet_drag.png", True),
              swipe(), before_after(), zoom_before_after(),
-             tidy_before_after()]
+             tidy_before_after(), fab_align_before_after()]
 
     # 深色主题：同样四个页面各画一遍，防止只顾浅色把深色画崩
     set_palette(True)

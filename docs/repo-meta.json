@@ -1,5 +1,5 @@
 {
-  "version": "3.9.29",
+  "version": "3.9.30",
   "description": "看得清 KanDeQing — 给看小字费劲的人做的 Android 辅助工具。两个独立悬浮球：按住白球放大、点一下念屏幕上的字、复制完点绿球念。零网络权限 / 不用 OCR / 无障碍树取字 / 低视力辅助 / MIT。 An Android assistive tool with two independent floating balls: hold to magnify, tap to read aloud, tap the green ball for clipboard. No internet permission, no OCR, on-device only.",
   "homepage": "https://zjh1934.github.io/kandeqing/",
   "topics": [

@@ -66,8 +66,8 @@ public final class Theme {
     public static final int SWITCH_H = 28;
     public static final int SWITCH_THUMB = 22;
     public static final int NAV_H = 62;
-    public static final int FAB = 56;
-    public static final int FAB_R = 28;
+    public static final int FAB = 62;
+    public static final int FAB_R = 31;
 
     public static final int DUR_MICRO = 120;
     public static final int DUR_STANDARD = 240;

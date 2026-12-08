@@ -995,12 +995,13 @@ public final class Ui {
             float r = Math.min(cx, cy) - dp(getContext(), 3);
             int base = on ? Theme.SUCCESS : Theme.DANGER;
 
+            float haloR = Math.min(cx, cy);
             halo.setShader(new android.graphics.RadialGradient(
-                    cx, cy, r * 1.30f,
+                    cx, cy, haloR,
                     new int[]{withAlpha(base, 0x55), withAlpha(base, 0)},
                     new float[]{0.62f, 1f},
                     android.graphics.Shader.TileMode.CLAMP));
-            canvas.drawCircle(cx, cy, r * 1.30f, halo);
+            canvas.drawCircle(cx, cy, haloR, halo);
 
             body.setShader(new android.graphics.RadialGradient(
                     cx - r * 0.32f, cy - r * 0.38f, r * 1.55f,

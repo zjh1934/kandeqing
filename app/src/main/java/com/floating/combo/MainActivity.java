@@ -306,7 +306,9 @@ public class MainActivity extends Activity
     private View bottomNav() {
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.HORIZONTAL);
-        wrap.setGravity(Gravity.BOTTOM);
+        wrap.setGravity(Gravity.CENTER_VERTICAL);
+        wrap.setClipChildren(false);
+        wrap.setClipToPadding(false);
         wrap.setBackgroundColor(Theme.BASE);
         wrap.setPadding(Ui.dp(this, 20), Ui.dp(this, 8),
                 Ui.dp(this, 20), Ui.dp(this, 16));
@@ -332,7 +334,10 @@ public class MainActivity extends Activity
                 refreshStatus();
             }
         });
-        wrap.addView(fabBall);
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                Ui.dp(this, Theme.FAB), Ui.dp(this, Theme.FAB));
+        flp.gravity = Gravity.CENTER_VERTICAL;
+        wrap.addView(fabBall, flp);
         return wrap;
     }
 
@@ -885,7 +890,7 @@ public class MainActivity extends Activity
                 })), groupLp());
 
         page.addView(Ui.group(this, "关于",
-                Ui.plainRow(this, "看得清 3.9.29 · 零网络权限"),
+                Ui.plainRow(this, "看得清 3.9.30 · 零网络权限"),
                 Ui.plainRow(this, "本地处理 · 不联网 · 不上传"),
                 logSection()), groupLp());
 

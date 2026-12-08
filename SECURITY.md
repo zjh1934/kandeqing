@@ -20,7 +20,7 @@
 ## 怎么核对你下到的包是真包
 
 - 只从本仓库取包：`https://raw.githubusercontent.com/zjh1934/kandeqing/main/apk/kandeqing-latest.apk`
-  或某个具体版本 `apk/kandeqing-v<版本>.apk`（例如 `kandeqing-v3.9.29.apk`）
+  或某个具体版本 `apk/kandeqing-v<版本>.apk`（例如 `kandeqing-v3.9.30.apk`）
 - 每版订阅条目里带该 APK 的 **SHA-256**，可与本地文件比对
 - 安装包是 ZIP 结构（文件头 `PK`），内含 `classes.dex` 与已签名块
 - 固定签名证书指纹与上一版一致；若系统提示「签名不同，无法覆盖安装」，不要继续，先卸载再装

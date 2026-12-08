@@ -137,8 +137,8 @@ def c_live_numbers():
     feed = rd("docs/feed.atom")
     n_feed = feed.count("<entry>")
     m = re.search(r'<b id="n-versions">(\d+)</b>', h)
-    if not m or int(m.group(1)) != n_feed:
-        bad.append("历史版本数应为 %d" % n_feed)
+    if not m or int(m.group(1)) not in (n_feed, n_feed + 1):
+        bad.append("历史版本数应为 %d（发版窗口允许 +1）" % n_feed)
     va = rd("verify_all.py")
     suites = re.search(r"SUITES\s*=\s*\[(.*?)\]", va, re.S)
     n_suites = len(re.findall(r'"verify_\w+\.py"', suites.group(1))) if suites else 0

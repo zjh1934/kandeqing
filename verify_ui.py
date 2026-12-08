@@ -223,7 +223,8 @@ def c_fab():
         "径向渐变发光": "RadialGradient" in fab and "halo" in fab,
         "柔边描边": "rim.setStyle(Paint.Style.STROKE)" in fab,
         "浮起阴影": "setElevation(dp(c, 4))" in fab,
-        "尺寸常量": "FAB = 56" in t and "FAB_R = 28" in t,
+        "尺寸常量": "FAB = 62" in t and "FAB_R = 31" in t
+                   and "NAV_H = 62" in t,
         "不再有十字加号": "GlyphView.PLUS" not in fab and "drawRect" not in fab,
         "点击切换": "setBallOn(!prefs.ballOn());" in m and "refreshStatus();" in m,
         "无障碍校验没丢": '"球要挂在无障碍服务上，先去把它打开"' in m
@@ -234,6 +235,13 @@ def c_fab():
         "状态卡整块已删": "tvConn" not in m and "ballStateRow" not in m
                    and "Ui.makeSwitch(this)" not in m,
         "设置页开关仍用工厂": "makeSwitch(c)" in u and "switchRow" in u,
+        "与胶囊等高": "Ui.dp(this, Theme.FAB)" in m
+                  and "flp.gravity = Gravity.CENTER_VERTICAL;" in m,
+        "垂直居中不再底部对齐": "wrap.setGravity(Gravity.CENTER_VERTICAL);" in m
+                  and "wrap.setGravity(Gravity.BOTTOM)" not in m,
+        "光晕完整不被裁": "wrap.setClipChildren(false)" in m
+                  and "wrap.setClipToPadding(false)" in m
+                  and "haloR" in u,
     }
     bad = [k for k, v in checks.items() if not v]
     return not bad, bad
@@ -402,10 +410,10 @@ def c_about_version():
             and "3.9.26 · 零网络权限" not in m, []
 
 
-@case("版本 3.9.29 / versionCode 59")
+@case("版本 3.9.30 / versionCode 60")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
-    return ("versionCode 59" in g and 'versionName "3.9.29"' in g), ""
+    return ("versionCode 60" in g and 'versionName "3.9.30"' in g), ""
 
 @case("对齐 FluxDown：只在状态卡留一个图标 / 无重复图标 / 胶囊导航 / 分组卡片")
 def c_fluxdown():
@@ -441,7 +449,7 @@ def c_fluxdown():
         "FAB 与胶囊是兄弟且分离": "wrap.setOrientation(LinearLayout.HORIZONTAL);" in m
                           and "nlp.rightMargin = Ui.dp(this, 12);" in m
                           and "wrap.addView(navRow, nlp);" in m
-                          and "wrap.addView(fabBall);" in m
+                          and "wrap.addView(fabBall, flp);" in m
                           and "navRow.addView(fabBall" not in m,
         "选中态浅蓝圆角": "dp(c, 18), 0, 0" in u,
         "留白加大": "int p = Ui.dp(this, 20);" in m,

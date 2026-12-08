@@ -1,6 +1,6 @@
 # KanDeQing (看得清)
 
-**Version 3.9.29** · [CI build passing](https://github.com/zjh1934/kandeqing/actions/workflows/build-apk.yml) · [MIT](LICENSE) · Android 7.0+ · **no INTERNET permission**
+**Version 3.9.30** · [CI build passing](https://github.com/zjh1934/kandeqing/actions/workflows/build-apk.yml) · [MIT](LICENSE) · Android 7.0+ · **no INTERNET permission**
 
 An Android assistive tool for people who struggle with small text. **Two independent floating balls**: hold the white ball to magnify the screen, tap once to have on-screen text read aloud, and tap the green ball to hear whatever you just copied.
 

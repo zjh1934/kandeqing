@@ -1,6 +1,6 @@
 # 看得清 KanDeQing
 
-**版本 3.9.29** · [CI 真编译通过](https://github.com/zjh1934/kandeqing/actions/workflows/build-apk.yml) · [MIT](LICENSE) · Android 7.0+ · **零网络权限**
+**版本 3.9.30** · [CI 真编译通过](https://github.com/zjh1934/kandeqing/actions/workflows/build-apk.yml) · [MIT](LICENSE) · Android 7.0+ · **零网络权限**
 
 给看小字费劲的人做的 Android 辅助工具。**两个独立悬浮球**：按住白球把屏幕放大，点一下把屏幕上的字念出来；复制完点绿球，把刚复制的内容念出来。
 

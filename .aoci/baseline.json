@@ -32,10 +32,10 @@
       "size": 785
     },
     ".github/workflows/build-apk.yml": {
-      "normalized_sha256": "ff956266a6966ef6b81ca44863d880304142652798737f32f7abbe058bcec9d0",
+      "normalized_sha256": "084c916fbcf3b5fcdc99034bb2965861600d45bd89e6ed8641f497b32500abdc",
       "role": "index",
-      "sha256": "ff956266a6966ef6b81ca44863d880304142652798737f32f7abbe058bcec9d0",
-      "size": 7853
+      "sha256": "084c916fbcf3b5fcdc99034bb2965861600d45bd89e6ed8641f497b32500abdc",
+      "size": 7377
     },
     ".gitignore": {
       "normalized_sha256": "cd785a1d9069de2ae1b5ea1e01a21fc3f6de38714ae0af3c72b23a1f77573300",
@@ -68,27 +68,27 @@
       "size": 1064
     },
     "README.en.md": {
-      "normalized_sha256": "23aa8ebdc00577d012e7fa789c164258362078d3a6f07bcab3dc6ed232fafef7",
+      "normalized_sha256": "81e40fdf94b7b8a5a8c138153d4ed39ce6560fe54218b72dc62d9ff20bf0c2dc",
       "role": "index",
-      "sha256": "23aa8ebdc00577d012e7fa789c164258362078d3a6f07bcab3dc6ed232fafef7",
+      "sha256": "81e40fdf94b7b8a5a8c138153d4ed39ce6560fe54218b72dc62d9ff20bf0c2dc",
       "size": 5869
     },
     "README.md": {
-      "normalized_sha256": "c338f5ae73f4e5120aa7fafd6fa5f298d4a9a134a4a0616e2d6f4afffa862e02",
+      "normalized_sha256": "64bd913a3cf3eff6109607004a9c3579254d8fb97445a666e347e261899c8032",
       "role": "index",
-      "sha256": "c338f5ae73f4e5120aa7fafd6fa5f298d4a9a134a4a0616e2d6f4afffa862e02",
+      "sha256": "64bd913a3cf3eff6109607004a9c3579254d8fb97445a666e347e261899c8032",
       "size": 5684
     },
     "SECURITY.md": {
-      "normalized_sha256": "c5e9a086a3a5db76bd884663f3a529101d99ae1a33815fdb46f2a7200a3b1538",
+      "normalized_sha256": "b07788af80948396be4de64b4ec445db8fd3cf3a8f85ff65be0457d62a172c20",
       "role": "index",
-      "sha256": "c5e9a086a3a5db76bd884663f3a529101d99ae1a33815fdb46f2a7200a3b1538",
+      "sha256": "b07788af80948396be4de64b4ec445db8fd3cf3a8f85ff65be0457d62a172c20",
       "size": 2480
     },
     "app/build.gradle": {
-      "normalized_sha256": "61ea0888f6f61ab2b7117d4094574e99887f174769d78fe0fefc55c32f11c43d",
+      "normalized_sha256": "1c934f729941a5703ebd521b6ac6f0eab16c382178ee4738dd66f7c60c3004c6",
       "role": "index",
-      "sha256": "61ea0888f6f61ab2b7117d4094574e99887f174769d78fe0fefc55c32f11c43d",
+      "sha256": "1c934f729941a5703ebd521b6ac6f0eab16c382178ee4738dd66f7c60c3004c6",
       "size": 484
     },
     "app/src/main/AndroidManifest.xml": {
@@ -158,10 +158,10 @@
       "size": 9450
     },
     "app/src/main/java/com/floating/combo/MainActivity.java": {
-      "normalized_sha256": "8f3dc6ad350d68265df8d71f0960ec3495be9cccbd90c42d1778defc9aad39ce",
+      "normalized_sha256": "54b3ac2aa66efb0dcde96726bdc2c928508de88d16ffd172f7668227e35a4f78",
       "role": "index",
-      "sha256": "8f3dc6ad350d68265df8d71f0960ec3495be9cccbd90c42d1778defc9aad39ce",
-      "size": 40069
+      "sha256": "54b3ac2aa66efb0dcde96726bdc2c928508de88d16ffd172f7668227e35a4f78",
+      "size": 40341
     },
     "app/src/main/java/com/floating/combo/Prefs.java": {
       "normalized_sha256": "cb057a532946bb81308e546a8305b359fdc78d566b6e953d71dfa4a70650cd90",
@@ -188,9 +188,9 @@
       "size": 6111
     },
     "app/src/main/java/com/floating/combo/Theme.java": {
-      "normalized_sha256": "c70f8e803c9a56139fc41f05176b8b5e2a6190390de64568b00379d7e0ea2a65",
+      "normalized_sha256": "f47488243a6843e019a53888e1df1a293e2bb43ee10e557a6c262d22578be76e",
       "role": "index",
-      "sha256": "c70f8e803c9a56139fc41f05176b8b5e2a6190390de64568b00379d7e0ea2a65",
+      "sha256": "f47488243a6843e019a53888e1df1a293e2bb43ee10e557a6c262d22578be76e",
       "size": 6117
     },
     "app/src/main/java/com/floating/combo/TtsManager.java": {
@@ -200,10 +200,10 @@
       "size": 21537
     },
     "app/src/main/java/com/floating/combo/Ui.java": {
-      "normalized_sha256": "f9b06f269a6149fa9c947e823e34339fe6842afaebca0aed4193e8906e55195c",
+      "normalized_sha256": "51ceab9f4184305443ed8302847d635e6e13a4c332244d634ffe1690028391f6",
       "role": "index",
-      "sha256": "f9b06f269a6149fa9c947e823e34339fe6842afaebca0aed4193e8906e55195c",
-      "size": 54434
+      "sha256": "51ceab9f4184305443ed8302847d635e6e13a4c332244d634ffe1690028391f6",
+      "size": 54470
     },
     "app/src/main/java/com/floating/combo/ZoomController.java": {
       "normalized_sha256": "1f27e3055ff54804d561cc492995d8ebd9a8ac7b8eb26738e464b997b2a4638b",
@@ -302,9 +302,9 @@
       "size": 3727
     },
     "docs/index.html": {
-      "normalized_sha256": "f213eea971b5ea1cc881f509bbdcaa32490acb67fe1965fce79507ef8691a202",
+      "normalized_sha256": "9cc384b3ea75bb8725207d80ea7d74e01f592698b97a0fb201ed07eff60ece50",
       "role": "index",
-      "sha256": "f213eea971b5ea1cc881f509bbdcaa32490acb67fe1965fce79507ef8691a202",
+      "sha256": "9cc384b3ea75bb8725207d80ea7d74e01f592698b97a0fb201ed07eff60ece50",
       "size": 21711
     },
     "docs/privacy.md": {
@@ -314,9 +314,9 @@
       "size": 3361
     },
     "docs/repo-meta.json": {
-      "normalized_sha256": "e51bf601c8a86dccc310a49e53448302bff75bf0f2bf3129f70c31346bf3b116",
+      "normalized_sha256": "31e4199ce9ad6c20e28df44a64956ba0022bebc7b640f97f8b1d068793f81bb4",
       "role": "index",
-      "sha256": "e51bf601c8a86dccc310a49e53448302bff75bf0f2bf3129f70c31346bf3b116",
+      "sha256": "31e4199ce9ad6c20e28df44a64956ba0022bebc7b640f97f8b1d068793f81bb4",
       "size": 985
     },
     "docs/开发者.md": {
@@ -356,10 +356,10 @@
       "size": 14180
     },
     "tools/aoci_cognition.py": {
-      "normalized_sha256": "4aa7b88429096cb35ce3a442dd2104e9e6c9ebf53f0eff91bc7c999a60c808fa",
+      "normalized_sha256": "b880286d95073916b7c6185bdbba8e8f21a96f952409d07bd084d18eeb2de956",
       "role": "index",
-      "sha256": "4aa7b88429096cb35ce3a442dd2104e9e6c9ebf53f0eff91bc7c999a60c808fa",
-      "size": 35894
+      "sha256": "b880286d95073916b7c6185bdbba8e8f21a96f952409d07bd084d18eeb2de956",
+      "size": 36479
     },
     "tools/aoci_sync.py": {
       "normalized_sha256": "57efbbfc409bc9a993b41f678b6a073d5cbad81a25030e09192f20691cb6857b",
@@ -374,16 +374,16 @@
       "size": 6996
     },
     "tools/render_site.py": {
-      "normalized_sha256": "90cdadea3ee5e8725311428b8a8d6fb401641c4402edf9ff7c192c76eef311ab",
+      "normalized_sha256": "a670fde5122be5c2df8edd3f32b8213d59e188606b70c1032da7ea4acac61b74",
       "role": "index",
-      "sha256": "90cdadea3ee5e8725311428b8a8d6fb401641c4402edf9ff7c192c76eef311ab",
+      "sha256": "a670fde5122be5c2df8edd3f32b8213d59e188606b70c1032da7ea4acac61b74",
       "size": 14053
     },
     "tools/render_ui.py": {
-      "normalized_sha256": "66197169757ff7cf205f8a50367c9b892fd79d3a99a282a998658c51c47e41ad",
+      "normalized_sha256": "f3c2686e761c239d45e3df1213b0ad9e2bdfc82f391465c022ca93cc706b7785",
       "role": "index",
-      "sha256": "66197169757ff7cf205f8a50367c9b892fd79d3a99a282a998658c51c47e41ad",
-      "size": 42777
+      "sha256": "f3c2686e761c239d45e3df1213b0ad9e2bdfc82f391465c022ca93cc706b7785",
+      "size": 45854
     },
     "verify_all.py": {
       "normalized_sha256": "ca6379dfa248602f17cb9677a6fa7f8a44581e5ffe1a29a1d666ccb2413b4083",
@@ -422,10 +422,10 @@
       "size": 16735
     },
     "verify_pages.py": {
-      "normalized_sha256": "4b0754fa3e08320ddc1c16e9f7375f1f32d339c2fe1f707ad420f340130d9d5d",
+      "normalized_sha256": "fdb4698a86cd32767c1989ee0872febf9383dc9ec8108f6d013cdf161ec0f714",
       "role": "index",
-      "sha256": "4b0754fa3e08320ddc1c16e9f7375f1f32d339c2fe1f707ad420f340130d9d5d",
-      "size": 11266
+      "sha256": "fdb4698a86cd32767c1989ee0872febf9383dc9ec8108f6d013cdf161ec0f714",
+      "size": 11311
     },
     "verify_speak.py": {
       "normalized_sha256": "d1f523f95234fa79fcc2f1cedcf7fc5b90831ebc2fc7b83b17d9bc0a19c5f967",
@@ -452,10 +452,10 @@
       "size": 15842
     },
     "verify_ui.py": {
-      "normalized_sha256": "db23ff1267e708129bf271a8bbf31cd5c8ec2a630c54e722e7a6d31d7f1f04d5",
+      "normalized_sha256": "2effd768cc6b55e8d429ec679efd6f63242e4b5463c01249d0c24cdf58bfb65f",
       "role": "index",
-      "sha256": "db23ff1267e708129bf271a8bbf31cd5c8ec2a630c54e722e7a6d31d7f1f04d5",
-      "size": 28198
+      "sha256": "2effd768cc6b55e8d429ec679efd6f63242e4b5463c01249d0c24cdf58bfb65f",
+      "size": 28689
     },
     "使用说明.md": {
       "normalized_sha256": "cca388a2cb1ab9d70402db97ed2af4706a6447e2ff07826c2d091090a1c88ed8",
@@ -464,6 +464,6 @@
       "size": 3001
     }
   },
-  "updated_at": "2026-12-07T15:12:20Z",
+  "updated_at": "2026-12-08T06:28:24Z",
   "version": 1
 }
