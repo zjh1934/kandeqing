@@ -326,9 +326,9 @@
       "size": 3727
     },
     "docs/index.html": {
-      "normalized_sha256": "5561b31dfc99dadc3286695b2ef352790ac071740b7ea380860a4e4231074e67",
+      "normalized_sha256": "245d82c6051f8705dd1f7658a4b7269ba7edbbcc012b786d1d6912f4a4d45313",
       "role": "index",
-      "sha256": "5561b31dfc99dadc3286695b2ef352790ac071740b7ea380860a4e4231074e67",
+      "sha256": "245d82c6051f8705dd1f7658a4b7269ba7edbbcc012b786d1d6912f4a4d45313",
       "size": 22522
     },
     "docs/privacy.md": {
@@ -494,6 +494,6 @@
       "size": 3909
     }
   },
-  "updated_at": "2026-12-15T10:05:32Z",
+  "updated_at": "2026-12-15T10:07:59Z",
   "version": 1
 }
