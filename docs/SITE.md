@@ -70,21 +70,17 @@
 
 ## 六、权限引导口径
 
-- 第一次打开会索取「显示在其他应用上层」权限，**可拒绝、不强制**，拒绝后不影响其他功能。
-  这个权限的用途只写一个：显示引导面板，不读屏幕内容、不联网。
-- **系统设置页会隐藏第三方浮层**：Android 12 起 `HIDE_OVERLAY_WINDOWS` /
-  `SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS`（`hideNonSystemOverlayWindows`）会在
-  设置页与无障碍警告弹窗上隐藏非系统 overlay，是防诱导的安全设计。页面必须如实写，
-  **禁止承诺「设置页上一定有浮窗」**。
-- 因此引导分两层：服务已在跑 → 用 `TYPE_ACCESSIBILITY_OVERLAY` 可信层，能盖系统设置页；
-  首次开启服务没跑 → 应用内**带箭头的分步引导**兜底，参考 GKD 的 HyperOS 完整授权流程。
-- 分步引导按品牌给步骤与箭头：HyperOS/MIUI、EMUI/MagicOS、ColorOS、OriginOS/FuntouchOS、
-  One UI、Flyme、原生/其他，各有 `overlayPath` / `accessibilityPath` / `extraHint` 与 `steps()`；
-  每步一个直达按钮，返回自动推进，开好自动收起；引导层只在引导流程中存在，不跨应用常驻。
-- **必须讲清「不能替你点开关」**：两个权限都要求本人在系统页确认，产品只负责讲清入口并送过去。
-- 面板不抢焦点、不拦系统弹窗（`FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`）；
-  小米的「受限制的设置」是第 1 步，按钮直接跳那一页。
-- 厂商设置页的分级跳转参考 XXPermissions，按本工程构建方式落地，不引入运行时依赖；
+- **点一下直达**：应用内那条「无障碍权限」`ACTION_ACCESSIBILITY_SETTINGS` 直接跳系统页，
+  不弹窗、不索取额外权限、不新增中间界面或引导层。开关必须本人在系统页确认。
+- **前两版是负优化，已整体回滚**：先用悬浮窗权限做引导浮层，再用无障碍服务的
+  `TYPE_ACCESSIBILITY_OVERLAY` 可信层去「引导开启无障碍」——**循环论证**：服务没跑时
+  可信层没资格用，服务跑了又不需要引导开无障碍。加上 Android 12 起
+  `HIDE_OVERLAY_WINDOWS` / `SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS` 本就会在设置页
+  隐藏第三方浮层，整条路都不成立。对外页面禁止再写「分步引导 / 带箭头 / 可信层 / 引导面板」。
+- 各品牌开关藏在哪，写在[给长辈的图文说明](../使用说明.md)与[开发者文档](开发者.md)里，
+  `RomOs` 只保留 `overlayPath` / `accessibilityPath` / `extraHint` 三套静态文案供文档与排障用，
+  **不驱动任何运行时界面**。
+- 厂商设置页的分级跳转参考 XXPermissions，按本工程构建方式落地；
   文档里不再把语言选型或依赖数量写成架构原则或卖点。
 
 ## 七、维护规则

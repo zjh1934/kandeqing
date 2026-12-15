@@ -74,35 +74,6 @@ public class ComboService extends AccessibilityService
         }
     }
 
-    public static boolean addTrustedView(View v, WindowManager.LayoutParams lp) {
-        ComboService s = instance;
-        if (s == null) {
-            return false;
-        }
-        if (s.wm == null) {
-            s.wm = (WindowManager) s.getSystemService(WINDOW_SERVICE);
-        }
-        if (s.wm == null) {
-            return false;
-        }
-        try {
-            s.wm.addView(v, lp);
-            return true;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    public static void removeTrustedView(View v) {
-        ComboService s = instance;
-        if (s == null || s.wm == null) {
-            return;
-        }
-        try {
-            s.wm.removeViewImmediate(v);
-        } catch (Throwable t) {
-        }
-    }
 
     @Override
     protected void onServiceConnected() {

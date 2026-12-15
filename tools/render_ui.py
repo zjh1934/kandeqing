@@ -32,7 +32,6 @@ DANGER = 0xFFDC2626
 SUCCESS_SOFT = 0xFFE3F7EF
 DANGER_SOFT = 0xFFFDEBEC
 ON_ACCENT = 0xFFFFFFFF
-TRANSPARENT = 0x00000000
 
 TOKEN_EXPECT = {
     "BASE": BASE, "RAISED": RAISED, "ICON_BG": ICON_BG,
@@ -525,7 +524,7 @@ def page_more(name="ui_3929_more.png"):
     y += 44
     c.rect(20, y, 320, 56 * 3 + 2, RAISED, radius=20)
     yy = y
-    for i, lab in enumerate(["看得清 3.9.32 · 零网络权限",
+    for i, lab in enumerate(["看得清 3.9.33 · 零网络权限",
                              "本地处理 · 不联网 · 不上传"]):
         c.text(36, yy + 18, lab, 14, TEXT_2)
         yy += 56
@@ -884,206 +883,6 @@ def tidy_before_after(name="ui_3929_tidy_before_after.png"):
     return out
 
 
-GUIDE_CASES = [
-    ("小米 / 红米（HyperOS）",
-     "设置 → 更多设置 → 无障碍 → 已下载的服务 → 看得清 → 打开开关",
-     "若系统提示「受限制的设置」：手机管家 → 应用管理 → 看得清 → 右上角 ⋮ → 允许受限制的设置，再回来打开开关。"),
-    ("华为（EMUI / 鸿蒙）",
-     "设置 → 辅助功能 → 无障碍 → 看得清 → 打开开关",
-     "若开关打不开，先在「设置 → 应用和服务 → 应用管理 → 看得清」里允许自启动与后台活动。"),
-    ("OPPO / 一加（ColorOS）",
-     "设置 → 其他设置 → 无障碍 → 看得清 → 打开开关",
-     "ColorOS 上若找不到开关，可用设置页顶部搜索框搜「无障碍」。"),
-]
-
-
-def check_guide_text():
-    src = io.open(os.path.join(ROOT, "app/src/main/java/com/floating/combo/RomOs.java"),
-                  encoding="utf-8").read()
-    for _name, path, hint in GUIDE_CASES:
-        if path not in src or hint not in src:
-            raise SystemExit("预览文案与 RomOs.java 不一致：" + path[:24])
-
-
-def _lines(s, sp, width_dp):
-    f = F(sp)
-    line, out = "", []
-    for ch in s:
-        t = line + ch
-        if f.getlength(t) / S > width_dp and line:
-            out.append(line); line = ch
-        else:
-            line = t
-    if line: out.append(line)
-    return len(out)
-
-
-def wrap_dp(c, x, y, s, sp, color, width_dp, bold=False, line_dp=22):
-    f = F(sp)
-    line, lines = "", []
-    for ch in s:
-        t = line + ch
-        if f.getlength(t) / S > width_dp and line:
-            lines.append(line); line = ch
-        else:
-            line = t
-    if line: lines.append(line)
-    for i, l in enumerate(lines):
-        c.text(x, y + i * line_dp, l, sp, color, bold=bold)
-    return len(lines) * line_dp
-
-
-def draw_arrow(d, x, y, size, dir_, col, S_=S):
-    """画指向「点哪里」的箭头 + 目标圈。"""
-    u = lambda v: int(round(v * S_))
-    if dir_ == 1:      # 右上
-        a, b = (x + size * 0.18, y + size * 0.82), (x + size * 0.78, y + size * 0.20)
-    elif dir_ == 2:    # 右
-        a, b = (x + size * 0.16, y + size * 0.50), (x + size * 0.80, y + size * 0.50)
-    else:              # 下
-        a, b = (x + size * 0.50, y + size * 0.16), (x + size * 0.50, y + size * 0.80)
-    ax, ay, bx, by = u(a[0]), u(a[1]), u(b[0]), u(b[1])
-    d.line([ax, ay, bx, by], fill=rgb(col), width=max(1, u(2)))
-    import math
-    ang = math.atan2(by - ay, bx - ax)
-    k = u(11)
-    for da in (-0.45, 0.45):
-        d.line([bx, by, bx - k * math.cos(ang + da), by - k * math.sin(ang + da)],
-               fill=rgb(col), width=max(1, u(2)))
-    r = u(11)
-    d.ellipse([bx - r, by - r, bx + r, by + r], outline=rgb(SUCCESS), width=max(1, u(2)))
-
-
-def guide_v2(name="ui_3932_guide_steps.png"):
-    """3.9.32 改前/改后：系统页隐藏浮层 vs 应用内分步箭头引导 + 可信层浮层。"""
-    check_guide_text()
-    cw, H = 360, 820
-    im = Image.new("RGB", (dp(cw * 3), dp(H)), rgb(BASE))
-    d = ImageDraw.Draw(im)
-    for i in range(3):
-        c = Canvas(cw, H)
-        c.rect(0, 0, cw, H, BASE)
-        x0 = i * cw
-        if i == 0:
-            # 改前：系统设置页，第三方浮层被隐藏
-            c.text(20, 24, "改前 · 3.9.31", 17, TEXT, bold=True)
-            c.text(20, 52, "设置 → 无障碍", 20, TEXT, bold=True)
-            for j, lab in enumerate(["已下载的服务", "看得清", "无障碍按钮"]):
-                c.rect(20, 92 + j * 64, 320, 56, RAISED, radius=14)
-                c.text(36, 110 + j * 64, lab, 15, TEXT)
-            c.rect(16, 300, 328, 190, TRACK, radius=20)
-            c.text(34, 320, "开启无障碍权限", 18, TEXT_2, bold=True)
-            c.text(34, 352, "（应用悬浮层）", 13, TEXT_3)
-            c.text(34, 400, "被系统隐藏 · 看不见", 16, DANGER, bold=True)
-            c.text(34, 440, "HIDE_OVERLAY_WINDOWS", 12, TEXT_3)
-            c.line(36, 470, 324, 470, DANGER, 2)
-            c.text(20, 700, "面板在 App 内/其他应用上却常驻", 13, TEXT_2)
-            c.text(20, 726, "最关键这一页反而没有", 13, DANGER, bold=True)
-        elif i == 1:
-            # 改后：应用内分步箭头引导
-            c.text(20, 24, "改后 · 应用内引导", 17, TEXT, bold=True)
-            c.text(20, 52, "小米 / 红米（HyperOS）", 13, ACCENT, bold=True)
-            c.rect(16, 84, 328, 540, RAISED, radius=20, outline=DIVIDER, width=1)
-            c.text(34, 104, "按这几步开启", 19, TEXT, bold=True)
-            c.text(34, 138, "第 1 / 3 步 · 箭头指向要点的位置", 12, TEXT_2)
-            steps = [
-                ("先解锁「受限制的设置」", "右上角「更多」→ 允许受限制的设置", 1),
-                ("回到无障碍，点「已下载的服务」", "列表里找「看得清」", 0),
-                ("把开关打开", "绿球保持「开」，白球出现就成功了", 2),
-            ]
-            yy = 174
-            for k, (t1, t2, arr) in enumerate(steps):
-                if k == 0:
-                    c.rect(26, yy, 308, 108, ACCENT_SOFT, radius=12)
-                c.circle(48, yy + 40, 13, ACCENT if k == 0 else ICON_BG)
-                c.text(48, yy + 40, str(k + 1), 13,
-                       ON_ACCENT if k == 0 else TEXT_3, bold=True, anchor="mm")
-                c.text(70, yy + 18, t1, 15, TEXT, bold=True)
-                c.text(70, yy + 48, t2, 12, TEXT_2)
-                draw_arrow(c.d, 272, yy + 28, 46, arr, ACCENT)
-                yy += 118
-            c.rect(34, 544, 190, 46, ACCENT, radius=14)
-            c.text(129, 567, "去第 1 步", 15, ON_ACCENT, bold=True, anchor="mm")
-            c.rect(234, 544, 94, 46, ICON_BG, radius=14)
-            c.text(281, 567, "收起", 14, TEXT_2, anchor="mm")
-            c.text(20, 660, "每步一个按钮直达那一页", 13, TEXT_2)
-            c.text(20, 686, "从设置页返回自动推进下一步", 13, TEXT_2)
-            c.text(20, 726, "只在引导流程中存在", 13, SUCCESS, bold=True)
-        else:
-            # 改后：服务已跑，可信层盖在设置页上
-            c.text(20, 24, "改后 · 设置页可信层", 17, TEXT, bold=True)
-            c.text(20, 52, "无障碍", 20, TEXT, bold=True)
-            for j, lab in enumerate(["已下载的服务", "看得清", "放大功能"]):
-                c.rect(20, 92 + j * 64, 320, 56, RAISED, radius=14)
-                c.text(36, 110 + j * 64, lab, 15, TEXT_2)
-            c.rect(16, 300, 328, 172, RAISED, radius=20, outline=DIVIDER, width=1)
-            c.text(34, 316, "小米 / 红米（HyperOS）", 12, ACCENT, bold=True)
-            c.text(34, 342, "先解锁「受限制的设置」", 17, TEXT, bold=True)
-            c.text(34, 374, "右上角「更多」→ 允许受限制的设置", 13, TEXT_2)
-            draw_arrow(c.d, 272, 336, 56, 1, ACCENT)
-            c.rect(34, 412, 190, 44, ACCENT, radius=14)
-            c.text(129, 434, "去这一步", 15, ON_ACCENT, bold=True, anchor="mm")
-            c.rect(234, 412, 94, 44, ICON_BG, radius=14)
-            c.text(281, 434, "收起", 14, TEXT_2, anchor="mm")
-            c.text(20, 520, "TYPE_ACCESSIBILITY_OVERLAY", 12, ACCENT, bold=True)
-            c.text(20, 544, "系统信任的窗口，不被隐藏", 13, TEXT_2)
-            c.text(20, 700, "服务已在跑的机型才用这一层", 13, TEXT_2)
-            c.text(20, 726, "首次开启靠左边的应用内引导", 13, SUCCESS, bold=True)
-        im.paste(c.im.crop((0, 0, dp(cw), dp(H))), (dp(x0), 0))
-        d.text((dp(x0 + 20), dp(H - 44)), ["改前：关键页没有", "改后：箭头分步引导", "改后：可信层浮在设置页"][i],
-               font=F(13), fill=rgb(TEXT_2))
-    out = os.path.join(OUT, name)
-    im.save(out)
-    return out
-
-
-def guide_panels(name="ui_3931_guide_panels.png"):
-    """3.9.31：三个品牌的悬浮引导面板，画在系统设置页上方，逐张人眼看。"""
-    check_guide_text()
-    col_w, H = 360, 760
-    im = Image.new("RGB", (dp(col_w * 3), dp(H)), rgb(BASE))
-    d = ImageDraw.Draw(im)
-    for i, (brand, path, hint) in enumerate(GUIDE_CASES):
-        x0 = i * col_w
-        c = Canvas(col_w, H)
-        # 底层：一个示意的系统设置页（灰白列表）
-        c.rect(0, 0, col_w, H, BASE)
-        c.text(20, 24, "无障碍", 20, TEXT, bold=True)
-        c.rect(20, 66, 320, 56, RAISED, radius=14)
-        c.text(36, 84, "已下载的服务", 15, TEXT)
-        c.rect(20, 132, 320, 56, RAISED, radius=14)
-        c.text(36, 150, "看得清", 15, TEXT_2)
-        c.rect(20, 198, 320, 56, RAISED, radius=14)
-        c.text(36, 216, "放大功能", 15, TEXT_2)
-        # 悬浮引导面板：顶部、留左右边距、不抢焦点
-        y = 300
-        shown_hint = hint.replace("⋮", "更多")
-        n_path = _lines(path, 16, 292)
-        n_hint = _lines(shown_hint, 13, 292)
-        content = 18 + 30 + n_path * 25 + 8 + n_hint * 20 + 14 + 44 + 18
-        h = content
-        c.rect(16, y, 328, h, RAISED, radius=20, outline=DIVIDER, width=1)
-        c.text(34, y + 18, "开启无障碍权限", 19, TEXT, bold=True)
-        c.text(34, y + 48, brand, 12, ACCENT, bold=True)
-        yy = y + 76
-        yy += wrap_dp(c, 34, yy, path, 16, TEXT, 292, bold=True, line_dp=25)
-        yy += 8
-        yy += wrap_dp(c, 34, yy, shown_hint, 13, TEXT_2, 292, line_dp=20)
-        by = yy + 14
-        c.rect(34, by, 190, 44, ACCENT, radius=14)
-        c.text(129, by + 22, "去开启", 15, ON_ACCENT, bold=True, anchor="mm")
-        c.rect(234, by, 94, 44, ICON_BG, radius=14)
-        c.text(281, by + 22, "收起", 14, TEXT_2, anchor="mm")
-        im.paste(c.im.crop((0, 0, dp(col_w), dp(H))), (dp(x0), 0))
-        d.text((dp(x0 + 20), dp(H - 52)), "面板浮在系统设置页上方", font=F(13),
-               fill=rgb(TEXT_2))
-        d.text((dp(x0 + 20), dp(H - 28)), "不抢焦点 · 不拦系统弹窗 · 开好自动收起",
-               font=F(12), fill=rgb(TEXT_3))
-    out = os.path.join(OUT, name)
-    im.save(out)
-    return out
-
-
 def fab_align_before_after(name="ui_3930_fab_align.png"):
     """3.9.30：右下角总开关与胶囊导航的对齐 / 尺寸，改前改后一眼看清。"""
     W, H = dp(360 * 2 + 40), dp(360)
@@ -1206,7 +1005,7 @@ def main():
     paths = [page_read(), page_zoom(), page_ball(), page_more(),
              fab_states(), sheet(), sheet("ui_3929_sheet_drag.png", True),
              swipe(), before_after(), zoom_before_after(),
-             tidy_before_after(), fab_align_before_after(), guide_panels(), guide_v2()]
+             tidy_before_after(), fab_align_before_after()]
 
     # 深色主题：同样四个页面各画一遍，防止只顾浅色把深色画崩
     set_palette(True)

@@ -14,6 +14,40 @@
 
 ---
 
+## 3.9.33 · 回滚引导工程，回到点一下直达（versionCode 63）
+
+> 用户一句话点破：3.9.31 / 3.9.32 是负优化。应用内点一下本来就能直接到系统无障碍页，
+> 再造一层引导界面毫无意义；更可笑的是**用无障碍权限去引导开启无障碍**——服务没跑时
+> 可信层没资格用，服务跑了又不需要引导开无障碍，循环论证。整体回滚。
+
+**删掉的**
+- 四个引导类：`GuidePanel`（浮层）、`GuideSteps`（分步界面）、`ArrowView`（箭头）、
+  `PermissionGate`（首次弹窗索取悬浮窗权限）
+- `ComboService.addTrustedView/removeTrustedView`（为引导开的可信层通道）
+- `PermissionIntents` 的 `canDrawOverlays` / `overlayIntents` / `manageOverlay` /
+  `accessibilityEnabled` / `gotoRestrictedSettings` / `gotoBrandPermissionPage`
+- `RomOs` 的 `Step` / `steps()` / `ARROW_*` 分步结构
+- `MainActivity` 里 `GuideSteps.open/onReturn/close`、`GuidePanel.hide` 与索取弹窗
+- 两张负优化预览图 `ui_3931_guide_panels.png` / `ui_3932_guide_steps.png` 及渲染函数
+
+**留下的**：`RomOs` 的 `overlayPath` / `accessibilityPath` / `extraHint` 三套静态文案
+（只供文档与排障，不驱动任何运行时界面）；`PermissionIntents` 的分级跳转与可解析性预检；
+点「无障碍权限」→ `ACTION_ACCESSIBILITY_SETTINGS` 一下直达，**不弹窗、不索取额外权限、
+不新增中间界面**。各品牌开关藏在哪，写在[给长辈的图文说明](使用说明.md)里，看一眼再过去。
+
+**口径全部改回**：中英 README、落地页、长辈说明、站点契约、开发者文档、推广素材不再写
+「分步引导 / 带箭头 / 可信层 / 引导面板」，并如实写明这次为什么回滚；
+`docs/SITE.md` 把「不许用权限引导开同一个权限」写成红线。
+
+**防复活**：`verify_perm.py` 重写成反负优化门禁，断言四个类已删净、MainActivity 直达、
+服务里无可信层通道、不索取悬浮窗权限、对外口径不再吹引导层，含反向注入。
+AOCI 认知卷删 4 个 Entry、S 字段与 AGENTS 红线改写，受管文件 84 → 80。
+11 套自检三轮全绿，CI 真编译通过。
+
+固定签名与上一版一致，**可直接覆盖安装**。
+
+---
+
 ## 3.9.32 · 引导重做：设置页用可信层，首次用带箭头的分步引导（versionCode 62）
 
 > 3.9.31 真机上「最关键的系统设置页显示不出引导面板」，反而浮在 App 内/其他应用上。

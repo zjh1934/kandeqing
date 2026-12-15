@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""权限引导静态门禁：悬浮窗索取、悬浮面板、ROM 分级跳转、文档口径。
+"""权限引导门禁（3.9.33 反负优化版）：点一下直达，不许再造中间层。
 
-不联网、不编译。两遍全绿才算过；含反向注入自测。
+3.9.31 用悬浮窗权限引导开无障碍、3.9.32 用无障碍权限引导开无障碍，
+两次都是循环论证，已整体回滚。这里把「不许复活」写成断言。
+两遍全绿才算过；含反向注入自测。
 """
 import io
 import os
@@ -24,110 +26,90 @@ def rd(p):
     return io.open(os.path.join(ROOT, p), encoding="utf-8").read()
 
 
+def exists(p):
+    return os.path.exists(os.path.join(ROOT, p))
+
+
 J = "app/src/main/java/com/floating/combo/"
+DEAD = ["GuidePanel.java", "GuideSteps.java", "ArrowView.java",
+        "PermissionGate.java"]
 
 
-def core_checks(rom, pi, panel, gate, main, steps, arrow, service):
+def checks(main, pi, rom, serv, dev):
     bad = []
-    if "Settings.canDrawOverlays" not in pi:
-        bad.append("没用官方 API 检测悬浮窗权限")
-    if "ACTION_MANAGE_OVERLAY_PERMISSION" not in pi:
-        bad.append("缺标准授权页 Intent")
+    for f in DEAD:
+        if exists(J + f):
+            bad.append("负优化类仍在：" + f)
+    for k in ["GuideSteps", "GuidePanel", "PermissionGate", "ArrowView"]:
+        if k in main:
+            bad.append("MainActivity 仍引用 " + k)
+    if "PermissionIntents.gotoAccessibility(this)" not in main:
+        bad.append("点无障碍不是直达系统页")
+    if "addTrustedView" in serv or "removeTrustedView" in serv:
+        bad.append("服务里还有为引导开的可信层通道")
+    for k in ["gotoRestrictedSettings", "gotoBrandPermissionPage",
+              "canDrawOverlays", "overlayIntents", "accessibilityEnabled"]:
+        if k in pi:
+            bad.append("PermissionIntents 还留着引导期方法 " + k)
     if "ACTION_ACCESSIBILITY_SETTINGS" not in pi:
         bad.append("缺无障碍设置页 Intent")
     if "queryIntentActivities" not in pi or "MATCH_DEFAULT_ONLY" not in pi:
         bad.append("跳转前没做可解析性检查")
-    if pi.count("startActivity") < 1 or "catch (Throwable" not in pi:
+    if "catch (Throwable" not in pi:
         bad.append("分级跳转缺防崩兜底")
-    if "TYPE_ACCESSIBILITY_OVERLAY" not in panel or "TYPE_APPLICATION_OVERLAY" not in panel:
-        bad.append("悬浮面板没分可信层/应用层两种窗口类型")
-    if "ComboService.addTrustedView" not in panel or "addTrustedView" not in service:
-        bad.append("服务已运行时没用无障碍可信层覆盖系统设置页")
-    if "FLAG_NOT_FOCUSABLE" not in panel or "FLAG_NOT_TOUCH_MODAL" not in panel:
-        bad.append("悬浮面板会抢焦点或挡系统弹窗")
-    if "removeViewImmediate" not in panel or "shown = null" not in panel:
-        bad.append("悬浮面板收起不幂等")
-    if "ArrowView" not in panel or "ArrowView" not in steps:
-        bad.append("引导没有箭头示意图")
-    if "RomOs.steps()" not in steps or "ACT_RESTRICTED" not in steps:
-        bad.append("分步引导没按品牌拆步")
-    if "getWindow().getDecorView()" not in steps:
-        bad.append("分步引导不是应用内视图，会跨应用常驻")
-    if "GuidePanel.show(act, s)" not in steps or "GuidePanel.hide" not in steps:
-        bad.append("分步引导没管好浮层的显示与收起")
-    if "onDraw" not in arrow or "drawLine" not in arrow or "drawCircle" not in arrow:
-        bad.append("箭头不是代码自绘")
-    for k in ["XIAOMI", "HUAWEI", "OPPO", "VIVO", "SAMSUNG", "MEIZU",
-              "HONOR", "COMMON"]:
-        if (k + " = ") not in rom and ("case " + k) not in rom:
-            bad.append("ROM 适配缺 " + k)
-    for k in ["overlayPath", "accessibilityPath", "extraHint"]:
-        if k + "()" not in rom:
-            bad.append("ROM 缺 " + k + " 文案")
-    if "setPositiveButton(\"去授权\"" not in gate or "以后再说" not in gate:
-        bad.append("弹窗必须可拒绝，不强制")
-    if "PermissionGate.requestIfNeeded(this)" not in main:
-        bad.append("打开时没索取悬浮窗权限")
-    if "GuideSteps.open(this)" not in main:
-        bad.append("开无障碍时没打开分步箭头引导")
-    if "GuideSteps.onReturn(this)" not in main:
-        bad.append("从设置页返回没推进引导")
-    if "GuideSteps.close()" not in main or "GuidePanel.hide(this)" not in main:
-        bad.append("退出时没收起引导与浮层")
+    for k in ["overlayPath", "accessibilityPath", "extraHint", "which()"]:
+        if k not in rom:
+            bad.append("RomOs 缺 " + k)
+    if "Step" in rom or "ARROW_" in rom or "steps()" in rom:
+        bad.append("RomOs 还留着分步引导结构")
+    for k in ["点一下直达", "循环", "负优化", "HIDE_OVERLAY_WINDOWS"]:
+        if k not in dev:
+            bad.append("开发者文档没写清 " + k)
     return bad
 
 
-@case("权限引导：官方 API、分级跳转、可信层、分步箭头、ROM 适配、弹窗可拒绝")
+@case("负优化已回滚：四个引导类删净、MainActivity 直达、无可信层通道")
 def c_core():
-    args = [rd(J + n) for n in
-            ["RomOs.java", "PermissionIntents.java", "GuidePanel.java",
-             "PermissionGate.java", "MainActivity.java", "GuideSteps.java",
-             "ArrowView.java", "ComboService.java"]]
-    bad = core_checks(*args)
+    args = [rd(J + n) for n in ["MainActivity.java", "PermissionIntents.java",
+                                "RomOs.java", "ComboService.java"]]
+    args.append(rd("docs/开发者.md"))
+    bad = checks(*args)
     return not bad, bad
 
 
-@case("系统设置页隐藏第三方浮层的机制已写进文档，且不吹万能")
-def c_system_limit():
+@case("不再索取悬浮窗权限；Manifest 仍无 INTERNET")
+def c_perm():
     bad = []
-    dev = rd("docs/开发者.md")
-    site = rd("docs/SITE.md")
-    for k in ["HIDE_OVERLAY_WINDOWS", "SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS",
-              "TYPE_ACCESSIBILITY_OVERLAY", "hideNonSystemOverlayWindows"]:
-        if k not in dev:
-            bad.append("开发者文档缺 " + k)
-    if "系统设置页会隐藏" not in site and "隐藏" not in site:
-        bad.append("站点契约没写系统隐藏机制")
-    if "不能替你点开关" not in site:
-        bad.append("站点契约缺不能替你点开关")
-    r = rd("README.md")
-    if "箭头" not in r:
-        bad.append("README 没讲箭头分步引导")
-    return not bad, bad
-
-
-@case("只读引导流程期间存在：不跨应用常驻、回到 App 自动推进或收起")
-def c_lifecycle():
-    st, m = rd(J + "GuideSteps.java"), rd(J + "MainActivity.java")
-    bad = []
-    if "static GuideSteps shown" not in st or "close()" not in st:
-        bad.append("引导层没有单例生命周期")
-    if "onReturn" not in st or "accessibilityEnabled" not in st:
-        bad.append("从设置页返回没检测服务状态")
-    if "GuideSteps.isOpen()" not in m:
-        bad.append("MainActivity 没判断引导是否打开")
-    return not bad, bad
-
-
-@case("Manifest 仍有 SYSTEM_ALERT_WINDOW，且没有 INTERNET")
-def c_manifest():
     m = rd("app/src/main/AndroidManifest.xml")
-    ok = "android.permission.SYSTEM_ALERT_WINDOW" in m \
-         and "android.permission.INTERNET" not in m
-    return ok, []
+    if "android.permission.INTERNET" in m:
+        bad.append("Manifest 竟有 INTERNET 权限")
+    gate = rd(J + "PermissionGate.java") if exists(J + "PermissionGate.java") else ""
+    if "setPositiveButton" in gate:
+        bad.append("还在弹窗索取悬浮窗权限")
+    if exists("docs/preview/ui_3931_guide_panels.png") \
+            or exists("docs/preview/ui_3932_guide_steps.png"):
+        bad.append("负优化预览图没删")
+    return not bad, bad
 
 
-@case("文档口径不再把纯 Java / 零依赖当架构原则或卖点")
+@case("对外页面口径：点一下直达，不承诺设置页浮层，不再用无障碍引导开无障碍")
+def c_pages():
+    bad = []
+    for p in ["README.md", "docs/index.html", "使用说明.md"]:
+        s = rd(p)
+        for k in ["分步引导", "带箭头", "可信层", "引导面板"]:
+            if k in s:
+                bad.append(p + " 仍写 " + k)
+    r = rd("README.md")
+    if "点一下" not in r and "点「无障碍权限」" not in r:
+        bad.append("README 没写点一下直达")
+    site = rd("docs/SITE.md")
+    if "循环" not in site or "负优化" not in site:
+        bad.append("站点契约没写这次的教训")
+    return not bad, bad
+
+
+@case("文档口径不再把语言选型或依赖数量写成架构原则或卖点")
 def c_wording():
     bad = []
     for p in ["CONTRIBUTING.md", "docs/开发者.md", "docs/推广素材.md",
@@ -136,24 +118,6 @@ def c_wording():
         for k in ["纯 Java", "纯java", "无第三方运行时依赖", "零依赖"]:
             if k in s:
                 bad.append(p + " 仍有 " + k)
-    if "XXPermissions" not in rd("docs/开发者.md"):
-        bad.append("开发者文档没写参考实现")
-    return not bad, bad
-
-
-@case("对外页面已讲清悬浮窗权限与品牌化引导")
-def c_pages():
-    bad = []
-    r = rd("README.md")
-    for k in ["悬浮窗权限", "引导", "品牌", "显示在其他应用上层"]:
-        if k not in r:
-            bad.append("README 缺 " + k)
-    h = rd("docs/index.html")
-    for k in ["悬浮窗权限", "引导"]:
-        if k not in h:
-            bad.append("落地页缺 " + k)
-    if "悬浮窗权限" not in rd("使用说明.md"):
-        bad.append("长辈说明缺悬浮窗权限")
     return not bad, bad
 
 
@@ -162,26 +126,28 @@ def c_version():
     g = rd("app/build.gradle")
     a = rd("verify_all.py")
     bad = []
-    if 'versionName "3.9.32"' not in g or "versionCode 62" not in g:
-        bad.append("版本号没升到 3.9.32 / 62")
+    if 'versionName "3.9.33"' not in g or "versionCode 63" not in g:
+        bad.append("版本号没升到 3.9.33 / 63")
     if "verify_perm.py" not in a:
-        bad.append("verify_all 未纳入权限引导门禁")
+        bad.append("verify_all 未纳入权限门禁")
     return not bad, bad
 
 
-@case("反向注入：去掉防崩检查或塞回纯 Java 口径，都必须被拦下")
+@case("反向注入：把 GuideSteps.open 塞回去必须被拦下")
 def c_injection():
-    pi = rd(J + "PermissionIntents.java")
-    dev = rd("docs/开发者.md")
+    m = rd(J + "MainActivity.java")
     bad = []
-    if core_checks(rd(J + "RomOs.java"),
-                   pi.replace("queryIntentActivities", "neverResolve", 1),
-                   rd(J + "GuidePanel.java"), rd(J + "PermissionGate.java"),
-                   rd(J + "MainActivity.java"), rd(J + "GuideSteps.java"),
-                   rd(J + "ArrowView.java"), rd(J + "ComboService.java")) == []:
+    args = [m.replace("    private void openAccSettings() {",
+                      "    private void openAccSettings() {\n        GuideSteps.open(this);", 1),
+            rd(J + "PermissionIntents.java"), rd(J + "RomOs.java"),
+            rd(J + "ComboService.java"), rd("docs/开发者.md")]
+    if checks(*args) == []:
+        bad.append("塞回中间引导层却没拦住")
+    pi = rd(J + "PermissionIntents.java")
+    args[0] = m
+    args[1] = pi.replace("queryIntentActivities", "neverResolve", 1)
+    if checks(*args) == []:
         bad.append("去掉可解析性检查却没拦住")
-    if "纯 Java" not in dev + "纯 Java":
-        bad.append("注入逻辑异常")
     return not bad, bad
 
 
@@ -197,11 +163,11 @@ def run_once():
 def main():
     total = 0
     for i in range(2):
-        print("===== 第 %d 遍权限引导门禁 =====" % (i + 1))
+        print("===== 第 %d 遍权限门禁 =====" % (i + 1))
         total += run_once()
     if total:
-        raise SystemExit("权限引导门禁失败 %d 项" % total)
-    print("权限引导静态自检通过 ✅（真机适配仍需实机验证）")
+        raise SystemExit("权限门禁失败 %d 项" % total)
+    print("权限门禁通过 ✅（真机开启仍只能本人确认）")
 
 
 if __name__ == "__main__":

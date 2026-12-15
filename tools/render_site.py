@@ -139,7 +139,7 @@ class Page:
         gap, pad = 16, 24
         cw = (w - 2 * pad - gap * (cols - 1)) / cols
         vals = [("46", "个历史版本"), ("10", "套自检"), ("0", "个联网权限"),
-                ("84", "个受管文件"), ("MIT", "开源许可")]
+                ("80", "个受管文件"), ("MIT", "开源许可")]
         for i, (v, lab) in enumerate(vals):
             x = pad + i * (cw + gap)
             self.rect(x, y, cw, 96, self.CARD, radius=20, outline=self.LINE)
@@ -159,7 +159,7 @@ def desktop(dark=False, name="site_desktop.png"):
     p = Page(1440, 1000, dark)
     p.nav(1440)
     # facts
-    facts = "版本 3.9.32   ·   MIT   ·   Android 7.0+   ·   零网络权限   ·   CI 真编译通过"
+    facts = "版本 3.9.33   ·   MIT   ·   Android 7.0+   ·   零网络权限   ·   CI 真编译通过"
     p.t(80, 124, facts, 14, p.INK3)
     p.t(80, 172, "字太小？按住放大。", 56, p.INK, True)
     p.t(80, 244, "不想看？点一下，", 56, p.INK, True)
@@ -179,7 +179,7 @@ def desktop(dark=False, name="site_desktop.png"):
 def mobile(name="site_mobile.png"):
     p = Page(390, 844, False)
     p.nav(390, compact=True)
-    p.t(20, 96, "版本 3.9.32 · MIT · Android 7.0+", 12, p.INK3)
+    p.t(20, 96, "版本 3.9.33 · MIT · Android 7.0+", 12, p.INK3)
     p.t(20, 136, "字太小？", 32, p.INK, True)
     p.t(20, 178, "按住放大。", 32, p.ACC, True)
     p.t(20, 228, "不想看？点一下，", 32, p.INK, True)
@@ -227,7 +227,7 @@ def before_after(name="site_before_after.png"):
     T(810, 40, "重做后（新稿）", 20, (18, 22, 28), True)
     T(810, 78, "九段骨架 · 一个主 CTA · 零外部资源", 13, (107, 118, 134))
     d.line((770, 108, W, 108), fill=(227, 232, 240))
-    T(810, 140, "版本 3.9.32 · MIT · Android 7.0+ · 零网络权限", 12, (107, 118, 134))
+    T(810, 140, "版本 3.9.33 · MIT · Android 7.0+ · 零网络权限", 12, (107, 118, 134))
     T(810, 186, "字太小？按住放大。", 30, (18, 22, 28), True)
     T(810, 228, "不想看？点一下，", 30, (18, 22, 28), True)
     T(810, 270, "念给你听。", 30, (47, 91, 234), True)
@@ -251,7 +251,7 @@ def before_after(name="site_before_after.png"):
     T(1418, 516, "复制完点它", 12, (30, 138, 104), True, "ma")
     # proof strip
     for i, (v, lab) in enumerate([("46", "历史版本"), ("10", "套自检"), ("0", "联网权限"),
-                                  ("84", "受管文件"), ("MIT", "许可")]):
+                                  ("80", "受管文件"), ("MIT", "许可")]):
         x = 810 + i * 138
         d.rounded_rectangle((x, 600, x + 126, 686), radius=16, fill=(255, 255, 255),
                             outline=(227, 232, 240))
