@@ -410,10 +410,10 @@ def c_about_version():
             and "3.9.26 · 零网络权限" not in m, []
 
 
-@case("版本 3.9.30 / versionCode 60")
+@case("版本 3.9.31 / versionCode 61")
 def c_ver():
     g = io.open(os.path.join(ROOT,"app","build.gradle"),encoding="utf-8").read()
-    return ("versionCode 60" in g and 'versionName "3.9.30"' in g), ""
+    return ("versionCode 61" in g and 'versionName "3.9.31"' in g), ""
 
 @case("对齐 FluxDown：只在状态卡留一个图标 / 无重复图标 / 胶囊导航 / 分组卡片")
 def c_fluxdown():

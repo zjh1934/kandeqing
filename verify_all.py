@@ -13,6 +13,7 @@
   verify_ui.py       —— 3.9.25 FluxDown 风格 UI 重做 / 开关胶囊 / 配色 / 拼音命名
   verify_aoci.py     —— 认知资产 / Entry 覆盖 / SHA-256 Baseline 漂移 / 不进 APK
   verify_pages.py    —— 对外页面是否符合 docs/SITE.md 的站点契约（含反向注入）
+  verify_perm.py     —— 悬浮窗索取 / 悬浮引导面板 / ROM 分级跳转 / 文档口径
 
 跑三遍，全绿才准提交。
 
@@ -30,7 +31,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SUITES = ["verify_structure.py", "verify_textlayout.py",
           "verify_grabber.py", "verify_speak.py", "verify_calls.py",
           "verify_ball.py", "verify_clipboard.py", "verify_ui.py",
-          "verify_aoci.py", "verify_pages.py"]
+          "verify_aoci.py", "verify_pages.py", "verify_perm.py"]
 PASSES = 3
 
 def main():

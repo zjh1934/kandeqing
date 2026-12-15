@@ -68,7 +68,19 @@
 - 可访问性：跳过导航、可见焦点、`prefers-color-scheme` / `prefers-reduced-motion` / `prefers-contrast`、语义标签、所有图有替代文本
 - 给低视力人群做的工具，页面自己得先能读：正文对比度 ≥ 7:1，正文字号不小于 16px
 
-## 六、维护规则
+## 六、权限引导口径
+
+- 第一次打开会索取「显示在其他应用上层」权限，**可拒绝、不强制**，拒绝后不影响其他功能。
+- 这个权限的用途只写一个：在系统设置页上方显示引导面板，不读屏幕内容、不联网。
+- 面板按品牌给路径：HyperOS/MIUI、EMUI/MagicOS、ColorOS、OriginOS/FuntouchOS、
+  One UI、Flyme、原生/其他，各有 `overlayPath` / `accessibilityPath` / `extraHint`。
+- **必须讲清「不能替你点开关」**：两个权限都要求本人在系统页确认，产品只负责讲清入口并送过去。
+- 面板不抢焦点、不拦系统弹窗（`FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`），
+  开好权限回到 App 自动收起；小米的「受限制的设置」要在文案里给解锁步骤。
+- 厂商设置页的分级跳转参考 XXPermissions，按本工程构建方式落地，不引入运行时依赖；
+  文档里不再把语言选型或依赖数量写成架构原则或卖点。
+
+## 七、维护规则
 
 - 发新版只改 `app/build.gradle` 的版本号 + `docs/repo-meta.json`；`verify_pages.py` 会点名没跟上的页面
 - 新增对外页面必须先在这份契约的清单里登记，否则门禁不认

@@ -11,7 +11,7 @@
 
 ## 收尾核对
 
-- [ ] `python3 verify_all.py` 三轮全绿（10 套）
+- [ ] `python3 verify_all.py` 三轮全绿（11 套）
 - [ ] 改了受管源码：`python3 tools/aoci_sync.py --refresh` 已跑
 - [ ] 改了对外页面：读过 [站点契约](docs/SITE.md)，`verify_pages.py` 通过
 - [ ] 定稿前用代码把改动画出来看过，不合适的地方已改

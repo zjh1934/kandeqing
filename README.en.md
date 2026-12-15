@@ -1,6 +1,6 @@
 # KanDeQing (看得清)
 
-**Version 3.9.30** · [CI build passing](https://github.com/zjh1934/kandeqing/actions/workflows/build-apk.yml) · [MIT](LICENSE) · Android 7.0+ · **no INTERNET permission**
+**Version 3.9.31** · [CI build passing](https://github.com/zjh1934/kandeqing/actions/workflows/build-apk.yml) · [MIT](LICENSE) · Android 7.0+ · **no INTERNET permission**
 
 An Android assistive tool for people who struggle with small text. **Two independent floating balls**: hold the white ball to magnify the screen, tap once to have on-screen text read aloud, and tap the green ball to hear whatever you just copied.
 
@@ -12,9 +12,12 @@ Text comes from Android's official accessibility tree and is handed to the syste
 
 ## Quickstart in three steps
 
-1. **Install** — download `kandeqing-latest.apk` and open it. Allow "unknown sources" once if asked.
+1. **Install, grant the overlay permission once** — download `kandeqing-latest.apk`, install, then open the app.
+   A dialog asks for "Display over other apps"; tap **Grant** and enable it. The permission is used only for the guide panel below.
    → The app appears in your launcher and a green ball marked **On** sits at the bottom right.
-2. **Enable accessibility once** — open the app, tap the single accessibility row, and switch KanDeQing on in system settings.
+2. **Enable accessibility once** — tap the single accessibility row. Once you are in system settings the app goes to the background,
+   so a small panel stays on top with **brand-specific steps** (Xiaomi / Huawei·Honor / OPPO·OnePlus / vivo·iQOO / Samsung / AOSP).
+   Follow it; the panel dismisses itself when you return.
    → The green ball stays **On** and the white ball appears. You only do this once.
 3. **Remember three sentences** — hold the white ball to magnify; tap a word to hear it; after copying, tap the green ball.
    → The red/green ball at the bottom right is the master switch: green **On**, red **Off**, one tap to toggle.
@@ -35,12 +38,14 @@ The three actions never fight each other. Both balls can be dragged anywhere ind
 
 - **No text inside images** — accessibility tree only, no OCR. This is a deliberate trade-off, not a pending bug.
 - **Not on any app store** — download only from this repository. Fixed signing key, so upgrades install over the top.
+- **Cannot flip the switches for you** — both permissions must be confirmed by you in system settings; the app explains the path and takes you there.
 - **Clipboard auto-read is best-effort** — since Android 10 the system restricts background clipboard access. **Tapping the green ball after copying is the reliable path.** Android 13 may show its own "clipboard accessed" toast.
 - **Not for** full-page image recognition, cloud voices, or cross-device sync.
 
 ## Privacy
 
 No `INTERNET` permission. Text read from the screen is never written to a file, database, log, or network request; diagnostics record only gestures, states, errors and character counts. Verification codes, very short strings and digit-only text are skipped. Full details: [Privacy](docs/privacy.md).
+The vendor-specific settings intents follow the tiered-intent approach from [XXPermissions](https://github.com/getActivity/XXPermissions).
 
 ## Download and updates
 

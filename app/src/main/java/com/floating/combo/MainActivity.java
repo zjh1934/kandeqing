@@ -119,6 +119,7 @@ public class MainActivity extends Activity
 
         TtsManager.setListener(this);
         TtsManager.init(getApplicationContext());
+        PermissionGate.requestIfNeeded(this);
     }
 
     private void setupWindow() {
@@ -164,6 +165,9 @@ public class MainActivity extends Activity
     protected void onResume() {
         super.onResume();
         refreshStatus();
+        if (accOn() && ComboService.isRunning()) {
+            GuidePanel.hide(this);
+        }
         if (fabBall != null) {
             fabBall.postDelayed(new Runnable() {
                 @Override
@@ -250,11 +254,8 @@ public class MainActivity extends Activity
     }
 
     private void openAccSettings() {
-        try {
-            Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-        } catch (Exception e) {
+        GuidePanel.show(this);
+        if (!PermissionIntents.gotoAccessibility(this)) {
             Ui.toast(this, "打不开设置页，请手动去 设置→无障碍 里开启", false);
         }
     }
@@ -890,7 +891,7 @@ public class MainActivity extends Activity
                 })), groupLp());
 
         page.addView(Ui.group(this, "关于",
-                Ui.plainRow(this, "看得清 3.9.30 · 零网络权限"),
+                Ui.plainRow(this, "看得清 3.9.31 · 零网络权限"),
                 Ui.plainRow(this, "本地处理 · 不联网 · 不上传"),
                 logSection()), groupLp());
 

@@ -14,7 +14,7 @@
 
 ## 命令
 
-- 自检：`python3 verify_all.py`（10 套含 AOCI 与页面门禁，三轮全绿才算过）
+- 自检：`python3 verify_all.py`（11 套含 AOCI、页面与权限引导门禁，三轮全绿才算过）
 - 索引漂移：`python3 tools/aoci_sync.py --check`；改动受管文件后
   `python3 tools/aoci_sync.py --refresh` 再提交
 - 重建静态资产：`python3 tools/aoci_cognition.py`
@@ -34,6 +34,9 @@
 - **订阅源是全部历史版本多条目**，不许覆盖成单条目；`enclosure` 不许指向
   Release 网页；安装包一律 `kandeqing-v<版本>.apk`。
 - **零 INTERNET 权限**、固定签名可覆盖升级、预览图一律代码自绘不用生图模型。
+- **权限引导不许退回手搓**：首次索取悬浮窗权限、品牌化悬浮引导面板、分级 Intent
+  与可解析性预检，都是 3.9.31 从 XXPermissions 借鉴后落地的；各品牌路径需真机验证。
+- **文档口径**：不再把语言选型或依赖数量写成架构原则或卖点；如实写当前构建方式与参考实现。
 - **对外页面以 `docs/SITE.md` 为唯一基准**（本次全部重写，不沿用旧章节）：
   三层受众、九段骨架、单一真源口径、零外部资源、数字活数据。禁止复活版本流水账、
   对比表式营销段、并排多个主按钮、外部字体/CSS/JS/图片。README 约 120 行，

@@ -26,7 +26,7 @@ AOCI-CODE 是一套**项目配套文件**，给接手的 AI 编程工具建立�
 ```bash
 python3 tools/aoci_cognition.py          # 重新生成
 python3 tools/aoci_sync.py --refresh     # 重建 Baseline
-python3 verify_all.py                   # 10 套三轮
+python3 verify_all.py                   # 11 套三轮
 ```
 
 实测：给任一受管 Java 文件加一个空行，`--check` 立刻报漂移并挡住；恢复即对齐。

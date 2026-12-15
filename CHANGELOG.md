@@ -14,6 +14,52 @@
 
 ---
 
+## 3.9.31 · 悬浮窗权限索取 + 品牌化无障碍开启引导（versionCode 61）
+
+> 这一版做两件事：**要悬浮窗权限**，并用它**在翻系统设置页时浮出引导面板**；
+> 顺带把项目文件与 GitHub 页面里「纯 Java / 零依赖」这类过时口径改掉。
+> 抓字、放大、球定位与形态、剪贴板、TTS、诊断日志、业务电路一行没改。
+
+**为什么需要悬浮窗权限**：点「无障碍权限」跳到系统设置页后，本应用会被压到后台，
+普通弹窗就看不见了。有了「显示在其他应用上层」，才能把开启步骤浮在设置页上方，
+一步步提示到开关打开为止。这个权限只用来显示引导面板，不读屏幕内容、不联网。
+
+**借鉴了成熟方案，不是手搓**：读了
+[XXPermissions](https://github.com/getActivity/XXPermissions) 的
+`SystemAlertWindowPermission.getPermissionSettingIntents`（按 Android 版本 + ROM 依次列候选 Intent）、
+`PermissionUtils` 的 `queryIntentActivities(MATCH_DEFAULT_ONLY)` 预检、
+`BindAccessibilityServicePermission` 的结论（普通应用只能用
+`ACTION_ACCESSIBILITY_SETTINGS`，无法直达单应用详情页），以及
+[settingscompat](https://gitcode.com/gh_mirrors/se/settingscompat) 的 `RomUtil` / 私有 Intent 兜底思路。
+按本工程构建方式落地为四个类，不引入运行时依赖。
+
+**新增四个类**
+- `RomOs`：识别 HyperOS/MIUI、EMUI/MagicOS、ColorOS、OriginOS/FuntouchOS、One UI、Flyme、原生；
+  每个品牌各给 `overlayPath` / `accessibilityPath` / `extraHint` 三套文案，含小米「受限制的设置」解锁步骤。
+- `PermissionIntents`：`Settings.canDrawOverlays` 检测、`ACTION_MANAGE_OVERLAY_PERMISSION` + package URI、
+  MIUI/魅族私有页、应用详情页等分级候选；跳转前查可解析性，`catch (Throwable)` 依次兜底。
+- `PermissionGate`：首次打开弹窗索取悬浮窗权限，可点「以后再说」，拒绝不影响其他功能。
+- `GuidePanel`：系统设置页上方的悬浮引导面板，按品牌显示大字路径与提示；
+  `TYPE_APPLICATION_OVERLAY`（26+）/ `TYPE_PHONE` 分支、`FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`，
+  不抢焦点、不拦系统弹窗；「去开启」「收起」两个按钮，开好权限回到前台自动收起。
+
+**界面与口径**
+- 点「无障碍权限」时先起面板再跳设置页；`onResume` 且服务已运行则自动 `hide()`。
+- 中英 README、落地页、使用说明、隐私相关措辞同步：第一次要给一次悬浮窗权限、
+  面板按手机品牌给路径、**不能替你点开关**（两个权限必须本人在系统页确认）。
+- **项目文件与 GitHub 页面口径改掉**：`CONTRIBUTING.md` / `docs/开发者.md` / `docs/推广素材.md`
+  不再把语言选型或依赖数量写成架构原则或卖点，改为如实描述当前构建方式与参考实现；
+  `docs/SITE.md` 新增「权限引导口径」章；`docs/开发者.md` 补主要类、权限引导主链与借鉴说明。
+
+**预览与门禁**：新增 `docs/preview/ui_3931_guide_panels.png`（三个品牌面板对照，
+代码自绘并与 `RomOs.java` 文案做一致性断言；画出来看过后把卡片改成按内容高度、按钮紧跟内容，
+并规避字体缺字方块）。新增 `verify_perm.py` 权限引导门禁（含反向注入），
+`verify_all` 由 10 套变 **11 套**；AOCI 认知卷登记 5 个新文件，红线写入 S 字段，受管文件 77 → 82。
+
+固定签名与上一版一致，**可直接覆盖安装**。
+
+---
+
 ## 3.9.30 · 右下角总开关对齐修复（versionCode 60）
 
 > **先回滚了上架收敛**：上一轮为「准备上架市场」做的一批改动（compileSdk/构建链、

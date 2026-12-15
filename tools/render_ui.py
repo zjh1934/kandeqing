@@ -524,7 +524,7 @@ def page_more(name="ui_3929_more.png"):
     y += 44
     c.rect(20, y, 320, 56 * 3 + 2, RAISED, radius=20)
     yy = y
-    for i, lab in enumerate(["看得清 3.9.30 · 零网络权限",
+    for i, lab in enumerate(["看得清 3.9.31 · 零网络权限",
                              "本地处理 · 不联网 · 不上传"]):
         c.text(36, yy + 18, lab, 14, TEXT_2)
         yy += 56
@@ -883,6 +883,102 @@ def tidy_before_after(name="ui_3929_tidy_before_after.png"):
     return out
 
 
+GUIDE_CASES = [
+    ("小米 / 红米（HyperOS）",
+     "设置 → 更多设置 → 无障碍 → 已下载的服务 → 看得清 → 打开开关",
+     "若系统提示「受限制的设置」：手机管家 → 应用管理 → 看得清 → 右上角 ⋮ → 允许受限制的设置，再回来打开开关。"),
+    ("华为（EMUI / 鸿蒙）",
+     "设置 → 辅助功能 → 无障碍 → 看得清 → 打开开关",
+     "若开关打不开，先在「设置 → 应用和服务 → 应用管理 → 看得清」里允许自启动与后台活动。"),
+    ("OPPO / 一加（ColorOS）",
+     "设置 → 其他设置 → 无障碍 → 看得清 → 打开开关",
+     "ColorOS 上若找不到开关，可用设置页顶部搜索框搜「无障碍」。"),
+]
+
+
+def check_guide_text():
+    src = io.open(os.path.join(ROOT, "app/src/main/java/com/floating/combo/RomOs.java"),
+                  encoding="utf-8").read()
+    for _name, path, hint in GUIDE_CASES:
+        if path not in src or hint not in src:
+            raise SystemExit("预览文案与 RomOs.java 不一致：" + path[:24])
+
+
+def _lines(s, sp, width_dp):
+    f = F(sp)
+    line, out = "", []
+    for ch in s:
+        t = line + ch
+        if f.getlength(t) / S > width_dp and line:
+            out.append(line); line = ch
+        else:
+            line = t
+    if line: out.append(line)
+    return len(out)
+
+
+def wrap_dp(c, x, y, s, sp, color, width_dp, bold=False, line_dp=22):
+    f = F(sp)
+    line, lines = "", []
+    for ch in s:
+        t = line + ch
+        if f.getlength(t) / S > width_dp and line:
+            lines.append(line); line = ch
+        else:
+            line = t
+    if line: lines.append(line)
+    for i, l in enumerate(lines):
+        c.text(x, y + i * line_dp, l, sp, color, bold=bold)
+    return len(lines) * line_dp
+
+
+def guide_panels(name="ui_3931_guide_panels.png"):
+    """3.9.31：三个品牌的悬浮引导面板，画在系统设置页上方，逐张人眼看。"""
+    check_guide_text()
+    col_w, H = 360, 760
+    im = Image.new("RGB", (dp(col_w * 3), dp(H)), rgb(BASE))
+    d = ImageDraw.Draw(im)
+    for i, (brand, path, hint) in enumerate(GUIDE_CASES):
+        x0 = i * col_w
+        c = Canvas(col_w, H)
+        # 底层：一个示意的系统设置页（灰白列表）
+        c.rect(0, 0, col_w, H, BASE)
+        c.text(20, 24, "无障碍", 20, TEXT, bold=True)
+        c.rect(20, 66, 320, 56, RAISED, radius=14)
+        c.text(36, 84, "已下载的服务", 15, TEXT)
+        c.rect(20, 132, 320, 56, RAISED, radius=14)
+        c.text(36, 150, "看得清", 15, TEXT_2)
+        c.rect(20, 198, 320, 56, RAISED, radius=14)
+        c.text(36, 216, "放大功能", 15, TEXT_2)
+        # 悬浮引导面板：顶部、留左右边距、不抢焦点
+        y = 300
+        shown_hint = hint.replace("⋮", "更多")
+        n_path = _lines(path, 16, 292)
+        n_hint = _lines(shown_hint, 13, 292)
+        content = 18 + 30 + n_path * 25 + 8 + n_hint * 20 + 14 + 44 + 18
+        h = content
+        c.rect(16, y, 328, h, RAISED, radius=20, outline=DIVIDER, width=1)
+        c.text(34, y + 18, "开启无障碍权限", 19, TEXT, bold=True)
+        c.text(34, y + 48, brand, 12, ACCENT, bold=True)
+        yy = y + 76
+        yy += wrap_dp(c, 34, yy, path, 16, TEXT, 292, bold=True, line_dp=25)
+        yy += 8
+        yy += wrap_dp(c, 34, yy, shown_hint, 13, TEXT_2, 292, line_dp=20)
+        by = yy + 14
+        c.rect(34, by, 190, 44, ACCENT, radius=14)
+        c.text(129, by + 22, "去开启", 15, ON_ACCENT, bold=True, anchor="mm")
+        c.rect(234, by, 94, 44, ICON_BG, radius=14)
+        c.text(281, by + 22, "收起", 14, TEXT_2, anchor="mm")
+        im.paste(c.im.crop((0, 0, dp(col_w), dp(H))), (dp(x0), 0))
+        d.text((dp(x0 + 20), dp(H - 52)), "面板浮在系统设置页上方", font=F(13),
+               fill=rgb(TEXT_2))
+        d.text((dp(x0 + 20), dp(H - 28)), "不抢焦点 · 不拦系统弹窗 · 开好自动收起",
+               font=F(12), fill=rgb(TEXT_3))
+    out = os.path.join(OUT, name)
+    im.save(out)
+    return out
+
+
 def fab_align_before_after(name="ui_3930_fab_align.png"):
     """3.9.30：右下角总开关与胶囊导航的对齐 / 尺寸，改前改后一眼看清。"""
     W, H = dp(360 * 2 + 40), dp(360)
@@ -1005,7 +1101,7 @@ def main():
     paths = [page_read(), page_zoom(), page_ball(), page_more(),
              fab_states(), sheet(), sheet("ui_3929_sheet_drag.png", True),
              swipe(), before_after(), zoom_before_after(),
-             tidy_before_after(), fab_align_before_after()]
+             tidy_before_after(), fab_align_before_after(), guide_panels()]
 
     # 深色主题：同样四个页面各画一遍，防止只顾浅色把深色画崩
     set_palette(True)

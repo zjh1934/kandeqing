@@ -58,13 +58,28 @@ E["docs/aoci.md"] = ("S", "S", 7, "说明 AOCI 认知层在本仓库的位置、
                      "-", "-", "本仓库已带索引；clone 后只运行 init --agent 补机器侧配置，禁止再跑 scan，否则 Baseline 冲突")
 E["docs/app-ui.md"] = ("S", "S", 8, "记录 App 内 UI 对齐 FluxDown 的设计依据、token 表、组件清单与渲染器用法",
                        "code:app/src/main/java/com/floating/combo/Theme.java,code:app/src/main/java/com/floating/combo/Ui.java,code:app/src/main/java/com/floating/combo/MainActivity.java,code:tools/render_ui.py",
-                       "-", "3.9.30 已修右下角总开关对齐，禁止退回：bottomNav 的 wrap 必须 setGravity(Gravity.CENTER_VERTICAL)，禁止回 Gravity.BOTTOM；Theme.FAB 必须 62 且与 NAV_H 等高、FAB_R 31，禁止回 56/28；fabBall 必须显式 LinearLayout.LayoutParams(dp(FAB), dp(FAB)) 且 flp.gravity=CENTER_VERTICAL，与胶囊同一水平中线、间距 12dp 不变；wrap 必须 setClipChildren(false) 与 setClipToPadding(false)；FabBall 的 haloR 必须收进 View 边界，禁止让光晕被裁成不对称。上一轮上架收敛改动已全部回滚，不上架，禁止复活。本次全部对外页面已按 docs/SITE.md 从零重写：禁止复活版本流水账、对比表营销段、并排多个主按钮、外部字体/CSS/JS/图片；L1 页面必须按九段骨架、唯一主 CTA 指向 raw 直链；新增页面先登记契约清单；verify_pages.py 按新契约校验并做反向注入。3.9.29 五处清理已定稿，禁止复活：朗读页不得再出现「调节」分组标题，语速/音调两个 sliderRow 必须在「声音」组里紧跟 spScope（顺序 spEngine/spVoice/spScope/rate/pitch/btnTry）；不得复活 clipHint 或「复制后点绿球最稳」长说明；更多页不得出现「设置」标题（Ui.group 传 null）、不得复活 ballStateRow/tvConn/「已连接」/「两个独立小球」状态卡；accessRow 与主题分段保留。倍率/触发时长/语速/音调/无障碍校验/复制朗读开关的存值与刷新一条不能少。Ui.group 的 title 空判断必须保留。3.9.28 已删掉放大页「实时预览」整块：禁止复活 ZoomPreview.java / Ui.previewRow / Theme.ROW_PREVIEW / 实时预览分组 / 示例文字「清晨的阳光落在书页上」；放大页必须从「参数」组开始，倍率 prefs.setScale(s)、触发时长 prefs.setHoldMs(v)、行为开关一条不能少。3.9.27 已核实参照项目 FluxDown 是开源的：github.com/zerx-lab/FluxDown，AGPL-3.0，Android 端是 Kotlin/Compose；已读 mobile/Android/fluxui/src/main/java/com/fluxdown/fluxui/overlay/FluxSheet.kt 与 feature/devices/AddHostSheet.kt，禁止再说它闭源或没看代码。底部弹层必须按 FluxSheet.kt 的 detent=Wrap：卡片按内容量高度、禁止 visible*56 写死、禁止多余取消 footer、长列表才封顶屏高 60%；24dp 把手容器+标题行整体可垂直拖动，向下 1:1 跟手、向上 5 倍阻尼，松手 >90dp 或速度 >600dp/s 收起，否则 animate 回 0；遮罩随拖动渐隐，打开与收起各一次轻触感；X 与点遮罩走同一个 dismiss 入口。3.9.26 新增：禁止复活 Ui.pageTitle/32sp 大字页标题；禁止把状态卡 masterControl 挂回 onCreate 每页顶部；悬浮球状态与无障碍权限只能在 pageMore 的设置模块里，且不得重复摆开关（右下角红绿球是唯一开关）；更多页必须保持 设置/关于/分享/其他 四模块；左右滑切页必须保留 SeekBar hit-test 避让、SelectRow.isAnyOpen 弹层避让、边界保护、统一 Haptics.tap 与每页滚动位置；切 tab 与滑动共用 switchTab 入口。3.9.25 起 App 设置界面走这套设计语言；精髓有四条：① 底部四个 tab 在一条白胶囊里、右下角红绿球是独立浮起且不与胶囊相连的第二个按钮，绿台白字开/红台白字关，是悬浮球唯一开关，把 tab 全塞进全宽胶囊或把开关当第五个 tab 都是抹平结构；② 图标只在状态卡留一个，参数/开关/状态行纯文字，禁止每行塞同一个 glyphFor 映射导致一屏堆三四个相同图标；③ 无障碍权限只占一条行，右侧小胶囊状态，禁止复活占满整行的大蓝按钮 bAcc；④ 折叠菜单必须走挂 decor 的底部弹层（灰遮罩+drag handle+X+浅蓝选中蓝对勾+取消胶囊），禁止退回内联下拉；改 UI 必须同步本文与 verify_ui.py 断言；预览图是 PIL 代码自绘且从 Theme.java 读回浅深色值，禁止用生图模型代替；业务电路零改动是硬约束")
+                       "-", "3.9.31 悬浮窗权限引导已定稿，禁止退回：首次打开必须 PermissionGate.requestIfNeeded 索取悬浮窗权限且可拒绝；点开无障碍必须 GuidePanel.show() 起悬浮面板再 PermissionIntents.gotoAccessibility() 分级跳转；回到前台且服务运行要 GuidePanel.hide()；面板必须 FLAG_NOT_FOCUSABLE|FLAG_NOT_TOUCH_MODAL；RomOs 品牌适配与三套路径文案不许删。分级跳转借鉴 getActivity/XXPermissions，文档口径不再把语言选型或依赖数量写成架构原则或卖点，禁止复活「纯 Java / 无第三方运行时依赖 / 零依赖」这类说法。3.9.30 已修右下角总开关对齐，禁止退回：bottomNav 的 wrap 必须 setGravity(Gravity.CENTER_VERTICAL)，禁止回 Gravity.BOTTOM；Theme.FAB 必须 62 且与 NAV_H 等高、FAB_R 31，禁止回 56/28；fabBall 必须显式 LinearLayout.LayoutParams(dp(FAB), dp(FAB)) 且 flp.gravity=CENTER_VERTICAL，与胶囊同一水平中线、间距 12dp 不变；wrap 必须 setClipChildren(false) 与 setClipToPadding(false)；FabBall 的 haloR 必须收进 View 边界，禁止让光晕被裁成不对称。上一轮上架收敛改动已全部回滚，不上架，禁止复活。本次全部对外页面已按 docs/SITE.md 从零重写：禁止复活版本流水账、对比表营销段、并排多个主按钮、外部字体/CSS/JS/图片；L1 页面必须按九段骨架、唯一主 CTA 指向 raw 直链；新增页面先登记契约清单；verify_pages.py 按新契约校验并做反向注入。3.9.29 五处清理已定稿，禁止复活：朗读页不得再出现「调节」分组标题，语速/音调两个 sliderRow 必须在「声音」组里紧跟 spScope（顺序 spEngine/spVoice/spScope/rate/pitch/btnTry）；不得复活 clipHint 或「复制后点绿球最稳」长说明；更多页不得出现「设置」标题（Ui.group 传 null）、不得复活 ballStateRow/tvConn/「已连接」/「两个独立小球」状态卡；accessRow 与主题分段保留。倍率/触发时长/语速/音调/无障碍校验/复制朗读开关的存值与刷新一条不能少。Ui.group 的 title 空判断必须保留。3.9.28 已删掉放大页「实时预览」整块：禁止复活 ZoomPreview.java / Ui.previewRow / Theme.ROW_PREVIEW / 实时预览分组 / 示例文字「清晨的阳光落在书页上」；放大页必须从「参数」组开始，倍率 prefs.setScale(s)、触发时长 prefs.setHoldMs(v)、行为开关一条不能少。3.9.27 已核实参照项目 FluxDown 是开源的：github.com/zerx-lab/FluxDown，AGPL-3.0，Android 端是 Kotlin/Compose；已读 mobile/Android/fluxui/src/main/java/com/fluxdown/fluxui/overlay/FluxSheet.kt 与 feature/devices/AddHostSheet.kt，禁止再说它闭源或没看代码。底部弹层必须按 FluxSheet.kt 的 detent=Wrap：卡片按内容量高度、禁止 visible*56 写死、禁止多余取消 footer、长列表才封顶屏高 60%；24dp 把手容器+标题行整体可垂直拖动，向下 1:1 跟手、向上 5 倍阻尼，松手 >90dp 或速度 >600dp/s 收起，否则 animate 回 0；遮罩随拖动渐隐，打开与收起各一次轻触感；X 与点遮罩走同一个 dismiss 入口。3.9.26 新增：禁止复活 Ui.pageTitle/32sp 大字页标题；禁止把状态卡 masterControl 挂回 onCreate 每页顶部；悬浮球状态与无障碍权限只能在 pageMore 的设置模块里，且不得重复摆开关（右下角红绿球是唯一开关）；更多页必须保持 设置/关于/分享/其他 四模块；左右滑切页必须保留 SeekBar hit-test 避让、SelectRow.isAnyOpen 弹层避让、边界保护、统一 Haptics.tap 与每页滚动位置；切 tab 与滑动共用 switchTab 入口。3.9.25 起 App 设置界面走这套设计语言；精髓有四条：① 底部四个 tab 在一条白胶囊里、右下角红绿球是独立浮起且不与胶囊相连的第二个按钮，绿台白字开/红台白字关，是悬浮球唯一开关，把 tab 全塞进全宽胶囊或把开关当第五个 tab 都是抹平结构；② 图标只在状态卡留一个，参数/开关/状态行纯文字，禁止每行塞同一个 glyphFor 映射导致一屏堆三四个相同图标；③ 无障碍权限只占一条行，右侧小胶囊状态，禁止复活占满整行的大蓝按钮 bAcc；④ 折叠菜单必须走挂 decor 的底部弹层（灰遮罩+drag handle+X+浅蓝选中蓝对勾+取消胶囊），禁止退回内联下拉；改 UI 必须同步本文与 verify_ui.py 断言；预览图是 PIL 代码自绘且从 Theme.java 读回浅深色值，禁止用生图模型代替；业务电路零改动是硬约束")
 E["tools/render_ui.py"] = ("S", "S", 7, "用 PIL 从 Theme.java 色值自绘四个设置页与改前改后对照预览",
                            "code:app/src/main/java/com/floating/combo/Theme.java,code:docs/app-ui.md", "-",
                            "check_tokens() 必须校验色值与 Theme.java 一致；改色板后要重跑本渲染器并人眼看图，绿色自检不证明好看")
 E["docs/design.md"] = ("S", "S", 8, "记录主页参考了哪些优秀开源项目、信息架构决策与可访问性基线",
                        "code:docs/index.html,code:verify_pages.py", "-",
                        "改页面必须同步改本文与 verify_pages 断言；设计约束同样写进本卷 S 字段，绿色只证明结构对齐不证明好看，视觉改动仍要人眼在桌面和手机各看一遍")
+E["app/src/main/java/com/floating/combo/RomOs.java"] = ("S", "S", 9, "识别国产 ROM 并给出品牌化的悬浮窗/无障碍设置路径与提示",
+                     "code:app/src/main/java/com/floating/combo/PermissionIntents.java,code:app/src/main/java/com/floating/combo/GuidePanel.java,code:app/src/main/java/com/floating/combo/PermissionGate.java", "-",
+                     "品牌覆盖 HyperOS/MIUI、EMUI/MagicOS、ColorOS、OriginOS/FuntouchOS、One UI、Flyme、原生；overlayPath/accessibilityPath/extraHint 三套文案必须齐全；小米「受限制的设置」解锁步骤不许删；属性读取走 SystemProperties 反射，不引依赖")
+E["app/src/main/java/com/floating/combo/PermissionIntents.java"] = ("S", "S", 9, "悬浮窗与无障碍设置页的分级 Intent、可解析性预检、防崩依次兜底",
+                     "code:app/src/main/java/com/floating/combo/RomOs.java,code:app/src/main/java/com/floating/combo/MainActivity.java", "-",
+                     "借鉴 getActivity/XXPermissions 的 getPermissionSettingIntents 分级策略、queryIntentActivities(MATCH_DEFAULT_ONLY) 预检与 BindAccessibilityServicePermission 的结论（普通应用只能用 ACTION_ACCESSIBILITY_SETTINGS，不能直达单应用详情页）；禁止删掉 catch(Throwable) 兜底或跳过预检；禁止申请 INTERNET")
+E["app/src/main/java/com/floating/combo/GuidePanel.java"] = ("S", "S", 9, "系统设置页上方按品牌浮出分步引导面板",
+                     "code:app/src/main/java/com/floating/combo/RomOs.java,code:app/src/main/java/com/floating/combo/PermissionIntents.java,code:app/src/main/java/com/floating/combo/MainActivity.java", "-",
+                     "必须用 TYPE_APPLICATION_OVERLAY（26+）/TYPE_PHONE 分支、FLAG_NOT_FOCUSABLE|FLAG_NOT_TOUCH_MODAL，禁止抢焦点或拦系统弹窗；show/hide 幂等，开好权限回到前台自动收起；宽度按屏幕宽算，禁止对 MATCH_PARENT 做算术")
+E["app/src/main/java/com/floating/combo/PermissionGate.java"] = ("S", "S", 8, "首次打开弹窗索取悬浮窗权限，可拒绝、不强制",
+                     "code:app/src/main/java/com/floating/combo/PermissionIntents.java,code:app/src/main/java/com/floating/combo/RomOs.java", "-",
+                     "必须有「以后再说」且拒绝后不影响其他功能；说明里只能写「用于显示引导面板」，不得宣称读屏或联网；按品牌显示 overlayPath")
+E["verify_perm.py"] = ("T", "Q", 9, "权限引导静态门禁：官方 API、分级跳转、窗口类型、ROM 覆盖、弹窗可拒绝、文档口径",
+                     "code:verify_all.py,code:app/src/main/java/com/floating/combo/PermissionIntents.java", "-",
+                     "必须挡住「去掉可解析性预检」「把纯 Java/零依赖写回文档口径」等回退；含反向注入；绿只证明静态对齐，各品牌路径仍需真机验证")
 E["docs/SITE.md"] = ("S", "G", 9, "所有对外页面的唯一基准：三层受众、九段骨架、单一真源口径、设计 token 与维护规则",
                      "doc:docs/index.html,doc:README.md,doc:README.en.md", "-",
                      "本次重做后禁止复活版本流水账 / 对比表营销段 / 多个主按钮 / 外部资源引用；新增对外页面先在清单登记；改页面先改契约")
@@ -300,7 +315,7 @@ GUARDRAILS = """# AGENTS.md
 
 ## 命令
 
-- 自检：`python3 verify_all.py`（10 套含 AOCI 与页面门禁，三轮全绿才算过）
+- 自检：`python3 verify_all.py`（11 套含 AOCI、页面与权限引导门禁，三轮全绿才算过）
 - 索引漂移：`python3 tools/aoci_sync.py --check`；改动受管文件后
   `python3 tools/aoci_sync.py --refresh` 再提交
 - 重建静态资产：`python3 tools/aoci_cognition.py`
@@ -320,6 +335,9 @@ GUARDRAILS = """# AGENTS.md
 - **订阅源是全部历史版本多条目**，不许覆盖成单条目；`enclosure` 不许指向
   Release 网页；安装包一律 `kandeqing-v<版本>.apk`。
 - **零 INTERNET 权限**、固定签名可覆盖升级、预览图一律代码自绘不用生图模型。
+- **权限引导不许退回手搓**：首次索取悬浮窗权限、品牌化悬浮引导面板、分级 Intent
+  与可解析性预检，都是 3.9.31 从 XXPermissions 借鉴后落地的；各品牌路径需真机验证。
+- **文档口径**：不再把语言选型或依赖数量写成架构原则或卖点；如实写当前构建方式与参考实现。
 - **对外页面以 `docs/SITE.md` 为唯一基准**（本次全部重写，不沿用旧章节）：
   三层受众、九段骨架、单一真源口径、零外部资源、数字活数据。禁止复活版本流水账、
   对比表式营销段、并排多个主按钮、外部字体/CSS/JS/图片。README 约 120 行，

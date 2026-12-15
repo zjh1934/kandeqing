@@ -17,10 +17,11 @@
 ```bash
 git clone https://github.com/zjh1934/kandeqing.git
 cd kandeqing
-python3 verify_all.py          # 10 套自检，三轮
+python3 verify_all.py          # 11 套自检，三轮
 ```
 
-纯 Java，无第三方运行时依赖；`compileSdk 30 / minSdk 24 / targetSdk 29`。
+基于 Android 框架 API 与平台权限模型实现；`compileSdk 30 / minSdk 24 / targetSdk 29`。
+厂商 ROM 的权限页适配参考了 [XXPermissions](https://github.com/getActivity/XXPermissions) 的 Intent 分级策略，按本工程的构建方式落地。
 沙盒通常没有 Android SDK，**以 GitHub Actions 的真编译为准**。
 
 ## 三条不能碰的红线
