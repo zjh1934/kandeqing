@@ -2,12 +2,33 @@
   "version": "https://jsonfeed.org/version/1.1",
   "title": "看得清 KanDeQing · 全部历史安装包",
   "feed_url": "https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/docs/feed.json",
-  "description": "共 47 个版本，最新在最前；每条附件只有一个，直接指向该版本 APK 文件，不指向任何网页。",
+  "description": "共 48 个版本，最新在最前；每条附件只有一个，直接指向该版本 APK 文件，不指向任何网页。",
   "items": [
+    {
+      "id": "3.9.31",
+      "title": "kandeqing-v3.9.31.apk · 看得清 3.9.31",
+      "date_modified": "2026-12-15T10:06:10Z",
+      "content_text": "看得清 3.9.31 安装包 · 669122 字节 · SHA256 29fbc29ee1d0131bf11031783fa4e8f5063f1bc7a46fd7dac2220088eea628e1",
+      "attachments": [
+        {
+          "url": "https://cdn.jsdelivr.net/gh/zjh1934/kandeqing@main/apk/kandeqing-v3.9.31.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "size_in_bytes": 669122,
+          "title": "kandeqing-v3.9.31.apk"
+        }
+      ],
+      "_kandeqing": {
+        "version": "3.9.31",
+        "sha256": "29fbc29ee1d0131bf11031783fa4e8f5063f1bc7a46fd7dac2220088eea628e1",
+        "size": 669122,
+        "file": "kandeqing-v3.9.31.apk",
+        "legacy": false
+      }
+    },
     {
       "id": "3.9.30",
       "title": "kandeqing-v3.9.30.apk · 看得清 3.9.30",
-      "date_modified": "2026-12-08T06:30:13Z",
+      "date_modified": "2026-12-08T06:30:19Z",
       "content_text": "看得清 3.9.30 安装包 · 665029 字节 · SHA256 f14c3e55d79c47d8b598e84c272f9c3ac780057c4cbae3586cdacdaace5d9846",
       "attachments": [
         {
