@@ -101,6 +101,6 @@ public final class PermissionIntents {
     }
 
     public static boolean gotoAccessibility(Context c) {
-        return startFirst(c, accessibilityIntents(c));
+        return startFirst(c, accessibilityIntents());
     }
 }

@@ -176,10 +176,10 @@
       "size": 2163
     },
     "app/src/main/java/com/floating/combo/PermissionIntents.java": {
-      "normalized_sha256": "d2da23161709916d8bf7940efd52bfb737ee99cca203d43a17e5ad64d10e99d0",
+      "normalized_sha256": "bc3587858d83f45434bcc9921a694d4e88b107f0e32d8788d3d2c4b6a198840e",
       "role": "index",
-      "sha256": "d2da23161709916d8bf7940efd52bfb737ee99cca203d43a17e5ad64d10e99d0",
-      "size": 3656
+      "sha256": "bc3587858d83f45434bcc9921a694d4e88b107f0e32d8788d3d2c4b6a198840e",
+      "size": 3655
     },
     "app/src/main/java/com/floating/combo/Prefs.java": {
       "normalized_sha256": "cb057a532946bb81308e546a8305b359fdc78d566b6e953d71dfa4a70650cd90",
@@ -494,6 +494,6 @@
       "size": 3909
     }
   },
-  "updated_at": "2026-12-15T10:02:40Z",
+  "updated_at": "2026-12-15T10:05:32Z",
   "version": 1
 }
