@@ -14,6 +14,49 @@
 
 ---
 
+## 3.9.32 · 引导重做：设置页用可信层，首次用带箭头的分步引导（versionCode 62）
+
+> 3.9.31 真机上「最关键的系统设置页显示不出引导面板」，反而浮在 App 内/其他应用上。
+> 这版查清根因并换掉做法，不是调参数。抓字、放大、球定位与形态、剪贴板、TTS、
+> 诊断日志、业务电路一行没改。
+
+**根因不是权限没给，是系统主动隐藏**：Android 12 起 `HIDE_OVERLAY_WINDOWS` +
+`setHideOverlayWindows(true)`，Settings 侧 `SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS`
+（`hideNonSystemOverlayWindows`、`HideNonSystemOverlayMixin.onStart()`、`addSystemFlags()`、
+`addPrivateFlags()`），无障碍服务警告弹窗还会直接改 `privateFlags`。
+这是防止「悬浮窗诱导用户开启无障碍」的安全设计，普通第三方应用绕不过，
+要 LSPosed hook 或系统签名才行（见 Android 官方「保护敏感活动」与 AOSP 设置页实现分析）。
+`TYPE_APPLICATION_OVERLAY` 在系统设置页必然被隐藏，抄任何权限库都改变不了。
+
+**改成两层**
+1. **服务已在跑**：`ComboService.addTrustedView()` 用服务的 Context 添加
+   `TYPE_ACCESSIBILITY_OVERLAY` —— 系统信任的窗口，**不受上面那套隐藏机制影响**，
+   能盖在系统设置页上，带箭头指「点哪里」；`GuidePanel` 记录用的是可信层还是应用层，
+   诊断日志里能看见。
+2. **首次开启、服务没跑**：可信层还没资格用，照
+   [GKD 的 HyperOS 完整授权流程](https://gkd.li/guide/) 做**应用内带箭头的分步引导**。
+
+**新增两个类**
+- `GuideSteps`：挂 `decor` 的应用内引导层。`RomOs.steps()` 按品牌拆 2~3 步
+  （小米第 1 步就是「受限制的设置」），每步一个直达按钮
+  （`gotoRestrictedSettings` / `gotoAccessibility` / `gotoBrandPermissionPage`），
+  从设置页返回自动推进下一步，开好自动收起，**只在引导流程中存在、不跨应用常驻**。
+- `ArrowView`：代码自绘箭头 + 目标圈，三种方向，标出「点哪里」。
+
+**用户可见的变化**：点「无障碍权限」先出带箭头的分步卡片，而不是直接跳设置页；
+每步按钮直达那一页；从设置页退回自动走下一步；小米的「受限制的设置」有独立一步。
+中英 README、落地页、长辈说明、站点契约、开发者文档全部改成这个口径，
+**明确写出系统设置页会隐藏第三方浮层**，不再承诺「设置页上一定有浮窗」。
+
+**预览与门禁**：`docs/preview/ui_3932_guide_steps.png` 改前/改后对照（代码自绘，
+画出来看过后修了黑底、箭头坐标、缺字方块三处）；`verify_perm.py` 新增可信层双窗口类型、
+分步箭头、引导生命周期、系统隐藏机制写进文档等断言，含反向注入。
+AOCI 认知卷登记 2 个新类并写红线。11 套自检三轮全绿，CI 真编译通过。
+
+固定签名与上一版一致，**可直接覆盖安装**。
+
+---
+
 ## 3.9.31 · 悬浮窗权限索取 + 品牌化无障碍开启引导（versionCode 61）
 
 > 这一版做两件事：**要悬浮窗权限**，并用它**在翻系统设置页时浮出引导面板**；

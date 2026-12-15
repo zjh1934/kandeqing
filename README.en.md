@@ -1,6 +1,6 @@
 # KanDeQing (看得清)
 
-**Version 3.9.31** · [CI build passing](https://github.com/zjh1934/kandeqing/actions/workflows/build-apk.yml) · [MIT](LICENSE) · Android 7.0+ · **no INTERNET permission**
+**Version 3.9.32** · [CI build passing](https://github.com/zjh1934/kandeqing/actions/workflows/build-apk.yml) · [MIT](LICENSE) · Android 7.0+ · **no INTERNET permission**
 
 An Android assistive tool for people who struggle with small text. **Two independent floating balls**: hold the white ball to magnify the screen, tap once to have on-screen text read aloud, and tap the green ball to hear whatever you just copied.
 
@@ -15,9 +15,10 @@ Text comes from Android's official accessibility tree and is handed to the syste
 1. **Install, grant the overlay permission once** — download `kandeqing-latest.apk`, install, then open the app.
    A dialog asks for "Display over other apps"; tap **Grant** and enable it. The permission is used only for the guide panel below.
    → The app appears in your launcher and a green ball marked **On** sits at the bottom right.
-2. **Enable accessibility once** — tap the single accessibility row. Once you are in system settings the app goes to the background,
-   so a small panel stays on top with **brand-specific steps** (Xiaomi / Huawei·Honor / OPPO·OnePlus / vivo·iQOO / Samsung / AOSP).
-   Follow it; the panel dismisses itself when you return.
+2. **Enable accessibility once** — tap the single accessibility row to open a **step-by-step guide with arrows**
+   for your brand (Xiaomi / Huawei·Honor / OPPO·OnePlus / vivo·iQOO / Samsung / AOSP). Each step has a button
+   that jumps straight to that page (Xiaomi starts with "restricted settings"); returning advances the guide,
+   and it dismisses itself when the service is running.
    → The green ball stays **On** and the white ball appears. You only do this once.
 3. **Remember three sentences** — hold the white ball to magnify; tap a word to hear it; after copying, tap the green ball.
    → The red/green ball at the bottom right is the master switch: green **On**, red **Off**, one tap to toggle.
@@ -39,6 +40,7 @@ The three actions never fight each other. Both balls can be dragged anywhere ind
 - **No text inside images** — accessibility tree only, no OCR. This is a deliberate trade-off, not a pending bug.
 - **Not on any app store** — download only from this repository. Fixed signing key, so upgrades install over the top.
 - **Cannot flip the switches for you** — both permissions must be confirmed by you in system settings; the app explains the path and takes you there.
+- **Settings hides third-party overlays** — since Android 12, `HIDE_OVERLAY_WINDOWS` / `SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS` hide non-system overlays on Settings and the accessibility warning dialog, to stop overlay-based coercion of the accessibility switch. When the service is already running the guide uses the trusted `TYPE_ACCESSIBILITY_OVERLAY`; on first enable, the in-app arrow guide is the reliable path.
 - **Clipboard auto-read is best-effort** — since Android 10 the system restricts background clipboard access. **Tapping the green ball after copying is the reliable path.** Android 13 may show its own "clipboard accessed" toast.
 - **Not for** full-page image recognition, cloud voices, or cross-device sync.
 

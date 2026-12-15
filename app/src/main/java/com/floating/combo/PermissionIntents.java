@@ -103,4 +103,32 @@ public final class PermissionIntents {
     public static boolean gotoAccessibility(Context c) {
         return startFirst(c, accessibilityIntents());
     }
+
+    public static boolean gotoRestrictedSettings(Context c) {
+        List<Intent> list = new ArrayList<Intent>();
+        if (RomOs.isMiui()) {
+            list.add(new Intent("miui.intent.action.APP_PERM_EDITOR")
+                    .putExtra("extra_pkgname", c.getPackageName()));
+        }
+        list.add(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(pkgUri(c)));
+        list.add(new Intent(Settings.ACTION_APPLICATION_SETTINGS));
+        return startFirst(c, list);
+    }
+
+    public static boolean gotoBrandPermissionPage(Context c) {
+        List<Intent> list = new ArrayList<Intent>();
+        if (RomOs.isMiui()) {
+            list.add(new Intent("miui.intent.action.APP_PERM_EDITOR")
+                    .putExtra("extra_pkgname", c.getPackageName()));
+        }
+        if (RomOs.isFlyme()) {
+            list.add(new Intent("com.meizu.safe.security.SHOW_APPSEC")
+                    .putExtra("packageName", c.getPackageName()));
+        }
+        list.add(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(pkgUri(c)));
+        list.add(new Intent(Settings.ACTION_SETTINGS));
+        return startFirst(c, list);
+    }
 }

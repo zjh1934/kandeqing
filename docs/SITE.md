@@ -71,12 +71,19 @@
 ## 六、权限引导口径
 
 - 第一次打开会索取「显示在其他应用上层」权限，**可拒绝、不强制**，拒绝后不影响其他功能。
-- 这个权限的用途只写一个：在系统设置页上方显示引导面板，不读屏幕内容、不联网。
-- 面板按品牌给路径：HyperOS/MIUI、EMUI/MagicOS、ColorOS、OriginOS/FuntouchOS、
-  One UI、Flyme、原生/其他，各有 `overlayPath` / `accessibilityPath` / `extraHint`。
+  这个权限的用途只写一个：显示引导面板，不读屏幕内容、不联网。
+- **系统设置页会隐藏第三方浮层**：Android 12 起 `HIDE_OVERLAY_WINDOWS` /
+  `SYSTEM_FLAG_HIDE_NON_SYSTEM_OVERLAY_WINDOWS`（`hideNonSystemOverlayWindows`）会在
+  设置页与无障碍警告弹窗上隐藏非系统 overlay，是防诱导的安全设计。页面必须如实写，
+  **禁止承诺「设置页上一定有浮窗」**。
+- 因此引导分两层：服务已在跑 → 用 `TYPE_ACCESSIBILITY_OVERLAY` 可信层，能盖系统设置页；
+  首次开启服务没跑 → 应用内**带箭头的分步引导**兜底，参考 GKD 的 HyperOS 完整授权流程。
+- 分步引导按品牌给步骤与箭头：HyperOS/MIUI、EMUI/MagicOS、ColorOS、OriginOS/FuntouchOS、
+  One UI、Flyme、原生/其他，各有 `overlayPath` / `accessibilityPath` / `extraHint` 与 `steps()`；
+  每步一个直达按钮，返回自动推进，开好自动收起；引导层只在引导流程中存在，不跨应用常驻。
 - **必须讲清「不能替你点开关」**：两个权限都要求本人在系统页确认，产品只负责讲清入口并送过去。
-- 面板不抢焦点、不拦系统弹窗（`FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`），
-  开好权限回到 App 自动收起；小米的「受限制的设置」要在文案里给解锁步骤。
+- 面板不抢焦点、不拦系统弹窗（`FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL`）；
+  小米的「受限制的设置」是第 1 步，按钮直接跳那一页。
 - 厂商设置页的分级跳转参考 XXPermissions，按本工程构建方式落地，不引入运行时依赖；
   文档里不再把语言选型或依赖数量写成架构原则或卖点。
 
